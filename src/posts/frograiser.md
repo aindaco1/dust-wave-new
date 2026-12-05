@@ -41,6 +41,6 @@ On November 8, Dust Wave put on a rock and roll concert to help an upcoming prod
   
 Hosted at [**Rio Bravo**](https://www.riobravobrewing.com) and sponsored by [**Vault Studios!**](https://www.vaultstudiosabq.com)
   
-All proceeds went to the filming of [**No Good Reason**](/project/no-good-reason.html), the latest short film by Dust Wave member [**Michael Madrigal**](https://www.instagram.com/michaelmadrigal2k) 🐸 🎸
+All proceeds went to the filming of **No Good Reason**, the latest short film by Dust Wave member [**Michael Madrigal**](https://www.instagram.com/michaelmadrigal2k) 🐸 🎸
 
 <br>

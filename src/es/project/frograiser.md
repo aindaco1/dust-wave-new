@@ -41,7 +41,7 @@ galleryImages:
 <p><a href="https://www.instagram.com/eneromusik"><strong>eNero</strong></a> </p>
 <p><a href="https://www.instagram.com/roguesbeware"><strong>Rogues Beware</strong></a> </p>
 <p>Alojado en <a href="https://www.riobravobrewing.com"><strong>Rio Bravo</strong></a> y patrocinado por <a href="https://www.vaultstudiosabq.com"><strong>Vault Studios!</strong></a></p>
-<p>Todos los ingresos se destinaron al rodaje de <a href="/project/no-good-reason.html"><strong>No Good Reason</strong></a>, el cortometraje más reciente del integrante de Dust Wave <a href="https://www.instagram.com/michaelmadrigal2k"><strong>Michael Madrigal</strong></a> 🐸 🎸</p>
+<p>Todos los ingresos se destinaron al rodaje de <strong>No Good Reason</strong>, el cortometraje más reciente del integrante de Dust Wave <a href="https://www.instagram.com/michaelmadrigal2k"><strong>Michael Madrigal</strong></a> 🐸 🎸</p>
 <p><br/></p>
 
 </div>

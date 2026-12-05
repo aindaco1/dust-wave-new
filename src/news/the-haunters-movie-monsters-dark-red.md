@@ -30,6 +30,6 @@ In addition, both films are nominated for **Best New Mexico Short Film** and **B
 
 Thanks to the Dark Red Film Festival judges for selecting and nominating our films!
 
-[The Haunters](/the-haunters) was written and directed by the incomparable [Kaidin Jarjusey](https://www.instagram.com/qwaeofficial), a Dust Wave original member. Special thanks to the Corrales Community Library & [MOOD](https://allthingsmood.com) for helping us make it happen!
+[The Haunters](/project/the-haunters.html) was written and directed by the incomparable [Kaidin Jarjusey](https://www.instagram.com/qwaeofficial), a Dust Wave original member. Special thanks to the Corrales Community Library & [MOOD](https://allthingsmood.com) for helping us make it happen!
 
-[Movie Monsters](/movie-monsters) was written and directed by the inimitable [Brandon Carter](https://www.instagram.com/brandoncarterfilms). Special thanks to [Sopapilla Productions](https://www.sopapillaproductions.com), [Studio 519](https://www.studio519abq.com), [MOOD](https://allthingsmood.com), The Deen Family & Devin Miles.
+[Movie Monsters](/project/movie-monsters.html) was written and directed by the inimitable [Brandon Carter](https://www.instagram.com/brandoncarterfilms). Special thanks to [Sopapilla Productions](https://www.sopapillaproductions.com), [Studio 519](https://www.studio519abq.com), [MOOD](https://allthingsmood.com), The Deen Family & Devin Miles.

@@ -35,7 +35,7 @@ That was annoying. But **the larger problem was that we had an idea Kickstarter 
 </br>
 </br>
 
-The idea behind [*The Worst Movie Ever*](https://pool.dustwave.xyz/campaigns/worst-movie-ever/) was to **let supporters interfere with the movie** -- and when [Nata Aguilar](/members/nata-aguilar/), one of our collective members, came to me with that concept, I knew we had to support it. Backers could buy a frame we had to use, a sound effect, a costume, a line of dialogue, a character, or even a scene in another language. **Part fundraiser, part creative sabotage.**
+The idea behind [*The Worst Movie Ever*](https://pool.dustwave.xyz/campaigns/worst-movie-ever/) was to **let supporters interfere with the movie** -- and when [Nata Aguilar](/about.html#nata-aguilar), one of our collective members, came to me with that concept, I knew we had to support it. Backers could buy a frame we had to use, a sound effect, a costume, a line of dialogue, a character, or even a scene in another language. **Part fundraiser, part creative sabotage.**
 
 It was fun to pitch, but a pain to fit into a vanilla Kickstarter campaign page.
 

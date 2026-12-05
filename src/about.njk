@@ -28,10 +28,10 @@ eleventyComputed:
       </div>
     </div>
     <div class="col-12 text-center py-vh-3">
-      <h1>{{ i18n | t(language, "pages.about.members") }}</h1>
+      <h2>{{ i18n | t(language, "pages.about.members") }}</h2>
       <div class="member-columns">
         {%- for member in collections.members -%}
-        <article class="image_wrapper member-card">
+        <article id="{{ member.data.slug }}" class="image_wrapper member-card">
           <img src="{{ member.data.img | toWebp }}" class="w-100 shadow-1-strong rounded" alt="{{ member.data.name }}" decoding="async">
           <div class="overlay overlay_3 white-text">
             <div class="member-card__caption h3 d-flex align-items-center gap-2">
