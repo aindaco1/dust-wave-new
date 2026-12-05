@@ -2,7 +2,7 @@
 title: DIY Filmmaker Digest 5 -- Week of October 13, 2025
 date: 2025-10-13
 author: Alonso Indacochea
-summary: A fresh roundup of links, interviews, and news for DIY filmmakers.
+summary: A conversation with Diane Keaton, Mike Flanagan’s horror recommendations and dispatches from the Santa Fe International Film Festival.
 img: /img/digest/header/digest-header-5.jpg
 ---
 </br>

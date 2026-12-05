@@ -2,7 +2,7 @@
 title: DIY Filmmaker Digest 7 -- Week of November 23, 2025
 date: 2025-11-23
 author: Alonso Indacochea
-summary: A fresh roundup of links, interviews, and news for DIY filmmakers.
+summary: This issue covers film festival premiere requirements, Yorgos Lanthimos’s Bugonia and what One Flew Over the Cuckoo’s Nest still has to say at 50.
 img: /img/digest/header/digest-header-7.jpg
 ---
 </br>

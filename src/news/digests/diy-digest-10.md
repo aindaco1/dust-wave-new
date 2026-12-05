@@ -1,7 +1,7 @@
 ---
 title: DIY Filmmaker Digest 10 -- Week of January 31, 2026
 date: 2026-01-31
-summary: A fresh roundup of links, interviews, and news for DIY filmmakers.
+summary: The Worst Movie Ever reaches its crowdfunding goal. This issue also looks back at the year in music videos and at how film festivals shape careers.
 img: /img/digest/header/digest-header-10.jpg
 syndicate:
   - substack

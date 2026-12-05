@@ -2,7 +2,7 @@
 title: DIY Filmmaker Digest 3 — Week of September 28, 2025
 date: 2025-09-28
 author: Alonso Indacochea
-summary: A fresh roundup of links, interviews, and news for DIY filmmakers.
+summary: The digest visits Albuquerque’s Guild Cinema, looks at Park Chan-wook’s No Other Choice and rounds up the award winners from Fantastic Fest.
 img: /img/digest/header/digest-header-3.jpg
 ---
 </br>

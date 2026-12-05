@@ -2,7 +2,7 @@
 title: DIY Filmmaker Digest 6 -- Week of November 7, 2025
 date: 2025-11-07
 author: Alonso Indacochea
-summary: A fresh roundup of links, interviews, and news for DIY filmmakers.
+summary: Melissa Flores introduces her fantasy western Tethered Girl, the Guild screens Rosemary’s Baby, and the digest breaks down how Sergio Leone uses silence.
 img: /img/digest/header/digest-header-6.jpg
 ---
 </br>

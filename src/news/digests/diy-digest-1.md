@@ -2,7 +2,7 @@
 title: DIY Filmmaker Digest 1 – Week of September 11, 2025
 date: 2025-09-11
 author: Alonso Indacochea
-summary: A roundup of articles, insights, and to-dos for DIY filmmakers.
+summary: Daniels’ interactive film Possibilia, FilmFreeway submission fees and the sale of the Santa Fe Studios campus lead this issue for DIY filmmakers.
 img: /img/digest/header/digest-header.jpg
 ---
 </br>

@@ -2,7 +2,7 @@
 title: DIY Filmmaker Digest 9 -- Week of January 5, 2026
 date: 2026-01-05
 author: Alonso Indacochea
-summary: A fresh roundup of links, interviews, and news for DIY filmmakers.
+summary: Tethered Girl reaches its funding goal, Bi Gan explains a tracking shot, and a $65,000 independent film finds distribution.
 img: /img/digest/header/digest-header-9.jpg
 syndicate:
   - substack
