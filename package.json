@@ -93,6 +93,7 @@
     "gray-matter": "^4.0.3",
     "gulp-html-replace": "^1.6.2",
     "gulp-purgecss": "^8.0.0",
+    "linkedom": "0.18.15",
     "onchange": "^7.0.2",
     "puppeteer": "^25.16.0",
     "react-is": "^18.2.0",

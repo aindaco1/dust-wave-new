@@ -125,6 +125,7 @@ export function mountSavedMarketingLinks({
         const code = document.createElement("p");
         code.className = "podcast-admin__eyebrow";
         code.textContent = `${text("savedLinkCode")}: ${row.code || "—"}`;
+        if (row.channel) code.textContent += ` · ${text("channel_" + row.channel, row.utmMedium || row.channel)}`;
         const link = document.createElement("a");
         link.className = "podcast-admin__marketing-saved-url";
         const safeUrl = safeSavedUrl(row.taggedUrl);

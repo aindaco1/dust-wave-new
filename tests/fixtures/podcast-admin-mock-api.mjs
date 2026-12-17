@@ -599,6 +599,7 @@ let marketingLinks = [{
   canonicalUrl: show.canonicalUrl,
   utmSource: "newsletter",
   utmMedium: "email",
+  channel: "email",
   utmCampaign: "opera-launch",
   utmContent: "hero",
   referralCode: "festival",
