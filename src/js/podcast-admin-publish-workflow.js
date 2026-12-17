@@ -1,4 +1,4 @@
-import { mountWorkflowProgress } from "./dust-wave-admin-shell/workflow-progress.js?v=0.20.2";
+import { mountWorkflowProgress } from "./dust-wave-admin-shell/workflow-progress.js?v=0.24.0";
 import {
   deriveEpisodeWorkflow,
   workflowStepForNode,
