@@ -422,6 +422,9 @@ const staticRuntimeKeys = [
   ...transcriptDiagnosticNavigationScript.matchAll(/text\(\s*"([^"]+)"/g),
   ...transcriptSearchScript.matchAll(/text\(\s*"([^"]+)"/g)
 ].map((match) => match[1]);
+for (const channel of ['email', 'social', 'paid', 'organic_search', 'referral', 'untagged', 'other']) {
+  staticRuntimeKeys.push(`channel_${channel}`);
+}
 for (const key of new Set(staticRuntimeKeys)) {
   assert.equal(
     Object.hasOwn(englishRuntime, key),

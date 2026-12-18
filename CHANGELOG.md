@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.4.1 — 2026-12-17
+
+- Show campaign channels in both languages on saved podcast links. Check social images and language alternates during the build.
 
 - Added Red Razor on Soft Skin's 2026 Anomaly - The Rochester Genre Film
   Festival official selection, festival link and supplied laurel to both
