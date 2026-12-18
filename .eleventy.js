@@ -1,6 +1,6 @@
 const { DateTime } = require("luxon");
-const shareLinksEntry = "./shared/dust-wave-platform/packages/site-shell/src/share-links-browser.js";
-require(shareLinksEntry);
+const siteShell = "./shared/dust-wave-platform/packages/site-shell/src/";
+require(siteShell + "share-links-browser.js");
 const { peopleJsonLd, safeJsonLd } = require("./lib/safe-json-ld.cjs");
 const { socialPreviewImage } = require("./lib/social-preview-image.cjs");
 const { normalizeHeadingSpacing } = require("./lib/heading-spacing.cjs");
@@ -389,7 +389,10 @@ ${content}
   eleventyConfig.addFilter("shareLinks", (url, title) =>
     globalThis.DustWaveShareLinks.createShareLinks({ url, title })
   );
-  eleventyConfig.addPassthroughCopy({ [shareLinksEntry]: "js/share-links-browser.js" });
+  for (const file of ["share-links-browser.js", "share-bar-browser.js", "share-icons.svg", "share-bar.css"]) {
+    const folder = file.endsWith(".css") ? "css" : "js";
+    eleventyConfig.addPassthroughCopy({ [siteShell + file]: folder + "/" + file });
+  }
 
   eleventyConfig.addFilter("urlencode", (str) => {
     return encodeURIComponent(str || '');

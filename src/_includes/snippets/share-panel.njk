@@ -3,63 +3,24 @@
 {% set shareTitle = share_text or (title + " — Dust Wave") %}
 {% set links = shareUrl | shareLinks(shareTitle) %}
 
+<link rel="stylesheet" href="/css/share-bar.css?v={{ assets.version }}">
 <div class="share-panel my-4 py-3 border-top border-bottom" role="group"
      aria-label="{{ i18n | t(language, 'share.share') }}"
+     data-labels="{{ (i18n[language].share or i18n[i18n.config.defaultLang].share) | dump | escape }}"
      data-share-url="{{ shareUrl | escape }}" data-share-title="{{ shareTitle | escape }}">
-  <div class="share-links">
-    <button type="button" class="share-primary" hidden>
-      {% icon "share" %} {{ i18n | t(language, "share.share") }}
-    </button>
-    <button type="button" class="share-mastodon" aria-haspopup="dialog" aria-controls="mastodonModal" hidden
-            aria-label="{{ i18n | t(language, 'share.shareOn', { network: 'Mastodon' }) }}">
-      {% icon "mastodon" %}
-    </button>
+  <div class="dw-share-bar">
     {% for name in ["Bluesky", "X", "Threads", "LinkedIn", "Facebook", "Reddit"] %}
       {% set network = name | lower %}
-      <a href="{{ links[network] | escape }}" target="_blank" rel="noopener noreferrer" class="share-link"
+      <a data-network="{{ network }}" href="{{ links[network] | escape }}" target="_blank" rel="noopener noreferrer" class="share-link"
          aria-label="{{ i18n | t(language, 'share.shareOn', { network: name }) }}">
         {% icon network %}
       </a>
     {% endfor %}
     {# This link has no recipient address. Keep it usable without Cloudflare's decoder. #}
-    <!--email_off--><a href="{{ links.email | escape }}" class="share-link"
+    <!--email_off--><a data-network="email" href="{{ links.email | escape }}" class="share-link"
        aria-label="{{ i18n | t(language, 'share.shareByEmail') }}">
       {% icon "envelope" %}
     </a><!--/email_off-->
-    <button type="button" class="copy-link" hidden aria-label="{{ i18n | t(language, 'share.copyLink') }}">
-      <span data-copy-icon="link">{% icon "link" %}</span>
-      <span data-copy-icon="check" hidden>{% icon "check" %}</span>
-    </button>
   </div>
-  <span role="status" class="visually-hidden" data-copied="{{ i18n | t(language, 'share.copied') }}"></span>
 </div>
-
-<dialog class="modal" id="mastodonModal" data-invalid="{{ i18n | t(language, 'share.invalidInstance') | escape }}" aria-labelledby="mastodonModalLabel">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content bg-dark text-white">
-      <div class="modal-header border-secondary">
-        <h2 class="h5 modal-title" id="mastodonModalLabel">
-          {% icon "mastodon", "me-2" %}{{ i18n | t(language, "share.mastodonTitle") }}
-        </h2>
-        <button type="button" class="btn-close btn-close-white" data-dialog-close aria-label="{{ i18n | t(language, 'share.close') }}"></button>
-      </div>
-      <div class="modal-body">
-        <label for="mastodonInstance" class="form-label">{{ i18n | t(language, "share.instanceLabel") }}</label>
-        <div class="input-group">
-          <span class="input-group-text bg-secondary border-secondary text-white">https://</span>
-          <input type="text" class="form-control bg-dark text-white border-secondary"
-                 id="mastodonInstance" placeholder="mastodon.social"
-                 inputmode="url" autocomplete="url"
-                 autofocus autocapitalize="none" spellcheck="false">
-        </div>
-        <small class="text-muted">{{ i18n | t(language, "share.instanceHelp") }}</small>
-      </div>
-      <div class="modal-footer border-secondary">
-        <button type="button" class="btn btn-secondary" data-dialog-close>{{ i18n | t(language, "share.cancel") }}</button>
-        <button type="button" class="btn btn-primary" id="mastodonShareConfirm">{{ i18n | t(language, "share.share") }}</button>
-      </div>
-    </div>
-  </div>
-</dialog>
-
 <script type="module" data-cfasync="false" src="/js/share-panel.js?v={{ assets.version | default('dev') }}"></script>

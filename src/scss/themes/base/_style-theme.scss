@@ -2470,92 +2470,28 @@ article h2 { width: 60%; }
    ========================================================= */
 
 .share-panel {
+  --share-surface: #000;
+  --share-ink: #fff;
+  --share-width: 514px;
   border-color: rgba(255, 255, 255, 0.15) !important;
 
-  .share-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: .25rem;
-  }
-
-  .share-links > :is(a, button) {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    background: transparent;
-    border: none;
-    color: $white;
-    text-decoration: none;
+  .dw-share-bar > :is(a, button) {
+    color: inherit;
     font-size: 1.1rem;
-
     &:hover { color: $gray-500; }
-    &:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
   }
 
-  .share-links > .share-primary {
+  .dw-share-bar > [data-native] {
     font: 1rem 'Gambado-Sans', sans-serif;
-    gap: .45em;
-    padding-inline: .5rem;
+    @media (max-width: 390px) { font-size: .9rem; }
   }
-}
 
-/* Mastodon modal styling */
-#mastodonModal .modal-content {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-#mastodonModal {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-}
-
-#mastodonModal[open] {
-  display: grid;
-  place-items: center;
-}
-
-#mastodonModal::backdrop {
-  background: rgba(0, 0, 0, .5);
-}
-
-#mastodonModal .modal-dialog {
-  width: min(100% - 2rem, 500px);
-  margin: 1rem;
-}
-
-#mastodonModal .form-control:focus {
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.1);
-}
-
-// Two balanced rows in narrow columns. Ordinary links also work without scripting.
-@media (max-width: 767.98px) {
-  .share-panel .share-links:has(.share-primary:not([hidden])) {
-    display: grid;
-    max-width: 350px;
-    margin-inline: auto;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 4px 0;
-
-    > * { grid-column: span 2; }
-    > .share-primary {
-      grid-column: span 4;
-      padding-inline: 0;
-      font-size: .9rem;
-    }
-    > :nth-child(6) { grid-column: 2 / span 2; }
+  .dw-share-picker {
+    border-radius: .5rem;
+    border-color: $gray-600;
+    input, button { border-radius: .375rem; }
+    button[type="submit"] { background: white; color: black; }
+    small { color: $gray-400; }
   }
 }
 

@@ -20,15 +20,16 @@ npm ci
 
 Clone with `--recurse-submodules` when possible. Existing checkouts must initialize the recorded `shared/dust-wave-platform` commit before installing or testing; CI pins that gitlink and does not follow the shared repository's moving branch.
 
-The current immutable pin is Dust Wave Platform `v0.73.0` at
-`047a248c33930320eb6a5902d9d5d12f32b4c528`. An executable contract verifies
+The current immutable pin is Dust Wave Platform `v0.74.0` at
+`61bc3fee057f7cba0740e32590634dc85958fa3b`. An executable contract verifies
 that gitlink plus the exact Admin Shell, Media Core, Site Shell, Test Core and Community Worker Core
 versions. Dust Wave retains its content, templates, Podcast UI policy, Newsletter
 Worker credentials, Pages deployment, and independent one-commit rollback.
 
-The site uses Site Shell `0.7.0` to build project and News share links in Eleventy.
-Eleventy also copies the same file to `/js/share-links-browser.js` for the Mastodon
-picker. The site owns the page URL, translations, share sheet and clipboard feedback.
+Site Shell `0.8.0` builds social and email links during Eleventy rendering and
+enhances them with responsive controls, native sharing and a Mastodon picker.
+The site owns local translations, typography, the clean public URL and the
+optional remembered server. Static destinations still work without JavaScript.
 
 The site consumes Admin Shell `0.24.0` directly for characterized Podcast admin
 browser assets and Media Core `0.7.1` as an exact package dependency for media
