@@ -8,6 +8,7 @@
     "shareOn": "Compartir en %{network}",
     "shareByEmail": "Compartir por correo",
     "copyLink": "Copiar enlace",
+    "copied": "Enlace copiado",
     "mastodonTitle": "Compartir en Mastodon",
     "close": "Cerrar",
     "instanceLabel": "Escribe el nombre de tu instancia de Mastodon:",

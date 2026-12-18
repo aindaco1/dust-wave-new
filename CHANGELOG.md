@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- News and project pages now use Platform 0.73.0 for social and email links. English and Spanish phone layouts give each action a 44-pixel touch target. Share falls back to copying the link when the share sheet is unavailable.
+
 ## 1.4.1 — 2026-12-17
 
 - Show campaign channels in both languages on saved podcast links. Check social images and language alternates during the build.

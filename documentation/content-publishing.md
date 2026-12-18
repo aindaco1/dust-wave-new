@@ -232,7 +232,14 @@ WebP only in the Pages/WebP build. A project hero GIF takes precedence over
 
 ### Share panel
 
-Every news/project page includes a share panel with: Share button (Web Share API), Mastodon (with instance selector), Bluesky, X, Threads, LinkedIn, Facebook, Reddit, Email, Copy Link.
+News and project pages share their published address in the current language.
+Use `share_text` to override the default title or `share_url` for a different
+absolute public URL. Keep private parameters out of both fields.
+
+Bluesky, X, Threads, LinkedIn, Facebook, Reddit and email use ordinary links.
+JavaScript adds the device share sheet, a Mastodon server picker and **Copy link**.
+If sharing is unavailable, **Share** copies the address or shows it for manual
+copying. Canceling the share sheet leaves the clipboard alone.
 
 ## Media upload locations
 
