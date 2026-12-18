@@ -12,7 +12,7 @@ for(const page of pages){
   const html=await readFile(path.join(source,page),'utf8');
   for(const match of html.matchAll(/(?:["'\s(]|&quot;)(\/img\/[^\s"'<>),]+\.(?:png|jpe?g|webp|svg))/giu))images.add(match[1].slice(1));
 }
-for(const file of images){if((await stat(path.join(source,file))).size>25*1024*1024)throw new Error('Staging image exceeds asset budget: '+file);await copy(file);}
+for(const file of images){if((await stat(path.join(source,file))).size>25*1024*1024)throw new Error('Preview image exceeds asset budget: '+file);await copy(file);}
 // Reuse the site's authenticated-shell header source for the assets binding.
 await cp('_headers',path.join(target,'_headers'));
 await writeFile(path.join(target,'robots.txt'),'User-agent: *\nDisallow: /\n');

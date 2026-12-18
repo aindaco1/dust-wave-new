@@ -79,7 +79,7 @@ npm run dev -- --port 8787 --test-scheduled
 
 Open `http://localhost:8787/writers-group.html` or
 `/admin/community/`. Explicit loopback local mode returns a test sign-in link
-instead of sending an email. That bypass is unavailable in staging/production.
+instead of sending an email. That bypass is unavailable on hosted deployments.
 After requesting sign-in, click **Open local test sign-in** on the page.
 Migration `0003_admin_users.sql` seeds **alonso@dustwave.xyz** as the initial
 Super-admin. Use that address for the local preview, then **Users** to manage
@@ -88,8 +88,8 @@ it from older `.dev.vars` files. Local user creation never sends invitations.
 With `LOCAL_CHALLENGE_BYPASS="true"`, public forms display Cloudflare's always-pass
 test widget using its documented test site key. This is a visual development
 fixture, not human verification. Local admin login still skips the challenge.
-The test key and server bypass require explicit loopback local mode; staging
-and production use the configured real site key and server verification.
+The test key and server bypass require explicit loopback local mode; hosted
+deployments use the configured real site key and server verification.
 
 Use `npm run dev` so Wrangler keeps the HTTP origin at `localhost:8787` instead
 of inferring the production host from its routes. Otherwise Wrangler rewrites
@@ -101,7 +101,7 @@ unchanged; this setting affects only the local development server.
 ```sh
 npm run test:community                 # from the repository root
 npm run check:podcasts
-npm run build:community-staging
+npm run build:community-preview         # optional asset bundle for an isolated rehearsal
 git diff --check
 ```
 
@@ -144,13 +144,12 @@ reported failure before changing site code; never hide all console errors.
 
 ## Configuration and administration
 
-Production and staging have separate D1, R2 and Turnstile resources. R2 public
+Only production is deployed permanently. R2 public
 access stays disabled. The D1 `community_admin_directory` is the authoritative
 Community user list, checked on every authenticated request.
 
 Required secrets: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
-Use separate host-restricted widgets for `dustwave.xyz`
-and `dustwave-community-staging.jogo.workers.dev`. The pinned verifier checks
+Restrict the production widget to `dustwave.xyz`. The pinned verifier checks
 the challenge/action; the dedicated widget restricts its accepted hostname.
 
 Login and invitation email uses Cloudflare's existing onboarded `digest.dustwave.xyz` sender domain,
@@ -184,7 +183,7 @@ accounts and changed emails/roles lose existing sessions and pending sign-in
 links. Public readings never include this directory or private account fields.
 
 New users and changed email addresses receive a 15-minute sign-in email after
-saving in staging/production. If email delivery fails, the account stays saved
+saving on hosted deployments. If email delivery fails, the account stays saved
 and the UI identifies the affected address; they can request a new link from
 the sign-in page. Local mode skips invitations. A save retry reads back the
 directory before reporting a failed response, avoiding duplicate additions or
@@ -329,10 +328,10 @@ Configuration in each Worker environment:
   `"false"` stops both; existing jobs remain stored. Missing `RESEND_API_KEY`
   pauses delivery without losing newly queued jobs.
 - `RESEND_API_KEY` is an independent, sending-only Worker secret restricted to
-  the verified `dustwave.xyz` Resend domain. Use separate production/staging keys.
+  the verified `dustwave.xyz` Resend domain. Use a separate key for any provider rehearsal.
 - `RESEND_FROM` and `RESEND_REPLY_TO` hold the non-secret identities above.
-- Staging sends only to the comma-separated `SCRIPT_EMAIL_TEST_RECIPIENTS`
-  allowlist, currently Resend's `delivered@resend.dev` simulator. Other staging
+- Hosted previews send only to the comma-separated `SCRIPT_EMAIL_TEST_RECIPIENTS`
+  allowlist. Use only the `delivered@resend.dev` simulator. Other preview
   jobs are cancelled before provider calls. Explicit loopback local mode never
   sends, even if real credentials and the feature flag are present.
 
@@ -360,43 +359,15 @@ action, revision and time without file contents or tokens.
 
 ## Deploy and roll back
 
-Build the site and run the checks above first. The site and Worker remain
-separate releases. From the repository root, prepare the four active staging shells and two redirect fallbacks:
+Use **Build and Deploy** on `main` with **Release the Community Worker before publishing Pages** selected. Ordinary pushes publish Pages only. Both paths run the Community integration tests, dependency audit and production bundle dry run. An explicit release deploys the exact uploaded Worker version before Pages. After publication the read-only smoke test checks both languages, redirects, public meetings, retired routes and private access denials.
 
-```sh
-node scripts/prepare-community-staging.mjs docs
-```
+The deployment step uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and the Actions secret `COMMUNITY_DEPLOY_TOKEN` scoped to the production Worker. Leave Turnstile and Resend secrets on the Worker. Version releases preserve the existing routes and schedules. Review and apply any changed triggers and D1 migrations separately from `workers/community/` before releasing dependent code. Check the previous version with `npx wrangler deployments list` and use `npx wrangler rollback <version-id>` if needed. Verify again with `node scripts/smoke-community.mjs` from the repository root.
 
-From `workers/community/`:
+### Optional provider rehearsal
 
-```sh
-npx wrangler d1 migrations apply COMMUNITY_DB --remote --env staging
-npx wrangler deploy --env staging
-npx wrangler secret bulk /absolute/path/to/private-staging-secrets.json --env staging
-```
+Use the local fixtures above for routine work. When a hosted provider check is necessary, run `npm run build:community-preview` from the root. It only builds assets under `.artifacts/community/site`. Supply a temporary, untracked Wrangler configuration with a unique Worker name, `SITE_ASSETS` pointing to that directory, `run_worker_first` enabled, HTML handling set to `none`, `APP_MODE=preview`, the matching `SITE_BASE`, disposable D1 and private R2, a test-only Turnstile widget and synthetic records. Use no production routes, secrets, scheduled jobs or live recipients. Keep mail disabled unless testing the simulator allowlist above. Check `node scripts/smoke-community.mjs <preview-origin>`, then remove the temporary Worker and test resources.
 
-The secrets file contains the required Turnstile secrets and, when script mail
-is enabled, the environment's `RESEND_API_KEY`. Store
-it outside tracked files with restrictive filesystem permissions. Staging
-must expose `local:false` and a real, hostname-restricted challenge. Its assets
-reuse the root `_headers`; all staging responses should remain out of search.
-
-Verify both language redirects, Writers Group readings, private-route denials,
-PDF uploads, queue/detail autosave, retired event writes and no mobile overflow. For the roles release, apply the production
-migration and deploy the Worker before publishing the matching Eleventy shell:
-the previous browser code tolerates the added role fields, while the new code
-needs those fields. Keep this order to avoid an interim broken admin dashboard.
-
-```sh
-npx wrangler d1 migrations apply COMMUNITY_DB --remote
-npx wrangler deploy
-npx wrangler secret bulk /absolute/path/to/private-production-secrets.json
-```
-
-Existing deployments already have their Turnstile secrets; preserve them instead
-of replacing them. Then deploy Eleventy through the normal Pages workflow and
-confirm its Cloudflare header/cache steps. The new user directory must be
-verified on the production Worker before removing the obsolete allowlist secret.
+### Migration notes
 
 Apply migration **0003** before deploying the role-aware Worker and its matching
 admin shell. It initializes the owner as **alonso@dustwave.xyz**, with no grant
@@ -411,15 +382,13 @@ old secret: that would reinstate the old access policy.
 
 For script mail, apply migration **0004**, provision the environment's sending
 key, deploy the Worker, then publish the frontend language field through Pages.
-The Worker tolerates older forms without language (English fallback). Inspect
-staging first, then production. Preserve queued rows on rollback; restoring an
+The Worker tolerates older forms without language (English fallback). Check delivery using fixtures before a production release. Preserve queued rows on rollback; restoring an
 older Worker pauses delivery. Before re-enabling after a long pause, reconcile
 uncertain jobs and respect the provider's deduplication window. The script-mail
 release does not migrate login/invitation delivery away from Cloudflare.
 
 For first activation, provision secrets on the uploaded Worker before attaching
-routes. Inspect `wrangler deployments list` and `wrangler rollback` for a Worker
-rollback; revert the site commit for the Pages shell. Do not roll back additive
+routes. Revert the site commit for the Pages shell. Do not roll back additive
 D1 migrations or delete submitted records as part of a code rollback. Removing
 Community routes leaves only the static redirect fallbacks and Writers Group unavailable state.
 The existing Podcast/Newsletter/checkout routes must remain untouched.

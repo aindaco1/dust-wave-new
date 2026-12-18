@@ -128,7 +128,7 @@ async function composePage(request,env) {
   if(!source.ok||!source.headers.get('Content-Type')?.includes('text/html'))return source;
   const result=new Response(source.body,{status:pageStatus,headers:source.headers});
   result.headers.set('Cache-Control','no-store');result.headers.delete('Content-Length');result.headers.delete('ETag');
-  if(env.APP_MODE==='staging')result.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
+  if(env.APP_MODE!=='production')result.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
   return new HTMLRewriter().on('[data-community-slot="1"]',{element(element){element.setInnerContent(markup,{html:true});}}).transform(result);
 }
 export function createApp() {
@@ -150,7 +150,7 @@ export function createApp() {
         }
         if(/^\/(es\/)?writers-group\.html$/u.test(url.pathname)&&request.method==='GET')return await composePage(request,env);
         const response=await originResponse(request,env);
-        if(/^\/(es\/)?admin\/community\/?$/u.test(url.pathname)||env.APP_MODE==='staging'){
+        if(/^\/(es\/)?admin\/community\/?$/u.test(url.pathname)||env.APP_MODE!=='production'){
           const safe=new Response(response.body,response);
           safe.headers.set('Cache-Control','private, no-store');
           safe.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');

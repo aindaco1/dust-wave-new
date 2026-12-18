@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-const origin=new URL(process.argv[2]||'https://dustwave-community-staging.jogo.workers.dev').origin;
+const origin=new URL(process.argv[2]||'https://dustwave.xyz').origin;
 const get=async path=>{const response=await fetch(new URL(path,origin));assert(response.ok,`${path}: ${response.status}`);return response;};
 const config=await (await get('/api/community/v1/config')).json();
 assert.equal(config.local,false);assert(config.siteKey);assert.equal(config.timezone,'America/Denver');

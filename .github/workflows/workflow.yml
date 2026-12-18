@@ -5,7 +5,12 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  workflow_dispatch:  # Allow manual triggers
+  workflow_dispatch:
+    inputs:
+      deploy_community:
+        description: Release the Community Worker before publishing Pages
+        type: boolean
+        default: false
 
 # Allow only one concurrent deployment, cancel in-progress runs
 concurrency:
@@ -36,7 +41,7 @@ jobs:
       - name: Validate podcast surfaces
         run: npm run check:podcasts
 
-      - name: Validate Community calendar and queue
+      - name: Test Community and dry-run the production Worker
         env:
           COMMUNITY_BROWSER_HEADED: 'true'
         run: |
@@ -68,7 +73,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -78,6 +83,35 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Checkout edge configuration
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Setup Node.js for edge configuration
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install locked Community tools
+        if: inputs.deploy_community
+        working-directory: workers/community
+        run: npm ci
+
+      # Publish code and bindings only. Routes, schedules and migrations are separate.
+      - name: Release the verified Community Worker version
+        if: inputs.deploy_community
+        working-directory: workers/community
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.COMMUNITY_DEPLOY_TOKEN }}
+        run: |
+          report="$RUNNER_TEMP/community-version.jsonl"
+          WRANGLER_OUTPUT_FILE_PATH="$report" npx wrangler versions upload --message "$GITHUB_SHA"
+          id=$(jq -er 'select(.type == "version-upload" and .worker_name == "dustwave-community") | .version_id // empty' "$report")
+          npx wrangler versions deploy "$id@100%" --yes --message "$GITHUB_SHA"
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5
@@ -85,14 +119,6 @@ jobs:
           timeout: 600000  # 10 minutes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Checkout edge configuration
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Node.js for edge configuration
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
-        with:
-          node-version-file: '.nvmrc'
 
       - name: Enforce Cloudflare authenticated-route headers
         if: ${{ vars.CLOUDFLARE_ENABLED == 'true' }}
@@ -149,6 +175,9 @@ jobs:
         run: node scripts/verify-production-response-headers.mjs
 
   # Federate posts to the Fediverse via Bridgy Fed
+      - name: Verify Community pages and private access
+        run: node scripts/smoke-community.mjs
+
   federate:
     needs: deploy
     runs-on: ubuntu-latest
