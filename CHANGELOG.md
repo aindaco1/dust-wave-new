@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Share bilingual Podcast show pages and approved clips with Platform 0.75.0. Clip links open their public episode at the selected clip.
+
 - News and project pages now use the responsive Platform 0.74.0 share bar. English and Spanish phone layouts give each action a 44-pixel touch target. Share falls back to copying the link when the share sheet is unavailable.
 
 ## 1.4.1 — 2026-12-17

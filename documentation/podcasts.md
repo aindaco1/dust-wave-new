@@ -140,3 +140,10 @@ replace a rendered mobile Safari check.
   staging traces, local mock API, and workflow fixtures.
 - [Datatype rollout](plans/datatype-analytics.md): scoped analytics pilot and
   outstanding expansion gates.
+
+## Public sharing
+
+The show header uses the site’s localized share panel. Public episode and teaser
+pages inherit the same panel through their News layout. Approved clips share
+the validated public episode URL with the clip fragment. Keep downloads,
+private feeds, account links and checkout state out of the sharing payload.
