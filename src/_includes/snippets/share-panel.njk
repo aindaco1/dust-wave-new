@@ -21,10 +21,11 @@
         {% icon network %}
       </a>
     {% endfor %}
-    <a href="{{ links.email | escape }}" class="share-link"
+    {# This link has no recipient address. Keep it usable without Cloudflare's decoder. #}
+    <!--email_off--><a href="{{ links.email | escape }}" class="share-link"
        aria-label="{{ i18n | t(language, 'share.shareByEmail') }}">
       {% icon "envelope" %}
-    </a>
+    </a><!--/email_off-->
     <button type="button" class="copy-link" hidden aria-label="{{ i18n | t(language, 'share.copyLink') }}">
       <span data-copy-icon="link">{% icon "link" %}</span>
       <span data-copy-icon="check" hidden>{% icon "check" %}</span>
@@ -61,4 +62,4 @@
   </div>
 </dialog>
 
-<script type="module" src="/js/share-panel.js?v={{ assets.version | default('dev') }}"></script>
+<script type="module" data-cfasync="false" src="/js/share-panel.js?v={{ assets.version | default('dev') }}"></script>

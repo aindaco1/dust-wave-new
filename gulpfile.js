@@ -120,7 +120,12 @@ gulp.task('prod-copy', function prodCopy(done) {
 // Minify HTML in docs
 gulp.task('minify-html', function minHtml() {
   return src(`${DIR.dist}/**/*.html`)
-    .pipe(htmlmin({ collapseWhitespace: false, removeComments: true }))
+    .pipe(htmlmin({
+      collapseWhitespace: false,
+      removeComments: true,
+      // Keep the minifier defaults and Cloudflare's per-link email exclusions.
+      ignoreCustomComments: [/^!/, /^\s*#/, /^\/?email_off$/]
+    }))
     .pipe(dest(`${DIR.dist}`));
 });
 
