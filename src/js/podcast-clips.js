@@ -78,11 +78,13 @@
         root.dataset.state = "empty";
         return;
       }
-      renderClips(content, payload.clips, labels);
+      const linkedClip = renderClips(content, payload.clips, labels);
       status.hidden = true;
       content.hidden = false;
       root.hidden = false;
       root.dataset.state = "ready";
+      // The browser first resolved the fragment before these approved clips existed.
+      linkedClip?.scrollIntoView();
     } catch {
       concealClips(root, status, content);
       root.dataset.state = "unavailable";
@@ -99,6 +101,7 @@
   function renderClips(container, clips, labels) {
     const grid = document.createElement("div");
     grid.className = "podcast-clips__grid";
+    const messages = JSON.parse(document.querySelector(".share-panel").dataset.labels);
     for (const clip of clips) {
       const card = document.createElement("article");
       card.className = "podcast-clips__card";
@@ -157,21 +160,15 @@
       actions.append(download);
 
       const shareUrl = `${clip.canonicalUrl}#clip-${clip.slug}`;
-      if (typeof navigator.share === "function") {
-        const share = actionButton(labels.share);
-        share.addEventListener("click", async () => {
-          try {
-            await navigator.share({
-              title: clip.title,
-              text: clip.description,
-              url: shareUrl
-            });
-          } catch {
-            // A canceled share sheet is not an error state for the page.
-          }
-        });
-        actions.append(share);
-      }
+      const share = document.createElement("section");
+      globalThis.DustWaveShareBar.mount(share, {
+        title: clip.title, text: clip.description, url: shareUrl
+      }, {
+        compact: true, icons: "/js/share-icons.svg",
+        labels: { ...messages, share: labels.share, manual: labels.copy },
+        rememberServer: "dustwave_mastodon_instance"
+      });
+      actions.append(share);
 
       const copy = actionButton(labels.copy);
       const manualCopy = document.createElement("input");
@@ -185,16 +182,15 @@
       copyStatus.setAttribute("aria-live", "polite");
       copyStatus.hidden = true;
       copy.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(shareUrl);
+        await globalThis.DustWaveShareBar.copyLink(shareUrl, () => {
           manualCopy.hidden = true;
           copyStatus.textContent = labels.copied;
-        } catch {
+        }, () => {
           manualCopy.hidden = false;
           manualCopy.focus();
           manualCopy.select();
           copyStatus.textContent = labels.selected;
-        }
+        });
         copyStatus.hidden = false;
       });
       actions.append(copy, manualCopy, copyStatus);
@@ -203,6 +199,7 @@
       grid.append(card);
     }
     container.replaceChildren(grid);
+    return Array.from(grid.children).find((card) => location.hash === `#${card.id}`);
   }
 
   function validatePayload(

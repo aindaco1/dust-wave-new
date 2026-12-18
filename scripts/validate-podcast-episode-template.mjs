@@ -125,7 +125,7 @@ assert.match(
   /data-endpoint="https:\/\/feeds\.dustwave\.xyz\/v1\/shows\/opera-en-la-selva\/episodes\/una-charla-sobre-codigo\/clips"/
 );
 assert.match(rendered, />Clips</);
-assert.match(rendered, /src="\/js\/podcast-clips\.js\?v=dev" defer/);
+assert.match(rendered, /data-podcast-clips/);
 assert.match(rendered, /src="\/js\/podcast-transcript\.js\?v=dev" defer/);
 
 const structuredDataMatch = rendered.match(

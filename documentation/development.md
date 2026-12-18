@@ -20,13 +20,13 @@ npm ci
 
 Clone with `--recurse-submodules` when possible. Existing checkouts must initialize the recorded `shared/dust-wave-platform` commit before installing or testing; CI pins that gitlink and does not follow the shared repository's moving branch.
 
-The current immutable pin is Dust Wave Platform `v0.74.0` at
-`61bc3fee057f7cba0740e32590634dc85958fa3b`. An executable contract verifies
+The current immutable pin is Dust Wave Platform `v0.75.0` at
+`9896d00f06027e77a16f2a703115f39eef1c8916`. An executable contract verifies
 that gitlink plus the exact Admin Shell, Media Core, Site Shell, Test Core and Community Worker Core
 versions. Dust Wave retains its content, templates, Podcast UI policy, Newsletter
 Worker credentials, Pages deployment, and independent one-commit rollback.
 
-Site Shell `0.8.0` builds social and email links during Eleventy rendering and
+Site Shell `0.9.0` builds social and email links during Eleventy rendering and
 enhances them with responsive controls, native sharing and a Mastodon picker.
 The site owns local translations, typography, the clean public URL and the
 optional remembered server. Static destinations still work without JavaScript.

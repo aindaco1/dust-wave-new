@@ -68,6 +68,7 @@
   padding-top: 0.25rem;
 }
 
+.podcast-clips [data-share-open],
 .podcast-clips .podcast-clips__action {
   align-items: center;
   background: #111;
@@ -83,6 +84,7 @@
   text-decoration: none;
 }
 
+.podcast-clips [data-share-open],
 .podcast-clips .podcast-clips__action--secondary {
   background: #fff;
   color: #111 !important;
@@ -125,6 +127,7 @@
     flex-wrap: nowrap;
   }
 
+  .podcast-clips [data-share-open],
   .podcast-clips .podcast-clips__action {
     width: 100%;
   }
@@ -134,4 +137,14 @@
     flex-basis: auto;
     width: 100%;
   }
+}
+
+.podcast-clips .dw-share-sheet {
+  --share-ink: #111;
+  --share-surface: #fff;
+  border-radius: 1rem;
+}
+
+.podcast-clips .dw-share-sheet .dw-share-bar > a {
+  color: #111 !important;
 }

@@ -9,6 +9,8 @@ import "../shared/dust-wave-platform/packages/site-shell/src/share-links-browser
 const built = file => readFile(new URL("../docs/" + file, import.meta.url), "utf8");
 const origin = "https://dustwave.xyz";
 const inputs = [
+  ["podcasts/opera-en-la-selva/index.html", "en", "Ópera en la Selva — Dust Wave Podcasts"],
+  ["es/podcasts/opera-en-la-selva/index.html", "es", "Ópera en la Selva — Dust Wave Podcasts"],
   ["project/red-razor-on-soft-skin.html", "en", "Red Razor on Soft Skin — Dust Wave"],
   ["es/project/red-razor-on-soft-skin.html", "es", "Red Razor on Soft Skin — Dust Wave"],
   ["big-sword-named-a-2026-fantastic-pitches-lab-finalist.html", "en",
@@ -24,7 +26,7 @@ test("the built share panel keeps localized links with or without scripting", as
   }
 
   for (const [path, lang, title] of inputs) {
-    const url = origin + "/" + path;
+    const url = origin + "/" + path.replace(/index\.html$/, "");
     const { document } = parseHTML(await built(path));
     const panel = document.querySelector(".share-panel");
     const email = panel.querySelector('a[href^="mailto:"]');
@@ -52,7 +54,7 @@ test("the built share panel keeps localized links with or without scripting", as
     page.on("request", request => {
       const { origin: host, pathname } = new URL(request.url());
       if (host !== origin) return request.abort();
-      if (pathname === "/" + path) return request.respond({ contentType: "text/html", body: html });
+      if (pathname === new URL(url).pathname) return request.respond({ contentType: "text/html", body: html });
       if (!assets.has(pathname)) return request.abort();
       return request.respond({ contentType: pathname.endsWith(".js") ? "text/javascript" : pathname.endsWith(".svg") ? "image/svg+xml" : "text/css", body: assets.get(pathname) });
     });

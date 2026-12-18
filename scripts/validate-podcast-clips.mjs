@@ -46,8 +46,8 @@ assert.match(clipScript, /video\.preload = "none"/);
 assert.match(clipScript, /video\.playsInline = true/);
 assert.match(clipScript, /title\.textContent = clip\.title/);
 assert.match(clipScript, /description\.textContent = clip\.description/);
-assert.match(clipScript, /navigator\.share/);
-assert.match(clipScript, /navigator\.clipboard\.writeText/);
+assert.match(clipScript, /DustWaveShareBar\.mount/);
+assert.match(clipScript, /DustWaveShareBar\.copyLink/);
 assert.doesNotMatch(
   clipScript,
   /\.innerHTML|insertAdjacentHTML|eval\(|new Function/
@@ -64,7 +64,8 @@ assert.match(clipStyles, /focus-visible/);
 assert.match(themeStyles, /@import "themes\/base\/podcast-clips"/);
 assert.match(template, /data-podcast-clips/);
 assert.match(template, /podcastApi\.apiOrigin[\s\S]+\/clips/);
-assert.match(template, /src="\/js\/podcast-clips\.js\?v=/);
+const panel = await readFile(new URL('../src/js/share-panel.js', import.meta.url), 'utf8');
+assert.match(panel, /import\("\.\/podcast-clips\.js"\)/);
 assert.equal(english.podcast.episode.clips, 'Clips');
 assert.equal(spanish.podcast.episode.clips, 'Clips');
 assert.equal(english.runtime.clips.download, 'Download MP4');

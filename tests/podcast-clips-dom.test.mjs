@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import { parseHTML } from 'linkedom';
+const { document: shareDocument } = parseHTML('<html></html>');
+const shell = await Promise.all(['share-links-browser', 'share-bar-browser'].map(name =>
+  readFile(new URL('../shared/dust-wave-platform/packages/site-shell/src/' + name + '.js', import.meta.url), 'utf8')));
 
 const source = await readFile(
   new URL('../src/js/podcast-clips.js', import.meta.url),
@@ -22,8 +26,11 @@ test('renders a safe bilingual clip card and first-party actions', async () => {
     response: new Response(JSON.stringify(payload))
   });
 
+  harness.context.location.hash = '#clip-momento-de-lanzamiento';
   vm.runInNewContext(source, harness.context);
   await waitFor(() => harness.root.dataset.state === 'ready');
+  const linked = findNode(harness.content, node => node.id === 'clip-momento-de-lanzamiento');
+  assert.equal(linked.scrolled, true);
 
   assert.equal(harness.root.hidden, false);
   assert.equal(harness.status.hidden, true);
@@ -88,11 +95,11 @@ test('renders a safe bilingual clip card and first-party actions', async () => {
   assert.equal(copyStatus.textContent, 'Enlace copiado');
   assert.equal(copyStatus.hidden, false);
 
-  const share = findNode(
-    harness.content,
-    (node) => node.textContent === 'Compartir'
-  );
-  await share.dispatch('click');
+  const share = findNode(harness.content, (node) => node.tagName === 'SECTION');
+  assert.equal(share.querySelector('[data-share-open]').textContent, 'Compartir');
+  const clipLink = new URL(share.querySelector('[data-network=x]').getAttribute('href'));
+  assert.equal(clipLink.searchParams.get('url'), harness.clipboardText);
+  await share.querySelector('[data-native]').onclick();
   assert.equal(
     JSON.stringify(harness.sharePayload),
     JSON.stringify({
@@ -226,7 +233,8 @@ function createHarness({ language, response }) {
     document: {
       baseURI:
         `http://127.0.0.1:4173/news/podcasts/${showSlug}/${episodeSlug}/`,
-      createElement: (tagName) => new FakeNode(tagName),
+      createElement: (tagName) => tagName === 'section' ? shareDocument.createElement(tagName) : new FakeNode(tagName),
+      querySelector: () => ({ dataset: { labels: '{}' } }),
       querySelectorAll: (selector) =>
         selector === '[data-podcast-clips]' ? [root] : []
     },
@@ -260,6 +268,7 @@ function createHarness({ language, response }) {
       }
     }
   };
+  for (const script of shell) vm.runInNewContext(script, harness.context);
   return harness;
 }
 
@@ -306,6 +315,10 @@ class FakeNode {
 
   replaceChildren(...children) {
     this.children = children;
+  }
+
+  scrollIntoView() {
+    this.scrolled = true;
   }
 
   select() {
