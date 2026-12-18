@@ -1,4 +1,6 @@
 const { DateTime } = require("luxon");
+const shareLinksEntry = "./shared/dust-wave-platform/packages/site-shell/src/share-links-browser.js";
+require(shareLinksEntry);
 const { peopleJsonLd, safeJsonLd } = require("./lib/safe-json-ld.cjs");
 const { socialPreviewImage } = require("./lib/social-preview-image.cjs");
 const { normalizeHeadingSpacing } = require("./lib/heading-spacing.cjs");
@@ -383,7 +385,12 @@ ${content}
     return siteUrl + (url.startsWith('/') ? url : '/' + url);
   });
 
-  // URL encode filter for share links
+  // Render ordinary links at build time. Mastodon needs the same helper after server selection.
+  eleventyConfig.addFilter("shareLinks", (url, title) =>
+    globalThis.DustWaveShareLinks.createShareLinks({ url, title })
+  );
+  eleventyConfig.addPassthroughCopy({ [shareLinksEntry]: "js/share-links-browser.js" });
+
   eleventyConfig.addFilter("urlencode", (str) => {
     return encodeURIComponent(str || '');
   });

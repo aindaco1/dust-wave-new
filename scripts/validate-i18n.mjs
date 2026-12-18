@@ -320,8 +320,8 @@ const sharePanel = await readFile(
   path.join(sourceRoot, "_includes", "snippets", "share-panel.njk"),
   "utf8"
 );
-assert.match(sharePanel, /normalizeMastodonInstance/);
-assert.match(sharePanel, /parsed\.username \|\| parsed\.password/);
+assert.match(sharePanel, /share\.invalidInstance/);
+assert.match(sharePanel, /share\.copied/);
 
 const newsIndex = await readFile(path.join(sourceRoot, "news.njk"), "utf8");
 assert.doesNotMatch(

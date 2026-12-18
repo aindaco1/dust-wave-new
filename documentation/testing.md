@@ -61,6 +61,7 @@ needed after November 5, obtain fresh approval before changing its expiry.
 | Shared Podcast/Digest player | `node scripts/validate-podcast-player.mjs` and `node --test tests/podcast-player-mobile-regression.test.mjs` |
 | Datatype asset integrity and rendering contract | `node scripts/validate-datatype.mjs` |
 | Interface translations | `npm run test:i18n`; after building, `npm run test:i18n:rendered` |
+| News and project sharing | `npm run build` includes `npm run test:share-panel` against generated HTML, CSS and scripts. It checks localized links and phone layouts with native sharing, clipboard writes and new windows simulated. |
 | Shared-platform adoption | `npm run test:platform-pin` |
 | Broader Podcast behavior | `npm run test:podcasts` |
 
