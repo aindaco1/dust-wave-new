@@ -27,6 +27,9 @@ test("the built share panel keeps localized links with or without scripting", as
     const url = origin + "/" + path;
     const { document } = parseHTML(await built(path));
     const panel = document.querySelector(".share-panel");
+    const email = panel.querySelector('a[href^="mailto:"]');
+    assert.equal(email.previousSibling.data, "email_off");
+    assert.equal(email.nextSibling.data, "/email_off");
     const dictionary = JSON.parse(await readFile(new URL("../src/_data/i18n/" + lang + ".json", import.meta.url))).share;
     assert.equal(panel.dataset.shareUrl, url);
     assert.equal(panel.dataset.shareTitle, title);
@@ -40,6 +43,7 @@ test("the built share panel keeps localized links with or without scripting", as
 
     // Isolate the generated controls and production CSS. No outside requests or real shares.
     const script = document.querySelector('script[src^="/js/share-panel.js"]');
+    assert.equal(script.getAttribute("data-cfasync"), "false");
     const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<link rel="stylesheet" href="/css/theme.min.css"><main class="container">' +
       panel.outerHTML + document.querySelector("#mastodonModal").outerHTML + script.outerHTML + "</main>";
