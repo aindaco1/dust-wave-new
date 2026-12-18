@@ -18,7 +18,6 @@ const assets=new Map();
 for(const [prefix,directory] of [['/js/community/','src/js/community/'],['/js/dust-wave-admin-shell/','shared/dust-wave-platform/packages/admin-shell/src/'],['/fonts/','src/fonts/']]){
   for(const name of await readdir(new URL(directory,root)))if(/\.(js|woff2?)$/.test(name))assets.set(prefix+name,await readFile(new URL(directory+name,root)));
 }
-assets.set('/js/share-actions.js',await read('src/js/share-actions.js'));
 let grants=0,submissions=0,submitted=[];
 const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');

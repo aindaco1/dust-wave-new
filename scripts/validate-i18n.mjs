@@ -320,8 +320,7 @@ const sharePanel = await readFile(
   path.join(sourceRoot, "_includes", "snippets", "share-panel.njk"),
   "utf8"
 );
-assert.match(sharePanel, /share\.invalidInstance/);
-assert.match(sharePanel, /share\.copied/);
+assert.match(sharePanel, /i18n\[language\]\.share/);
 
 const newsIndex = await readFile(path.join(sourceRoot, "news.njk"), "utf8");
 assert.doesNotMatch(
