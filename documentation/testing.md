@@ -227,9 +227,9 @@ for old calendar/event/image/card endpoints, rejected event writes, hidden
 historical events, and unchanged retained records after Writers Group edits and
 scheduled updates. Public script submission and private file access remain tested.
 
-Run `npm run build:community-staging` for production CSS/WebP assets and the
+For an optional disposable preview, run `npm run build:community-preview` for production CSS/WebP assets and the
 four active shells plus two redirect fallbacks. After deploying, run
-`node scripts/smoke-community.mjs <origin>` for redirect destinations, bilingual
+`node scripts/smoke-community.mjs` (production default, optional preview origin argument) for redirect destinations, bilingual
 readings and forms, retired routes, admin headers and private-route denials.
 Inspect desktop and phone layouts. See the [Worker guide](../workers/community/README.md)
 for deployment and rollback; no data deletion or schema migration is needed.

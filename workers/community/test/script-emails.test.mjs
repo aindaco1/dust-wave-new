@@ -198,14 +198,14 @@ test('removed admins, changed contacts and withdrawn approvals are checked befor
   assert.equal(jobs.find(j => j.record_id === another.id && j.kind === 'received').last_error, 'recipient_changed');
 });
 
-test('local mode, missing keys and staging recipient restrictions cannot leak test messages', async t => {
+test('local mode, missing keys and preview recipient restrictions cannot leak test messages', async t => {
   const f = await fixture(t); await f.ok('/scripts', await f.submission());
   const fetcher = () => assert.fail('unexpected email');
   await drainScriptEmails(f.env, { fetcher });
   await drainScriptEmails({ ...f.env, APP_MODE: 'production', RESEND_API_KEY: '' }, { fetcher });
   assert((await f.jobs()).every(j => j.attempts === 0));
-  await drainScriptEmails({ ...f.env, APP_MODE: 'staging' }, { fetcher });
-  assert((await f.jobs()).every(j => j.status === 'cancelled' && j.last_error === 'staging_recipient_blocked'));
+  await drainScriptEmails({ ...f.env, APP_MODE: 'preview' }, { fetcher });
+  assert((await f.jobs()).every(j => j.status === 'cancelled' && j.last_error === 'preview_recipient_blocked'));
   await f.app.scheduled({ cron: EMAIL_CRON }, f.env); // No R2 binding: fast email ticks must not run daily cleanup.
 });
 

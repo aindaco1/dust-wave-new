@@ -57,9 +57,9 @@ export async function scriptEmailStatements(env, kind, script, now = Date.now())
 }
 
 async function cancellationReason(env, job) {
-  if (env.APP_MODE === 'staging') {
+  if (env.APP_MODE !== 'production') {
     const allowed = String(env.SCRIPT_EMAIL_TEST_RECIPIENTS || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean);
-    if (!allowed.includes(job.recipient)) return 'staging_recipient_blocked';
+    if (!allowed.includes(job.recipient)) return 'preview_recipient_blocked';
   }
   const row = await env.COMMUNITY_DB.prepare("SELECT data FROM community_records WHERE kind='script' AND id=?").bind(job.record_id).first();
   if (!row) return 'script_removed';

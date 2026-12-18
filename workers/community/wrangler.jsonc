@@ -4,6 +4,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-09-07",
   "workers_dev": false,
+  "preview_urls": false,
   "vars": {
     "SITE_BASE": "https://dustwave.xyz",
     "APP_MODE": "production",
@@ -39,56 +40,6 @@
       "15 10 * * *",
       "*/5 * * * *"
     ]
-  },
-  "env": {
-    "staging": {
-      "name": "dustwave-community-staging",
-      "workers_dev": true,
-      "vars": {
-        "SITE_BASE": "https://dustwave-community-staging.jogo.workers.dev",
-        "APP_MODE": "staging",
-        "LOGIN_FROM": "community@digest.dustwave.xyz",
-        "SCRIPT_EMAILS_ENABLED": "true",
-        "RESEND_FROM": "Dust Wave Writers Group <community@dustwave.xyz>",
-        "RESEND_REPLY_TO": "info@dustwave.xyz",
-        "SCRIPT_EMAIL_TEST_RECIPIENTS": "delivered@resend.dev"
-      },
-      "d1_databases": [
-        {
-          "binding": "COMMUNITY_DB",
-          "database_name": "dustwave-community-staging",
-          "database_id": "41b4a1a0-54f2-4cc4-8b3b-73e78729eca8",
-          "migrations_dir": "migrations"
-        }
-      ],
-      "r2_buckets": [
-        {
-          "binding": "COMMUNITY_FILES",
-          "bucket_name": "dustwave-community-staging-private"
-        }
-      ],
-      "send_email": [
-        {
-          "name": "EMAIL",
-          "allowed_sender_addresses": [
-            "community@digest.dustwave.xyz"
-          ]
-        }
-      ],
-      "assets": {
-        "directory": "../../.artifacts/community/site",
-        "binding": "SITE_ASSETS",
-        "run_worker_first": true,
-        "html_handling": "none"
-      },
-      "triggers": {
-        "crons": [
-          "15 10 * * *",
-          "*/5 * * * *"
-        ]
-      },
-      "routes": []
-    }
   },
   "routes": [
     {

@@ -237,9 +237,11 @@ rendered or published as site content.
 
 ## Writers Group and Community redirects
 
+Pages releases run the read-only Community smoke check. To release Worker code too,
+run **Build and Deploy** on `main` and select **Release the Community Worker before publishing Pages**.
 The [Community Worker guide](../workers/community/README.md) owns the separate
 D1/R2 deployment, email login, moderation and recurring meeting schedule.
-`npm run build:community-staging` reuses the production WebP build and prepares
+For an isolated rehearsal, `npm run build:community-preview` reuses the production WebP build and prepares
 four active page shells and two Microcinema redirect fallbacks for its assets
 binding. Writers Group agendas render at the edge; page assets remain in Pages.
 The Worker serves permanent redirects for the retired Microcinema pages and
