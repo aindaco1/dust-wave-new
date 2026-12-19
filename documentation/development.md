@@ -20,8 +20,8 @@ npm ci
 
 Clone with `--recurse-submodules` when possible. Existing checkouts must initialize the recorded `shared/dust-wave-platform` commit before installing or testing; CI pins that gitlink and does not follow the shared repository's moving branch.
 
-The current immutable pin is Dust Wave Platform `v0.76.1` at
-`abdff82bf5fea872cd8e249a5ca01e8e12b6cc56`. An executable contract verifies
+The current immutable pin is Dust Wave Platform `v0.77.0` at
+`5009d9deea1d9d3a958d00e6ccbc2786f9fdd2e1`. An executable contract verifies
 that gitlink plus the exact Admin Shell, Media Core, Site Shell, Test Core and Community Worker Core
 versions. Dust Wave retains its content, templates, Podcast UI policy, Newsletter
 Worker credentials, Pages deployment, and independent one-commit rollback.
