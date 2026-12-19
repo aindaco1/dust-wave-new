@@ -11,11 +11,8 @@
 {# A project hero GIF is its canonical preview; otherwise use og_image → img → default. #}
 {% set isProjectPage = isProject or (tags and 'posts' in tags) %}
 {% set socialImagePath = og_image | socialPreviewImage(img, isProjectPage) %}
-{% if socialImagePath == img %}
-  {% set ogImage = metadata.url + (socialImagePath | toWebp) %}
-{% else %}
-  {% set ogImage = metadata.url + socialImagePath %}
-{% endif %}
+{# The preview build reads the original before responsive WebPs are produced. #}
+{% set ogImage = metadata.url + socialImagePath %}
 
 {% set ogAlt = og_alt or imgAlt or pageTitle %}
 
