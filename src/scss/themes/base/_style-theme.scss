@@ -2470,9 +2470,12 @@ article h2 { width: 60%; }
    ========================================================= */
 
 .share-panel {
+  --share-display: 'Gambado-Sans', Inter, sans-serif;
+  --share-corner: .5rem;
+  --share-radius: .375rem;
   --share-surface: #000;
   --share-ink: #fff;
-  --share-width: 574px;
+  --share-width: 670px;
   border-color: rgba(255, 255, 255, 0.15) !important;
 
   .dw-share-bar > :is(a, button) {
@@ -4285,4 +4288,12 @@ article h2 { width: 60%; }
     right: 0.25rem;
     font-size: 1.35rem;
   }
+}
+
+.podcast-clips, [class*="podcast-"] .share-panel {
+  --share-display: 'Gambado-Sans', Inter, sans-serif;
+  --share-action: #ca2109;
+  --share-on-action: white;
+  --share-radius: .6rem;
+  --share-corner: 1rem;
 }

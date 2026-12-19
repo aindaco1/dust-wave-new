@@ -68,11 +68,13 @@ test("the built share panel keeps localized links with or without scripting", as
         const rects = [...document.querySelectorAll(".dw-share-bar > *")].map(el => el.getBoundingClientRect());
         return {
           count: rects.length,
+          spaced: rects.every((r, i) => rects.slice(i + 1).every(other =>
+            other.left >= r.right + 9 || other.top >= r.bottom + 9)),
           fits: rects.every(r => r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth),
           rows: new Set(rects.map(r => r.top)).size
         };
       });
-      assert.deepEqual(geometry, { count: 11, fits: true, rows: width >= 768 ? 1 : 2 }, path + " at " + width);
+      assert.deepEqual(geometry, { count: 11, spaced: true, fits: true, rows: width >= 768 ? 1 : width === 320 ? 3 : 2 }, path + " at " + width);
     }
     await page.click("[data-native]");
     assert.deepEqual(await page.evaluate(() => shareProbe.calls), [{ title, text: title, url }]);

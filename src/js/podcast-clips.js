@@ -164,7 +164,7 @@
       globalThis.DustWaveShareBar.mount(share, {
         title: clip.title, text: clip.description, url: shareUrl
       }, {
-        image: { brand: 'Dust Wave Podcast', background: '#000000', ink: '#ffffff' }, compact: true, icons: "/js/share-icons.svg",
+        image: { brand: 'Dust Wave Podcast', background: '#0b0b0c', ink: '#f7f4ee', accent: '#ff381e', layout: 'center' }, compact: true, icons: "/js/share-icons.svg",
         labels: { ...messages, share: labels.share, manual: labels.copy },
         rememberServer: "dustwave_mastodon_instance"
       });
