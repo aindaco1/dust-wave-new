@@ -72,7 +72,7 @@ test("the built share panel keeps localized links with or without scripting", as
           rows: new Set(rects.map(r => r.top)).size
         };
       });
-      assert.deepEqual(geometry, { count: 10, fits: true, rows: width >= 768 ? 1 : 2 }, path + " at " + width);
+      assert.deepEqual(geometry, { count: 11, fits: true, rows: width >= 768 ? 1 : 2 }, path + " at " + width);
     }
     await page.click("[data-native]");
     assert.deepEqual(await page.evaluate(() => shareProbe.calls), [{ title, text: title, url }]);
