@@ -49,6 +49,33 @@ Written by Alonso Indacochea<br>
 
 ### Awards & Festival Selections
 
+#### [2027 Las Cruces International Film Festival](https://lascrucesfilmfest.com/)
+
+**Official Selection** alongside [_Red Razor on Soft Skin_](/project/red-razor-on-soft-skin.html).
+
+[Read the Las Cruces selection and Best Music Video announcement](/dead-ballerina-wins-best-music-video-joins-red-razor-on-soft-skin-in-las-cruces.html).
+
+<div class="row g-4">
+  <div class="col-12 col-md-6">
+    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid" width="1735" height="1152" alt="2027 Las Cruces International Film Festival Official Selection laurel" loading="lazy" decoding="async">
+  </div>
+</div>
+
+#### [2026 Out of This World Film Festival](https://filmfreeway.com/OutOfThisWorldFilmFestival)
+
+_Dead Ballerina_ won **Best Music Video** at the inaugural festival, held December 12, 2026, at the Guild Cinema in Albuquerque.
+
+[Read the Official Selection announcement](/dead-ballerina-selected-for-the-2026-out-of-this-world-film-festival.html).
+
+<div class="row g-4 align-items-center">
+  <div class="col-12 col-md-6">
+    <img src="{{ '/img/news/out-of-this-world-2026/best-music-video.png' | toWebp }}" class="img-fluid" width="1735" height="1152" alt="Best Music Video laurel from the 2026 Out of This World Film Festival" loading="lazy" decoding="async">
+  </div>
+  <div class="col-12 col-md-6">
+    <img src="/img/news/out-of-this-world-2026/ootwff-laurel.png" class="img-fluid rounded" width="1024" height="1024" alt="2026 Out of This World Film Festival Official Selection laurel" loading="lazy" decoding="async">
+  </div>
+</div>
+
 #### [2026 Dark Red Film Festival](https://www.darkredhorror.com/)
 
 **Official Selection**.
@@ -58,20 +85,6 @@ Written by Alonso Indacochea<br>
 <div class="row g-2">
   <div class="col-12 col-md-6">
     <img src="{{ '/img/dead_ballerina/dark-red-official-selection-2026.png' | toWebp }}" class="img-fluid rounded" width="2000" height="1334" alt="2026 Dark Red Film Festival Official Selection laurel with red skeletal hands" loading="lazy" decoding="async">
-  </div>
-</div>
-
-#### [2026 Out of This World Film Festival](https://filmfreeway.com/OutOfThisWorldFilmFestival)
-
-**Official Selection** of the inaugural festival for independent sci-fi and fantasy films in Albuquerque.
-
-The festival takes place on **December 12, 2026**, at **the Guild Cinema**, 3405 Central Ave NE, Albuquerque, NM 87106. Tentative times are **3 p.m.** for doors and **3:30 to 9 p.m.** for the festival. The exact screening time for _Dead Ballerina_ has not yet been announced.
-
-[Read the festival announcement](/dead-ballerina-selected-for-the-2026-out-of-this-world-film-festival.html).
-
-<div class="row g-2">
-  <div class="col-12 col-md-6">
-    <img src="/img/news/out-of-this-world-2026/ootwff-laurel.png" class="img-fluid rounded" width="1024" height="1024" alt="2026 Out of This World Film Festival Official Selection laurel" loading="lazy" decoding="async">
   </div>
 </div>
 

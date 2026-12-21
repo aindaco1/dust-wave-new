@@ -103,6 +103,11 @@ assert.match(styles, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)
 assert.match(styles, /\.footer-sep\s*\{[\s\S]*display:\s*none;/);
 assert.match(navbar, /site-navbar__inner/);
 assert.match(navbar, /site-navbar__brand/);
+assert.match(
+  navbar,
+  /class="(?=[^"]*\bsite-mobile-wordmark\b)[^"]*\bgambado\b/,
+  "The mobile home link uses the homepage display font."
+);
 assert.doesNotMatch(navbar, /<h1\b/i, "The page content owns the main heading.");
 assert.match(navbar, /data-site-nav-toggle/);
 assert.doesNotMatch(navbar, /data-bs-toggle/);

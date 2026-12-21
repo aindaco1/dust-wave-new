@@ -2,7 +2,7 @@
 title: Red Razor on Soft Skin
 date: 2026-01-30
 img: /img/digest/header/digest-header-2.jpg
-summary: Cortometraje giallo filmado en 16 mm. Selección oficial, SFIFF 2026.
+summary: Cortometraje giallo filmado en 16 mm. Selección oficial, Las Cruces 2027 y SFIFF 2026.
 layout: layouts/post.njk
 navbar: navbar1
 footer: footer1
@@ -47,8 +47,9 @@ movieHeading: "Película"
 
 <div class="project-translation project-translation--es">
 <p><em>Red Razor on Soft Skin</em> es un cortometraje en giallo filmado en 16 mm en McCall's Barbershop en Albuquerque, Nuevo México.</p>
-<h3>Santa Fe International Film Festival 2026</h3>
-<p>La película forma parte de la <strong>selección oficial</strong> del <a href="https://sfiff.eventive.org/films/6aaadeead5c4f683fead2ad0">Santa Fe International Film Festival 2026</a> y se proyectará en el programa <strong>New Mexico Shorts After Dark</strong>:</p>
+<h3>Proyecciones en festivales</h3>
+<p><em>Red Razor on Soft Skin</em> y <a href="/es/project/dead-ballerina.html"><em>Dead Ballerina</em></a> forman parte de la <strong>selección oficial</strong> del <a href="https://lascrucesfilmfest.com/">Festival Internacional de Cine de Las Cruces 2027</a>. <a href="/dead-ballerina-wins-best-music-video-joins-red-razor-on-soft-skin-in-las-cruces.html">Lee el anuncio (en inglés)</a>.</p>
+<p><em>Red Razor on Soft Skin</em> se proyectó en el programa <strong>New Mexico Shorts After Dark</strong> del <a href="https://sfiff.eventive.org/films/6aaadeead5c4f683fead2ad0">Santa Fe International Film Festival 2026</a>.</p>
 <ul>
 <li><strong>Jueves 15 de octubre de 2026, a las 8PM MT</strong> — CCA Cinema, Santa Fe. <a href="https://sfiff.eventive.org/schedule/6aad94ad7de28aad2f64a48f">Entradas y programa</a>.</li>
 <li><strong>Lunes 19 de octubre de 2026, a las 7:30PM MT</strong> — Guild Cinema, Albuquerque. <a href="https://sfiff.eventive.org/schedule/6ab1b2ad3ad61c491ecc61bc">Entradas y programa</a>.</li>
@@ -101,22 +102,26 @@ Moira Lazar -- Shelley Holt<br/>
 Walt McComb -- John Dewar  </p>
 <h3>Premios</h3>
 <ul>
+<li>Selección oficial — <a href="https://lascrucesfilmfest.com/">Las Cruces International Film Festival (2027)</a></li>
 <li>Selección oficial — <a href="https://sfiff.eventive.org/films/6aaadeead5c4f683fead2ad0">Santa Fe International Film Festival (2026)</a></li>
 <li>Selección oficial — Altered Images - Experimental Film and Music Fest (2026)</li>
 <li>Selección oficial — Way OUT West Film Fest (2026)</li>
 <li>Selección oficial — <a href="https://filmfreeway.com/AnomalyFilmFest">Anomaly - The Rochester Genre Film Festival (2026)</a></li>
 </ul>
-<div class="row g-4 align-items-center">
-  <div class="col-12 col-md-6 col-xl-3">
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-5 g-4 align-items-center justify-content-center">
+  <div class="col">
+    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid w-100" width="1735" height="1152" alt="Laurel de selección oficial del Festival Internacional de Cine de Las Cruces 2027" loading="lazy" decoding="async">
+  </div>
+  <div class="col">
     <img src="{{ '/img/red_razor_on_soft_skin/sfiff-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="2400" height="1800" alt="Laurel de selección oficial del Santa Fe International Film Festival 2026" loading="lazy" decoding="async">
   </div>
-  <div class="col-12 col-md-6 col-xl-3">
+  <div class="col">
     <img src="{{ '/img/red_razor_on_soft_skin/altered-images-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="4958" height="3292" alt="Laurel de selección oficial de Altered Images - Experimental Film and Music Fest 2026" loading="lazy" decoding="async">
   </div>
-  <div class="col-12 col-md-6 col-xl-3">
+  <div class="col">
     <img src="{{ '/img/red_razor_on_soft_skin/way-out-west-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="1735" height="1152" alt="Laurel de selección oficial de Way OUT West Film Fest 2026" loading="lazy" decoding="async">
   </div>
-  <div class="col-12 col-md-6 col-xl-3">
+  <div class="col">
     <img src="{{ '/img/red_razor_on_soft_skin/anomaly-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="1735" height="1152" alt="Laurel de selección oficial de Anomaly - The Rochester Genre Film Festival 2026" loading="lazy" decoding="async">
   </div>
 </div>

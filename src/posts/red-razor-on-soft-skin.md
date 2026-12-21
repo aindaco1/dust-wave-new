@@ -2,7 +2,7 @@
 title: Red Razor on Soft Skin
 date: 2026-10-15
 img: /img/digest/header/digest-header-2.jpg
-summary: Giallo short shot on 16mm. Official Selection, SFIFF 2026.
+summary: Giallo short shot on 16mm. Official Selection, Las Cruces 2027 and SFIFF 2026.
 directors:
   - Luca Silver
 tags:
@@ -43,9 +43,11 @@ movieHeading: "Movie"
 
 _Red Razor on Soft Skin_ is a giallo short film shot on 16mm at McCall's Barbershop in Albuquerque, New Mexico.
 
-### Santa Fe International Film Festival 2026
+### Festival screenings
 
-The film is an **Official Selection** of the [2026 Santa Fe International Film Festival](https://sfiff.eventive.org/films/6aaadeead5c4f683fead2ad0), screening in the **New Mexico Shorts After Dark** program:
+_Red Razor on Soft Skin_ and [_Dead Ballerina_](/project/dead-ballerina.html) are both **Official Selections** of the [2027 Las Cruces International Film Festival](https://lascrucesfilmfest.com/). [Read the announcement](/dead-ballerina-wins-best-music-video-joins-red-razor-on-soft-skin-in-las-cruces.html).
+
+_Red Razor on Soft Skin_ screened in the **New Mexico Shorts After Dark** program at the [2026 Santa Fe International Film Festival](https://sfiff.eventive.org/films/6aaadeead5c4f683fead2ad0).
 
 * **Thursday, October 15, 2026, at 8PM MT** — CCA Cinema, Santa Fe. [Tickets and program](https://sfiff.eventive.org/schedule/6aad94ad7de28aad2f64a48f).
 * **Monday, October 19, 2026, at 7:30PM MT** — Guild Cinema, Albuquerque. [Tickets and program](https://sfiff.eventive.org/schedule/6ab1b2ad3ad61c491ecc61bc).
@@ -102,22 +104,26 @@ Walt McComb -- John Dewar
 
 ### Awards
 
+* Official Selection — [Las Cruces International Film Festival (2027)](https://lascrucesfilmfest.com/)
 * Official Selection — [Santa Fe International Film Festival (2026)](https://sfiff.eventive.org/films/6aaadeead5c4f683fead2ad0)
 * Official Selection — Altered Images - Experimental Film and Music Fest (2026)
 * Official Selection — Way OUT West Film Fest (2026)
 * Official Selection — [Anomaly - The Rochester Genre Film Festival (2026)](https://filmfreeway.com/AnomalyFilmFest)
 
-<div class="row g-4 align-items-center">
-  <div class="col-12 col-md-6 col-xl-3">
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-5 g-4 align-items-center justify-content-center">
+  <div class="col">
+    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid w-100" width="1735" height="1152" alt="2027 Las Cruces International Film Festival Official Selection laurel" loading="lazy" decoding="async">
+  </div>
+  <div class="col">
     <img src="{{ '/img/red_razor_on_soft_skin/sfiff-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="2400" height="1800" alt="Santa Fe International Film Festival 2026 Official Selection laurel" loading="lazy" decoding="async">
   </div>
-  <div class="col-12 col-md-6 col-xl-3">
+  <div class="col">
     <img src="{{ '/img/red_razor_on_soft_skin/altered-images-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="4958" height="3292" alt="Altered Images - Experimental Film and Music Fest 2026 Official Selection laurel" loading="lazy" decoding="async">
   </div>
-  <div class="col-12 col-md-6 col-xl-3">
+  <div class="col">
     <img src="{{ '/img/red_razor_on_soft_skin/way-out-west-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="1735" height="1152" alt="Way OUT West Film Fest 2026 Official Selection laurel" loading="lazy" decoding="async">
   </div>
-  <div class="col-12 col-md-6 col-xl-3">
+  <div class="col">
     <img src="{{ '/img/red_razor_on_soft_skin/anomaly-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="1735" height="1152" alt="Anomaly - The Rochester Genre Film Festival 2026 Official Selection laurel" loading="lazy" decoding="async">
   </div>
 </div>

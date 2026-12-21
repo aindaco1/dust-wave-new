@@ -50,21 +50,31 @@ Escrito por Alonso Indacochea<br/>
 Animación 3D por Jay Renteria</p>
 <p><br/></p>
 <h3>Premios y selecciones en festivales</h3>
+<h4><a href="https://lascrucesfilmfest.com/">Las Cruces International Film Festival 2027</a></h4>
+<p><strong>Selección Oficial</strong> junto con <a href="/es/project/red-razor-on-soft-skin.html"><em>Red Razor on Soft Skin</em></a>.</p>
+<p><a href="/dead-ballerina-wins-best-music-video-joins-red-razor-on-soft-skin-in-las-cruces.html">Lee el anuncio de la selección en Las Cruces y del premio a Mejor Video Musical (en inglés)</a>.</p>
+<div class="row g-4">
+<div class="col-12 col-md-6">
+<img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid" width="1735" height="1152" alt="Laurel de selección oficial del Festival Internacional de Cine de Las Cruces 2027" loading="lazy" decoding="async"/>
+</div>
+</div>
+<h4><a href="https://filmfreeway.com/OutOfThisWorldFilmFestival">Out of This World Film Festival 2026</a></h4>
+<p><em>Dead Ballerina</em> ganó el premio a <strong>Mejor Video Musical</strong> en la primera edición del festival, que se celebró el 12 de diciembre de 2026 en el Guild Cinema de Albuquerque.</p>
+<p><a href="/dead-ballerina-selected-for-the-2026-out-of-this-world-film-festival.html">Lee el anuncio de la Selección Oficial (en inglés)</a>.</p>
+<div class="row g-4 align-items-center">
+<div class="col-12 col-md-6">
+<img src="{{ '/img/news/out-of-this-world-2026/best-music-video.png' | toWebp }}" class="img-fluid" width="1735" height="1152" alt="Laurel de Mejor Video Musical del Out of This World Film Festival 2026" loading="lazy" decoding="async"/>
+</div>
+<div class="col-12 col-md-6">
+<img src="/img/news/out-of-this-world-2026/ootwff-laurel.png" class="img-fluid rounded" width="1024" height="1024" alt="Laurel de Selección Oficial del Out of This World Film Festival 2026" loading="lazy" decoding="async"/>
+</div>
+</div>
 <h4><a href="https://www.darkredhorror.com/">Dark Red Film Festival 2026</a></h4>
 <p><strong>Selección Oficial</strong>.</p>
 <p><a href="/dead-ballerina-selected-for-dark-red-wins-best-animation-at-silver-city.html">Lee el anuncio de la selección en Dark Red y del premio a Mejor Animación en Silver City (en inglés)</a>.</p>
 <div class="row g-2">
 <div class="col-12 col-md-6">
 <img src="{{ '/img/dead_ballerina/dark-red-official-selection-2026.png' | toWebp }}" class="img-fluid rounded" width="2000" height="1334" alt="Laurel de Selección Oficial del Dark Red Film Festival 2026 con manos esqueléticas rojas" loading="lazy" decoding="async"/>
-</div>
-</div>
-<h4><a href="https://filmfreeway.com/OutOfThisWorldFilmFestival">Out of This World Film Festival 2026</a></h4>
-<p><strong>Selección Oficial</strong> de la primera edición de este festival de cine independiente de ciencia ficción y fantasía en Albuquerque.</p>
-<p>El festival se celebra el <strong>12 de diciembre de 2026</strong> en el <strong>Guild Cinema</strong>, 3405 Central Ave NE, Albuquerque, NM 87106. Los horarios tentativos son: apertura de puertas a las <strong>3 p. m.</strong> y funciones de <strong>3:30 a 9 p. m.</strong> Aún no se ha anunciado la hora exacta de la proyección de <em>Dead Ballerina</em>.</p>
-<p><a href="/dead-ballerina-selected-for-the-2026-out-of-this-world-film-festival.html">Lee el anuncio del festival (en inglés)</a>.</p>
-<div class="row g-2">
-<div class="col-12 col-md-6">
-<img src="/img/news/out-of-this-world-2026/ootwff-laurel.png" class="img-fluid rounded" width="1024" height="1024" alt="Laurel de Selección Oficial del Out of This World Film Festival 2026" loading="lazy" decoding="async"/>
 </div>
 </div>
 <h4><a href="https://silvercityfilmfest.org/">Silver City Community Film Festival 2026</a></h4>
