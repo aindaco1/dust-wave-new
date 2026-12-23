@@ -18,7 +18,7 @@ Well, we've had some luck. [_Dead Ballerina_][ballerina] and [_Red Razor on Soft
     <img src="{{ '/img/news/out-of-this-world-2026/best-music-video.png' | toWebp }}" class="img-fluid" width="1735" height="1152" alt="Best Music Video laurel from the 2026 Out of This World Film Festival" loading="lazy" decoding="async">
   </div>
   <div class="col-12 col-md-6">
-    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid" width="1735" height="1152" alt="2027 Las Cruces International Film Festival Official Selection laurel" loading="lazy" decoding="async">
+    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid" width="1080" height="1080" alt="2027 Las Cruces International Film Festival Official Selection laurel" loading="lazy" decoding="async">
   </div>
 </div>
 

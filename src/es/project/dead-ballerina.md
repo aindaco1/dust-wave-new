@@ -55,7 +55,7 @@ Animación 3D por Jay Renteria</p>
 <p><a href="/dead-ballerina-wins-best-music-video-joins-red-razor-on-soft-skin-in-las-cruces.html">Lee el anuncio de la selección en Las Cruces y del premio a Mejor Video Musical (en inglés)</a>.</p>
 <div class="row g-4">
 <div class="col-12 col-md-6">
-<img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid" width="1735" height="1152" alt="Laurel de selección oficial del Festival Internacional de Cine de Las Cruces 2027" loading="lazy" decoding="async"/>
+<img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid" width="1080" height="1080" alt="Laurel de selección oficial del Festival Internacional de Cine de Las Cruces 2027" loading="lazy" decoding="async"/>
 </div>
 </div>
 <h4><a href="https://filmfreeway.com/OutOfThisWorldFilmFestival">Out of This World Film Festival 2026</a></h4>

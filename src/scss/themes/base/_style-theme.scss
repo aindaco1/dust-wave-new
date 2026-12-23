@@ -98,6 +98,17 @@ body.glitching { animation: none !important; transform: none !important; }
 body#glitch-target {
   position: relative;
   isolation: isolate; /* new stacking context for ::before */
+
+  // At the end of the page Safari fills the area behind its toolbar with the
+  // body color. Blend the last part of the footer into the film's edge color.
+  @media (hover: none) {
+    $film-edge: #24161b;
+    background-color: $film-edge;
+
+    .site-footer {
+      background: linear-gradient(transparent, $film-edge) bottom / 100% 3rem no-repeat;
+    }
+  }
 }
 
 body#glitch-target::before {
@@ -117,32 +128,27 @@ body#glitch-target::before {
   opacity: .96;
 }
 
-.home-background-video {
-  position: fixed;
-  inset: -24px;
-  z-index: -2;
-  width: calc(100% + 48px);
-  height: calc(100% + 48px);
-  border: 0;
-  pointer-events: none;
-  object-fit: cover;
-  object-position: center;
-  will-change: transform, filter;
-  transform: translateZ(0);
-  opacity: .96;
-}
-
+.home-background-video,
 .project-hover-video {
   position: fixed;
   inset: -24px;
   z-index: -2;
   width: calc(100% + 48px);
-  height: calc(100% + 48px);
+  // Cover the full viewport even while mobile browser controls retract.
+  height: calc(100vh + 48px);
   border: 0;
   pointer-events: none;
   object-fit: cover;
   object-position: center;
   transform: translateZ(0);
+}
+
+.home-background-video {
+  will-change: transform, filter;
+  opacity: .96;
+}
+
+.project-hover-video {
   opacity: 0;
   transition: opacity 140ms ease;
 }

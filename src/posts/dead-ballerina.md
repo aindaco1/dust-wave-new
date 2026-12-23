@@ -57,7 +57,7 @@ Written by Alonso Indacochea<br>
 
 <div class="row g-4">
   <div class="col-12 col-md-6">
-    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid" width="1735" height="1152" alt="2027 Las Cruces International Film Festival Official Selection laurel" loading="lazy" decoding="async">
+    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid" width="1080" height="1080" alt="2027 Las Cruces International Film Festival Official Selection laurel" loading="lazy" decoding="async">
   </div>
 </div>
 

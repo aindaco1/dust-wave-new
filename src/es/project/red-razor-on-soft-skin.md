@@ -110,7 +110,7 @@ Walt McComb -- John Dewar  </p>
 </ul>
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-5 g-4 align-items-center justify-content-center">
   <div class="col">
-    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid w-100" width="1735" height="1152" alt="Laurel de selección oficial del Festival Internacional de Cine de Las Cruces 2027" loading="lazy" decoding="async">
+    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid w-100" width="1080" height="1080" alt="Laurel de selección oficial del Festival Internacional de Cine de Las Cruces 2027" loading="lazy" decoding="async">
   </div>
   <div class="col">
     <img src="{{ '/img/red_razor_on_soft_skin/sfiff-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="2400" height="1800" alt="Laurel de selección oficial del Santa Fe International Film Festival 2026" loading="lazy" decoding="async">
