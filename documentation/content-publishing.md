@@ -4,6 +4,48 @@ For editors and developers maintaining pages, media, feeds, and social previews.
 Source paths below are relative to the repository root. Use the
 [development guide](development.md) to install dependencies and start a preview.
 
+## Community admin review
+
+The built-in editor is available for local review. Production continues
+using the existing editor until cutover. The review launcher reads the
+current field definitions from `.pages.yml` so both editors share a schema.
+It owns a fixed list of source paths and never writes to them.
+
+1. Install dependencies in the website and `workers/community`, then run
+   `npm run preview:content` in the review checkout. Open
+   [Community admin](http://127.0.0.1:18798/admin/community/#content).
+   Enter `admin@example.test` and follow the local sign-in link displayed
+   on the page. No email is sent. Choose **Content** from the tabs or
+   the mobile dashboard menu.
+2. Search News, Film projects, Members or DIY Digests. Open an entry
+   or create a member or story using a separate filename. A news headline
+   determines its page URL. Check the old and new URLs in **Preview**.
+   A filename alone does not hold the URL constant.
+3. Edit a paragraph using the formatting toolbar. Embedded code, mixed
+   HTML, comments, link references and custom layouts stay in source.
+   Check the full result in the page preview. Use the media library for
+   existing files. Staged still images are private review copies. Supply
+   the original for a final source change. New videos and edits to HTML
+   captions or embeds require a source review.
+4. Review both languages of a film through **Español** or **English**.
+   Five English filenames differ from their URL slugs. The editor uses
+   public paths to locate Spanish companions. Each language has a separate
+   draft. Creating a film still requires the three coordinated changes
+   [described below](#editing-film-projects).
+5. **Save draft** writes only under `.cache/content-review/drafts/`.
+   **Undo edits** returns to the last save. **Discard draft** removes
+   the private changes. Concurrent or stale saves stop for review. Keep
+   a copy of your text before reloading a conflict.
+6. **Preview** builds the current entry in an isolated Eleventy checkout.
+   Check About for profiles, the public page for stories and films, and
+   the changed fields and feed paths above the preview. Scripts and
+   third-party players stay inactive. There is no push, federation,
+   newsletter send or live publish action in this launcher.
+
+Local sign-in and form data reset on restart. Private drafts and image
+copies persist. Keep the review directory out of both deployments and
+artifact cleanup. See [testing](testing.md#community-content) for checks.
+
 ## Content Management
 
 Content is managed via [Pages CMS](https://pagescms.org/) configured in `.pages.yml`.

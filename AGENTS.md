@@ -6,7 +6,7 @@ Start with [README.md](README.md) and the guide for the area being changed:
 
 - [Development and deployment](documentation/development.md): architecture,
   immutable shared-code pin, build commands, hosting, and release procedure.
-- [Content publishing](documentation/content-publishing.md): Pages CMS,
+- [Content publishing](documentation/content-publishing.md): the local Community content pilot, Pages CMS,
   frontmatter, image locations, feeds, Substack cleanup, and sharing.
 - [Podcast integration](documentation/podcasts.md): site/API ownership,
   staging configuration, publication, and review contracts.

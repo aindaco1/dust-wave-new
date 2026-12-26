@@ -8,6 +8,9 @@ newsletter signup Worker. Shared code is consumed through the pinned
 `shared/dust-wave-platform` submodule; the Podcast backend has its own repository
 and deployment.
 
+Try the [local Community content editor](documentation/content-publishing.md#community-admin-review)
+to review stories, projects, members and digests without publishing.
+
 ## Get started
 
 Use Node.js 24+; [.nvmrc](.nvmrc) selects the shared local/CI major version.

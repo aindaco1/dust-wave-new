@@ -1,6 +1,6 @@
 import {
   mountUnsavedChangesGuard
-} from "./dust-wave-admin-shell/unsaved-changes.js?v=0.27.0";
+} from "./dust-wave-admin-shell/unsaved-changes.js?v=0.28.0";
 import {
   mountPodcastReviewDraftGuard as mountReviewDraftGuard
 } from "./podcast-admin-unsaved-changes-core.js";

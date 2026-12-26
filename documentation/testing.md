@@ -258,3 +258,18 @@ and temporary D1 storage. The browser test covers private drafts, bilingual
 publication, invalid fields, a mid-edit version change, a lost response, the
 inbox and rollback. `npm run test:community` also covers Worker permissions,
 Turnstile claims, mail retries, expiration and the existing Writers Group tools.
+
+## Community content
+
+Use `npm run test:content` after installing website and Community dependencies.
+It builds the local preview and checks protected metadata, byte-preserving
+no-op edits, isolated drafts, stale writes, paired projects, staged artwork,
+phone widths and permission revocation. Keep `npm run test:pages-cms` until
+the hosted editor changes. Run `npm run test:community`, `npm run test:forms`,
+`npm run check:podcasts` and `npm run build` before cutover. Run builds
+sequentially because they share output directories.
+
+Verify both English and Spanish project paths, About placement, mixed
+Markdown, raw HTML and unchanged feeds. Compare generated pages and
+syndication paths before accepting a change. Local screenshots do not
+demonstrate production access or provider delivery.

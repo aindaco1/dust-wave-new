@@ -406,3 +406,14 @@ The existing Podcast/Newsletter/checkout routes must remain untouched.
 Local tests, deployed smoke checks, provider acceptance of a login email and
 actual inbox delivery are separate evidence. The first real sign-in is the
 inbox-delivery check; never claim it from a synthetic local login.
+
+## Local content review
+
+The [website review launcher](../../documentation/content-publishing.md#community-admin-review)
+adds a loopback-only `CONTENT_REVIEW` service. Only the synthetic super admin
+can open it after session verification. Writes use the existing origin,
+CSRF and request-size checks. The service receives the path and body
+without the session cookie. The standard Forms launcher has no such
+binding. Keep this filesystem adapter out of production. Before enabling
+hosted editing, create a separate content permission and verify that a
+content-only user cannot reach scripts, private PDFs, inquiries or users.

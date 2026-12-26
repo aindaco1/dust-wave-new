@@ -2,7 +2,7 @@ import { formsRoute, deliverFormEmails, purgeForms } from './forms.js';
 import { sha256Hex } from '@dustwave/worker-core/crypto';
 import { API, MEETING_DEFAULTS, CommunityError, fail, locale, newScript, scriptContactFields, scriptPdfFields, pdfFilename, applyAction, allocate, upcoming, activeQueue } from './domain.js';
 import { loadState, commitState, getUpload } from './repository.js';
-import { json, headers, bodyJson, verifyOrigin, requireAdmin, authRoute, requestLimit, localMode, sendLogin } from './security.js';
+import { json, headers, boundedBytes, bodyJson, verifyOrigin, requireAdmin, authRoute, requestLimit, localMode, sendLogin } from './security.js';
 import { loadUsers, saveUsers, publicAdmin, requireSuperAdmin } from './users.js';
 import { uploadRoute, authorizeUpload } from './uploads.js';
 import { renderMeetings, unavailableMarkup } from './render.js';
@@ -45,6 +45,16 @@ async function submit(request, env, session = null) {
 async function adminRoute(request,env,route) {
   if(!route.startsWith('/admin/'))return null;
   const session=await requireAdmin(request,env);
+  const review=localMode(env) && env.CONTENT_REVIEW && session.role==='super_admin';
+  if(route.startsWith('/admin/content/')) {
+    if(!review)fail('not_found',404);
+    const {method}=request;
+    if(method!=='GET' && method!=='POST')fail('method_not_allowed',405);
+    const body=method!=='POST'?undefined:route==='/admin/content/upload'
+      ?await boundedBytes(request,8*1024*1024):JSON.stringify(await bodyJson(request,192*1024));
+    // Only the scoped request body and path reach the loopback service.
+    return env.CONTENT_REVIEW.fetch(new Request(request.url,{method,body}));
+  }
   if(route==='/admin/users') {
     requireSuperAdmin(session);
     if(request.method==='GET')return json(await loadUsers(env.COMMUNITY_DB));
@@ -65,7 +75,7 @@ async function adminRoute(request,env,route) {
   if(route==='/admin/scripts'&&request.method==='POST')return submit(request,env,session);
   if(route==='/admin/state'&&request.method==='GET') {
     const state=await loadState(env.COMMUNITY_DB);
-    return json({...adminState(state,session),...(env.FORMS_ENABLED==='true' && session.role==='super_admin'?{formsEnabled:true}:{})});
+    return json({...adminState(state,session),...(review?{contentEnabled:true}:{}),...(env.FORMS_ENABLED==='true' && session.role==='super_admin'?{formsEnabled:true}:{})});
   }
   if(route==='/admin/actions'&&request.method==='POST') {
     const data=await bodyJson(request,128*1024); const before=await loadState(env.COMMUNITY_DB);checkRevision(data,before);

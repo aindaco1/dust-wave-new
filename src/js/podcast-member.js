@@ -1,13 +1,13 @@
 import {
   AdminApiClient as PodcastApiClient,
   AdminApiError as PodcastApiError
-} from "./dust-wave-admin-shell/api-client.js?v=0.27.0";
+} from "./dust-wave-admin-shell/api-client.js?v=0.28.0";
 import {
   PasswordlessAdminSession as PasswordlessSession
-} from "./dust-wave-admin-shell/passwordless-session.js?v=0.27.0";
+} from "./dust-wave-admin-shell/passwordless-session.js?v=0.28.0";
 import {
   responsiveTurnstileSize
-} from "./dust-wave-admin-shell/turnstile.js?v=0.27.0";
+} from "./dust-wave-admin-shell/turnstile.js?v=0.28.0";
 import { setElementStatus as setStatus } from "./podcast-admin-dom.js";
 import {
   loadPodcastTurnstile,

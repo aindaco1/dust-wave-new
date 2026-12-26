@@ -65,6 +65,8 @@
     "clean": "rm -rf dev/*",
     "clean-prod": "rm -rf docs/*",
     "build:forms": "CONTACT_FORMS=true BRANDED_CONTENT_FORMS=true SURVEY_FORMS=true ELEVENTY_ENV=development eleventy && gulp dist-assets && gulp sass",
+    "preview:content": "npm run build:forms && node scripts/content/preview.mjs",
+    "test:content": "npm run build:forms && node --test tests/content-*.test.mjs tests/browser-content.mjs",
     "preview:forms": "npm run build:forms && node workers/community/preview-forms.mjs",
     "test:forms": "npm run build:forms && node --test --test-concurrency=1 tests/form-placements.test.mjs tests/forms.test.mjs tests/placement-browser.test.mjs",
     "test:contact": "node --test tests/contact-form.test.mjs",
@@ -102,7 +104,8 @@
     "onchange": "^7.0.2",
     "puppeteer": "^25.16.0",
     "react-is": "^18.2.0",
-    "vite-plugin-static-copy": "^3.1.2"
+    "vite-plugin-static-copy": "^3.1.2",
+    "yaml": "2.9.1"
   },
   "optionalDependencies": {
     "fsevents": "^2.3.3"

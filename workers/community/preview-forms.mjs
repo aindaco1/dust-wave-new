@@ -13,7 +13,7 @@ import es from '../../src/_data/i18n/es.json' with {type:'json'};
 
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml',
   '.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.ico':'image/x-icon'};
-export async function startPreview(port=18796,directory='dev') {
+export async function startPreview(port=18796,directory='dev',content) {
   const origin='http://127.0.0.1:'+port, adminEmail='admin@example.test';
   const root=new URL('../../'+directory+'/',import.meta.url);
   if (!(await readFile(new URL('contact.html',root),'utf8')).includes('data-dw-form-slot')) throw new Error('Run npm run build:forms first');
@@ -32,7 +32,7 @@ export async function startPreview(port=18796,directory='dev') {
     name:'forms-review',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-09-07',
     d1Databases:['COMMUNITY_DB'],r2Buckets:['COMMUNITY_FILES'],
     bindings:{SITE_BASE:origin,APP_MODE:'local',LOCAL_CHALLENGE_BYPASS:'true',FORMS_ENABLED:'true'},
-    serviceBindings:{SITE_ASSETS:assets},outboundService:()=>new Response('No external requests',{status:403})
+    serviceBindings:{SITE_ASSETS:assets,...(content?{CONTENT_REVIEW:content}:{})},outboundService:()=>new Response('No external requests',{status:403})
   }]}));
   try {
     const db=await mf.getD1Database('COMMUNITY_DB');
@@ -47,7 +47,7 @@ export async function startPreview(port=18796,directory='dev') {
     return {origin,db,dispose:()=>mf.dispose()};
   }catch(error){await mf.dispose();throw error;}
 }
-if(import.meta.url===pathToFileURL(process.argv[1]).href) {
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const {origin}=await startPreview(Number(process.env.FORMS_PORT||18796),process.argv[2]);
   console.log(`Branded Content ${origin}/branded-content.html#inquiry · Survey ${origin}/survey.html\nContact ${origin}/contact.html · ${origin}/es/contact.html\nAdmin ${origin}/admin/community/#forms · admin@example.test\nLocal D1 resets on restart. Mail and human verification are simulated.`);
 }
