@@ -8,8 +8,8 @@ newsletter signup Worker. Shared code is consumed through the pinned
 `shared/dust-wave-platform` submodule; the Podcast backend has its own repository
 and deployment.
 
-Try the [local Community content editor](documentation/content-publishing.md#community-admin-review)
-to review stories, projects, members and digests without publishing.
+Use the [Community content editor](documentation/content-publishing.md#community-admin-review)
+to draft, preview and publish stories, projects, members and DIY Digests.
 
 ## Get started
 
@@ -34,7 +34,7 @@ to GitHub Pages.
 | Guide | Use it for |
 |---|---|
 | [Development and deployment](documentation/development.md) | Architecture, shared-code pin, commands, builds, releases, and hosting |
-| [Content publishing](documentation/content-publishing.md) | Pages CMS, bilingual projects, media, feeds, Substack, and social previews |
+| [Content publishing](documentation/content-publishing.md) | Dashboard editing, Digest import, bilingual projects, media, feeds, Substack, and social previews |
 | [Podcast integration](documentation/podcasts.md) | Site/API boundaries, staging configuration, and publication/review contracts |
 | [Testing and performance](documentation/testing.md) | Required checks, focused regression commands, mock API, and browser traces |
 | [Roadmap](documentation/roadmap.md) | Active plans, proposed work, and historical evidence |

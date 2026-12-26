@@ -20,7 +20,7 @@ export async function startPreview(port=18796,directory='dev',content) {
   async function assets(request) {
     const path=new URL(request.url).pathname;
     if(path==='/')return Response.redirect(origin+'/contact.html');
-    if(!/^\/(?:(?:es\/)?(?:(?:contact|survey|branded-content)\.html|index\.html|admin\/community\/index\.html)|(?:css|js|fonts|img|shared\/dust-wave-platform\/packages\/form-core\/src)\/[\w./-]+)$/.test(path)) return new Response('Outside the Forms preview',{status:404});
+    if(!/^\/(?:(?:es\/)?(?:(?:contact|survey|branded-content)\.html|index\.html|admin\/community\/(?:index\.html|content\.json))|(?:css|js|fonts|img|shared\/dust-wave-platform\/packages\/form-core\/src)\/[\w./-]+)$/.test(path)) return new Response('Outside the Forms preview',{status:404});
     try {
       const body=await readFile(new URL(path.slice(1),root));
       return new Response(body,{headers:{'Content-Type':types[extname(path)]||'application/octet-stream','Cache-Control':'no-store',
@@ -31,8 +31,8 @@ export async function startPreview(port=18796,directory='dev',content) {
   const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port,workers:[{
     name:'forms-review',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-09-07',
     d1Databases:['COMMUNITY_DB'],r2Buckets:['COMMUNITY_FILES'],
-    bindings:{SITE_BASE:origin,APP_MODE:'local',LOCAL_CHALLENGE_BYPASS:'true',FORMS_ENABLED:'true'},
-    serviceBindings:{SITE_ASSETS:assets,...(content?{CONTENT_REVIEW:content}:{})},outboundService:()=>new Response('No external requests',{status:403})
+    bindings:{SITE_BASE:origin,APP_MODE:'local',LOCAL_CHALLENGE_BYPASS:'true',FORMS_ENABLED:'true',CONTENT_ENABLED:content==='hosted'?'true':'false'},
+    serviceBindings:{SITE_ASSETS:assets,...(typeof content==='function'?{CONTENT_REVIEW:content}:{})},outboundService:()=>new Response('No external requests',{status:403})
   }]}));
   try {
     const db=await mf.getD1Database('COMMUNITY_DB');

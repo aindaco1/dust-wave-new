@@ -1,3 +1,5 @@
+import { checkBlock } from '../../workers/community/src/blocks.js';
+import { digestId } from '../../workers/community/src/import-digest.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,15 +9,15 @@ import { renderEditorInlineMarkdown } from '../../shared/dust-wave-platform/pack
 import slugify from '@sindresorhus/slugify';
 import { openFrontmatter, proseRegions } from '../../shared/dust-wave-platform/packages/admin-shell/src/editor-source.js';
 
-const roots = {members:'members',news:'news',posts:'posts',es:'es/project',digests:'news/digests'};
+export const roots = {members:'members',news:'news',posts:'posts',es:'es/project',digests:'news/digests'};
 const read = path => readFileSync(path,'utf8');
 const hash = text => createHash('sha256').update(text).digest('hex');
 export function check(ok,message='Check the highlighted entry.',status=422) {
   if (!ok) throw Object.assign(new Error(message),{status});
 }
-// Keep one field list during the local pilot. Storage and privileges never come from the schema.
-const schema = yaml.parse(read('.pages.yml')).content;
-const fields = Object.fromEntries(Object.keys(roots).map(kind=>[kind,
+// One field list for editing and publishing. Storage and privileges never come from the schema.
+const schema = yaml.parse(read('scripts/content/collections.yml')).content;
+export const fields = Object.fromEntries(Object.keys(roots).map(kind=>[kind,
   schema.find(c=>c.path==='src/'+roots[kind==='es'?'posts':kind]).fields
     .filter(f=>f.name!=='body' && !(kind==='es' && ['directors','tags'].includes(f.name)))]));
 const names = kind => readdirSync('src/'+roots[kind]).filter(n=>n.endsWith('.md')).map(n=>n.slice(0,-3));
@@ -30,7 +32,7 @@ export function record(id,allowNew=false) {
   const [kind,slug]=id.split('/');
   const path='src/'+roots[kind]+'/'+slug+'.md';
   const present=existsSync(path);
-  check(present || (allowNew && ['members','news'].includes(kind)),'This entry must be created in source.',404);
+  check(present || (allowNew && (['members','news'].includes(kind)||/^digests\/diy-digest-[1-9]\d{0,5}$/.test(id))),'This entry must be created in source.',404);
   const source=present?read(path):kind==='members'?'---\nslug: '+slug+'\ncolumn: left\norder: 1\n---\n':'---\ntitle: ""\n---\n';
   const doc=openFrontmatter(source,yaml);
   const values={};
@@ -92,7 +94,7 @@ export function revise(row,values,staged=new Set()) {
   check(values && typeof values==='object' && !Array.isArray(values));
   const changes={};
   for (const [key,value] of Object.entries(values)) {
-    if (key==='body') continue;
+    if (['body','issue','blocks','assets'].includes(key)) continue;
     const field=fields[kind].find(f=>f.name===key);
     check(field && (key!=='slug'||value===row.slug),'Protected metadata.');
     if (same(value,row.values[key])) continue;
@@ -103,7 +105,12 @@ export function revise(row,values,staged=new Set()) {
     if (!row.sha || f.name in changes) check(String(values[f.name]??'').trim(),f.label+' is required.');
   }
   let body=doc.body;
-  if ('body' in values) {
+  const assets=new Set();
+  if ('issue' in values || (!row.sha && kind==='digests')) {
+    check(kind==='digests' && digestId(values.title)===row.id && !('body' in values),'Check the Digest issue number.');
+    checkBlock(values.issue,assets);
+    body=values.issue;
+  } else if ('body' in values) {
     check(Array.isArray(values.body)&&values.body.length===regions.length,'Keep protected sections in place.');
     for(let n=regions.length-1;n>=0;n--) {
       const {start,end,text,inline}=regions[n],value=values.body[n];
@@ -113,6 +120,18 @@ export function revise(row,values,staged=new Set()) {
       body=body.slice(0,start)+(inline?renderEditorInlineMarkdown(value):value)+body.slice(end);
     }
   }
+  if ('blocks' in values) {
+    check(kind!=='members' && Array.isArray(values.blocks) && values.blocks.length<=20);
+    const at={start:[],end:[]};
+    for (const {position,text} of values.blocks) {
+      check(Object.hasOwn(at,position),'Choose a block position.');
+      checkBlock(text,assets);
+      at[position].push(text);
+    }
+    if(at.start.length)body=at.start.join('\n\n')+'\n\n'+body;
+    if(at.end.length)body+='\n\n'+at.end.join('\n\n')+'\n';
+  }
+  for(const path of assets)check(existsSync('src'+path)||staged.has(path),'Missing media — '+path);
   return doc.patch(changes,body);
 }
 
@@ -127,7 +146,7 @@ for (const slug of names('posts')) {
   pairs.set(original.id,translated.id);
   pairs.set(translated.id,original.id);
 }
-const card=({id,kind,slug,values,revision})=>({id,kind,slug,draft:!!revision,
+export const card=({id,kind,slug,values,revision})=>({id,kind,slug,draft:!!revision,
   title:values.title||values.name||slug,img:values.img,date:values.date,column:values.column,order:values.order,
   translated:pairs.has(id)});
 export function library() {
@@ -144,6 +163,11 @@ export function store(directory,staged=new Set()) {
     const {kind,slug,path,sha,values}=row;
     if (create) check(!sha && !saved.values,'This filename is already in use.',409);
     return {id,kind,slug,path,sha,values:saved.values??values,base:values,revision:saved.revision??null,
+      captions:row.regions.map(r=>{
+        if(kind!=='digests')return '';
+        const caption=row.doc.body.slice(0,r.start).split('<div class="caption">').at(-1);
+        return caption.includes('</div>')?'':caption.match(/<strong>.*?>_?([^<>]+?)_?<\/a>/)?.[1]||'';
+      }),
       inline:row.regions.flatMap((r,i)=>r.inline?[i]:[]),stale:!!saved.values && saved.sha!==sha,fields:fields[kind],url:sha?pageFor(row):null,
       companion:pairs.get(id)??null};
   }
@@ -152,7 +176,14 @@ export function store(directory,staged=new Set()) {
     const row=record(id,true),prior=load(id);
     check(row.sha===sha && (prior.revision??null)===revision && (discard||!prior.values||prior.sha===sha),
       'This entry changed. Reopen it before saving.',409);
-    if(!discard)revise(row,values,staged);
+    if(!discard){
+      const available=new Set(staged.keys());
+      for(const [path,image] of Object.entries(values.assets||{})){
+        check(staged.has(image),'Missing upload.');
+        available.add(path);
+      }
+      revise(row,values,available);
+    }
     const saved={id,sha,revision:randomUUID(),values:discard||same(values,row.values)?null:values};
     const temp=file(id)+'.tmp';
     writeFileSync(temp,JSON.stringify(saved),{mode:0o600});

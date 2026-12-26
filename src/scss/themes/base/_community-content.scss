@@ -103,3 +103,10 @@
     .group .local { font-size: .8rem; }
   }
 }
+
+#community-content {
+  textarea.source { box-sizing: border-box; width: 100%; min-height: 16rem; resize: vertical; font: 0.92rem/1.55 ui-monospace, monospace; white-space: pre-wrap; }
+  .context { display: block; padding: .8rem 0 .15rem; color: #ffc59c; }
+  [data-issue-error] { color: #ffc59c; overflow-wrap: anywhere; }
+  dialog .community-form { display: grid; gap: 1rem; }
+}

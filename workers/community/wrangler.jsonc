@@ -10,6 +10,7 @@
     "APP_MODE": "production",
     "LOGIN_FROM": "community@digest.dustwave.xyz",
     "SCRIPT_EMAILS_ENABLED": "true",
+    "CONTENT_ENABLED": "true",
     "FORMS_ENABLED": "true",
     "FORM_EMAILS_ENABLED": "true",
     "FORM_FROM": "Dust Wave Contact <community@dustwave.xyz>",

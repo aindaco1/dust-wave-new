@@ -1,3 +1,4 @@
+import { content, publications, readDigest } from './content.js';
 import { formsRoute, deliverFormEmails, purgeForms } from './forms.js';
 import { sha256Hex } from '@dustwave/worker-core/crypto';
 import { API, MEETING_DEFAULTS, CommunityError, fail, locale, newScript, scriptContactFields, scriptPdfFields, pdfFilename, applyAction, allocate, upcoming, activeQueue } from './domain.js';
@@ -46,12 +47,15 @@ async function adminRoute(request,env,route) {
   if(!route.startsWith('/admin/'))return null;
   const session=await requireAdmin(request,env);
   const review=localMode(env) && env.CONTENT_REVIEW && session.role==='super_admin';
+  const hosted=env.CONTENT_ENABLED==='true' && session.role==='super_admin';
   if(route.startsWith('/admin/content/')) {
-    if(!review)fail('not_found',404);
+    if(!review&&!hosted)fail('not_found',404);
     const {method}=request;
     if(method!=='GET' && method!=='POST')fail('method_not_allowed',405);
+    if(method==='POST' && route==='/admin/content/import')return readDigest(request);
+    if(hosted)return content(request,env,new URL(request.url),session.email);
     const body=method!=='POST'?undefined:route==='/admin/content/upload'
-      ?await boundedBytes(request,8*1024*1024):JSON.stringify(await bodyJson(request,192*1024));
+      ?await boundedBytes(request,8*1024*1024):JSON.stringify(await bodyJson(request,384*1024));
     // Only the scoped request body and path reach the loopback service.
     return env.CONTENT_REVIEW.fetch(new Request(request.url,{method,body}));
   }
@@ -75,7 +79,7 @@ async function adminRoute(request,env,route) {
   if(route==='/admin/scripts'&&request.method==='POST')return submit(request,env,session);
   if(route==='/admin/state'&&request.method==='GET') {
     const state=await loadState(env.COMMUNITY_DB);
-    return json({...adminState(state,session),...(review?{contentEnabled:true}:{}),...(env.FORMS_ENABLED==='true' && session.role==='super_admin'?{formsEnabled:true}:{})});
+    return json({...adminState(state,session),...(review||hosted?{contentEnabled:true,contentHosted:hosted}:{}),...(env.FORMS_ENABLED==='true' && session.role==='super_admin'?{formsEnabled:true}:{})});
   }
   if(route==='/admin/actions'&&request.method==='POST') {
     const data=await bodyJson(request,128*1024); const before=await loadState(env.COMMUNITY_DB);checkRevision(data,before);
@@ -152,6 +156,7 @@ export function createApp() {
           const route=url.pathname.slice(API.length);
           if(['/events','/calendar'].includes(route)||/^\/(images|cards|admin\/images)(\/|$)/u.test(route))return retiredMicrocinema();
           if(route==='/config'&&request.method==='GET')return json({siteKey:localMode(env)&&env.LOCAL_CHALLENGE_BYPASS==='true'?'1x00000000000000000000AA':env.TURNSTILE_SITE_KEY||'',local:localMode(env),timezone:'America/Denver'});
+          if(route==='/content/publications' && env.CONTENT_ENABLED==='true')return await publications(request,env,url);
           if(route.startsWith('/forms/')||route.startsWith('/admin/forms'))return await formsRoute(request,env,route);
           const auth=await authRoute(request,env,route);if(auth)return auth;
           const upload=await uploadRoute(request,env,route);if(upload)return upload;

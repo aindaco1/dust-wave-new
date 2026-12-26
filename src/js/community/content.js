@@ -1,3 +1,4 @@
+import { hostedContent } from './content-hosted.js';
 import { mountRichTextEditor } from '../dust-wave-admin-shell/editor.js';
 import { escapeEditorAttribute } from '../dust-wave-admin-shell/editor-codec.js';
 
@@ -10,15 +11,17 @@ const action=(name,text,css='')=>`<button type="button" class="${css}" data-do="
 const primary='community-admin__primary';
 const endpoint='/admin/content/';
 const thumb=path=>'/api/community/v1'+endpoint+'thumb?path='+encodeURIComponent(path);
-const image=(path,alt='')=>path?`<img src="${thumb(path)}" loading="lazy" alt="${esc(alt)}">`:'';
+const image=(path,alt='')=>path?`<img src="${esc(path.startsWith('/img/')&&!/^\/img\/(review|content)\//.test(path)?path:thumb(path))}" loading="lazy" alt="${esc(alt)}">`:'';
 const select=(value,label,current)=>`<option value="${esc(value)}" ${value===current?'selected':''}>${esc(label)}</option>`;
 const icon=path=>`<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const arrow=icon('M4 12h16m-7-7 7 7-7 7'),back=icon('M20 12H4m7-7-7 7 7 7');
 const magnify=icon('M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6');
 
-export function mountContent(panel,{client,onUnauthorized}) {
+export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
   const $=s=>panel.querySelector(s);
-  const api=(path,data)=>client.request(endpoint+path,data?{method:'POST',body:data}:{});
+  const request=(path,data)=>client.request(endpoint+path,data?{method:'POST',body:data}:{});
+  const api=hosted?hostedContent(request):request;
+  const mode=hosted?t('Website','Sitio web'):t('Local review','Revisión local');
   const tabs=Object.keys(names);
   let kind='news',catalog,row,values,saved,query='',filter='',busy=false,closed=false,pick;
   const dirty=()=>!!row && !same(values,saved);
@@ -60,19 +63,19 @@ export function mountContent(panel,{client,onUnauthorized}) {
     const items=catalog.items.filter(i=>i.kind===kind);
     const label=names[kind];
     const groups=tabs.map(key=>`<button type="button" data-do="tab:${key}" aria-pressed="${key===kind}">${names[key]} <span>${catalog.items.filter(i=>i.kind===key).length}</span></button>`).join('');
-    const add=['news','members'].includes(kind)?action('create','＋ '+(kind==='news'?t('New story','Nueva noticia'):t('Add member','Agregar integrante')),primary):'';
+    const add=kind==='digests'?action('import',t('Import Digest','Importar boletín'),primary):['news','members'].includes(kind)?action('create','＋ '+(kind==='news'?t('New story','Nueva noticia'):t('Add member','Agregar integrante')),primary):'';
     shell(`<div class="bar collections"><div class="group">${groups}</div>${add}</div>
       <div class="bar tools community-form">
         <label class="find">${magnify}<input type="search" aria-label="${t('Search','Buscar')}" value="${esc(query)}" placeholder="${t('Search','Buscar')} ${label.toLowerCase()}"></label>
-        <select aria-label="${t('Filter entries','Filtrar entradas')}" data-filter>${select('',t('All entries','Todo'),filter)}${select('draft',t('Local drafts','Borradores'),filter)}${select('live',t('Published','Publicado'),filter)}</select>
-        <span class="local">${t('Local review','Revisión local')}</span>
+        <select aria-label="${t('Filter entries','Filtrar entradas')}" data-filter>${select('',t('All entries','Todo'),filter)}${select('draft',t('Drafts','Borradores'),filter)}${select('live',t('Published','Publicado'),filter)}</select>
+        <span class="local">${mode}</span>
       </div><div class="tiles ${kind}"></div>`);
     const draw=()=>{
       const list=items.filter(i=>(!filter||(i.draft?'draft':'live')===filter) &&
         (i.title+' '+i.slug).toLowerCase().includes(query.trim().toLowerCase()));
       list.sort((a,b)=>kind==='members'?a.column.localeCompare(b.column)||a.order-b.order:String(b.date).localeCompare(String(a.date)));
       $('.tiles').innerHTML=list.map(i=>{
-        const date=i.date?new Intl.DateTimeFormat(spanish?'es':'en-US',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(i.date)):'';
+        const date=i.date&&Number.isFinite(Date.parse(i.date))?new Intl.DateTimeFormat(spanish?'es':'en-US',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(i.date)):'';
         const info=kind==='members'?(i.column==='left'?t('Left','Izquierda'):t('Right','Derecha'))+' · '+i.order:date;
         return `<button type="button" class="tile" data-do="entry:${esc(i.id)}">
           ${image(i.img)}<span class="tile-body"><span class="label">${esc(info)}${i.draft?`<b>${t('Draft','Borrador')}</b>`:kind==='posts'?i.translated?'<span>EN + ES</span>':'<span>EN</span>':arrow}</span>
@@ -104,10 +107,15 @@ export function mountContent(panel,{client,onUnauthorized}) {
     status();
   }
   function status(){
-    const label=row.stale?t('Source changed','Origen modificado'):dirty()?t('Unsaved changes','Sin guardar'):
-      !same(row.base,values)?t('Local draft','Borrador local'):row.sha?t('Published','Publicado'):t('New','Nuevo');
+    const locked=['queued','committed'].includes(row.stage);
+    const label=locked?(row.stage==='queued'?t('Queued','En cola'):t('Committed · awaiting site','En espera del sitio')):row.stale?t('Source changed','Origen modificado'):dirty()?t('Unsaved changes','Sin guardar'):
+      row.stage==='failed'?t('Publication failed · review draft','Error de publicación'):!same(row.base,values)?hosted?t('Draft','Borrador'):t('Local draft','Borrador local'):row.sha?t('Published','Publicado'):t('New','Nuevo');
     $('[data-status]').textContent=label;
-    $('[data-do=save]').disabled=row.stale||!dirty();
+    $('[data-do=save]').disabled=locked||row.stale||!dirty();
+    if(locked){
+      for(const el of panel.querySelectorAll('.columns input,.columns button,.columns select,.columns textarea'))el.disabled=true;
+      for(const el of panel.querySelectorAll('[contenteditable]'))el.contentEditable='false';
+    }
     $('[data-do=undo]').disabled=!dirty();
   }
   function field(f,path=f.name){
@@ -150,17 +158,22 @@ export function mountContent(panel,{client,onUnauthorized}) {
     const art=['img','imgAlt','imgDisplay','imgInvert'];
     const extra=supported.filter(f=>![...primaryKeys,...pair,...art,'slug'].includes(f.name));
     const language=row.companion?action('entry:'+row.companion,row.kind==='es'?'English':'Español'):'';
-    const changed=!same(row.values,row.base);
+    const changed=!!row.stage||!same(row.values,row.base);
     shell(`<div class="bar heading"><div class="group">${action('back',back+' '+names[kind],'subtle')}${language}<span class="local" data-status></span></div>
       <div class="group">${action('undo',t('Undo edits','Deshacer'),'subtle') }${action('preview',t('Preview','Vista previa'))}${action('save',t('Save draft','Guardar'),primary)}</div></div>
       <div class="columns community-form"><div>
       <section class="box"><h2>${kind==='members'?t('Member profile','Perfil'):kind==='posts'?t('Project details','Proyecto'):t('Story details','Artículo')}</h2>
         ${section(primaryKeys)}${kind==='members'?'':`<div class="pair">${section(pair)}</div>`}</section>
-      ${values.body?`<section class="box"><h2>${t('Body','Texto')}</h2><p class="hint">${t('Formatting applies to the selected paragraph. Embedded media and custom HTML stay in place.','El formato se aplica al párrafo seleccionado. Se conservan los archivos multimedia y el HTML.')}</p>
-        <div class="paper">${values.body.map((_,i)=>`<div data-prose="${i}"></div>`).join('')||t('This page uses custom HTML. Open Preview to review it.','Esta página utiliza HTML personalizado.')}</div></section>`:''}
+      ${values.body||'issue' in values?`<section class="box"><div class="bar"><h2>${t('Body','Texto')}</h2>${action('block',t('Insert HTML / Markdown','Insertar HTML / Markdown'))}</div>
+        ${'issue' in values?`<label>${t('Generated Digest · HTML / Markdown','Boletín generado · HTML / Markdown')}<textarea class="source" spellcheck="false" data-key="issue">${esc(values.issue)}</textarea></label>`:`<p class="hint">${t('Formatting applies to the selected paragraph. Embedded media and custom HTML stay in place.','El formato se aplica al párrafo seleccionado. Se conservan los archivos multimedia y el HTML.')}</p>
+        <div class="paper">${values.body.map((_,i)=>`${row.captions?.[i]?`<strong class="context">${esc(row.captions[i])}</strong>`:''}<div data-prose="${i}"></div>`).join('')||t('This page uses custom HTML. Open Preview to review it.','Esta página utiliza HTML personalizado.')}</div>`}
+        ${(values.blocks||[]).map(({position,text},i)=>`<fieldset><legend>HTML / Markdown · ${i+1}</legend>
+        <label>${t('Position','Posición')}<select data-key="blocks.${i}.position">${select('start',t('Before body','Al inicio'),position)}${select('end',t('After body','Al final'),position)}</select></label>
+        <textarea class="source" spellcheck="false" aria-label="HTML / Markdown ${i+1}" data-key="blocks.${i}.text">${esc(text)}</textarea>
+        ${action('remove:blocks:'+i,t('Remove block','Quitar bloque'))}</fieldset>`).join('')}</section>`:''}
       ${extra.length?`<details class="box"><summary>${t('Media, sharing and feeds','Medios, enlaces y canales')}</summary>${extra.map(f=>field(f)).join('')}</details>`:''}</div>
       <aside><section class="box">${section(art)}</section>
-      <section class="box"><h2>${t('Local review','Revisión local')}</h2><small>${esc(row.path)}</small><p class="hint">${t('Only this computer stores drafts. Preview builds a private copy of the site.','Los borradores y las vistas previas se guardan en este equipo.')}</p>
+      <section class="box"><h2>${mode}</h2><small>${esc(row.path)}</small><p class="hint">${hosted?t('Save, preview the saved draft, then queue it for publication. The site updates after the build passes.','Guarda y revisa el borrador antes de enviarlo a publicación.'):t('Only this computer stores drafts. Preview builds a private copy of the site.','Los borradores y las vistas previas se guardan en este equipo.')}</p>
       ${changed?action('discard',t('Discard draft','Descartar borrador')):''}</section></aside></div>`);
     for(const root of panel.querySelectorAll('[data-prose]')){
       const index=Number(root.dataset.prose),original=values.body[index];
@@ -198,7 +211,7 @@ export function mountContent(panel,{client,onUnauthorized}) {
       });
       const label=document.createElement('label');
       label.className='upload';
-      label.textContent=t('Stage a local image · JPEG, PNG or WebP up to 8 MB','Imagen local · JPEG, PNG o WebP de hasta 8 MB');
+      label.textContent=t('Stage an image · JPEG, PNG or WebP up to 8 MB','Imagen local · JPEG, PNG o WebP de hasta 8 MB');
       label.append(file);
       $('.library').before(label);
     }
@@ -218,16 +231,76 @@ export function mountContent(panel,{client,onUnauthorized}) {
     notice('');
     const url=row.url&&row.url!==result.url?row.url+' → '+result.url:result.url;
     const diff=Object.keys({...row.base,...values}).filter(k=>!same(row.base[k],values[k]));
-    modal(t('Page preview','Vista previa'),`<div class="bar"><small>${esc(url)}</small><div class="group">${action('wide',t('Desktop','Escritorio'))}${action('phone',t('Phone','Móvil'))}</div></div>
+    const approve=hosted&&!dirty()&&!row.stale&&['draft','failed'].includes(row.stage);
+    const token=approve?await api('authorize-preview',payload()):null;
+    if(closed||!same(snapshot,values))return;
+    modal(hosted?t('Content preview','Vista del contenido'):t('Page preview','Vista previa'),`<div class="bar"><small>${esc(url)}</small><div class="group">${action('wide',t('Desktop','Escritorio'))}${action('phone',t('Phone','Móvil'))}</div></div>
+      ${hosted?`<div class="bar"><small>${t('Content only. Final layout is built by Eleventy.','Solo el contenido. Eleventy crea la página final.')}</small>${approve?action('publish',t('Queue for publication','Enviar a publicación'),primary):dirty()?t('Save and preview again to publish.','Guarda y revisa de nuevo para publicar.'):''}</div>`:''}
       <small>${esc([...diff,...result.feed].join(' · '))}</small>
       <iframe sandbox="" referrerpolicy="no-referrer" title="${t('Website preview','Vista previa')}"></iframe>`,'page-preview');
+    if(approve)$('dialog').dataset.key=token.key;
     const policy=`default-src 'none'; img-src ${location.origin} data:; style-src ${location.origin} 'unsafe-inline'; font-src ${location.origin}; form-action 'none'; base-uri 'none'`;
-    $('iframe').srcdoc=result.html.replace(/<(a|button|form|iframe)\b/gi,'<$1 inert').replace(/<head[^>]*>/i,m=>m+`<meta http-equiv="Content-Security-Policy" content="${policy}"><style>a,button,form,iframe{pointer-events:none!important}</style>`);
+    // Use a sandbox with no script or same-origin access, including for unsaved source.
+    let html=result.html;
+    if(hosted){
+      for(const [path,asset] of Object.entries(values.assets||{}))html=html.replaceAll(path,thumb(asset));
+      html=html.replace(/\/img\/content\/[a-f0-9]{64}\.(jpeg|png|webp)/g,thumb);
+    }
+    $('iframe').srcdoc=html.replace(/<(a|button|form|iframe)\b/gi,'<$1 inert').replace(/<head[^>]*>/i,m=>m+`<meta http-equiv="Content-Security-Policy" content="${policy}"><style>a,button,form,iframe{pointer-events:none!important}</style>`);
   }
   async function dispatch([op,key,index]){
     if(op==='tab'){kind=key;query='';filter='';library();}
     if(op==='back'&&confirmLeave()){await browse();panel.scrollIntoView({block:'start'});}
     if(op==='entry'&&confirmLeave())await entry(key);
+    if(op==='block'){
+      (values.blocks??=[]).push({position:'end',text:''});
+      editor();
+      const field=$('[data-key="blocks.'+(values.blocks.length-1)+'.text"]');
+      field.focus();field.scrollIntoView({block:'center'});
+    }
+    if(op==='import'){
+      modal(t('Import Digest','Importar boletín'),`<section class="community-form">
+        <label>${t('Choose the generated .md file or paste its entire contents, including the header.','Elige un archivo .md o pega todo el contenido, incluido el encabezado.')}<input type="file" accept=".md,text/markdown" data-digest></label>
+        <textarea class="source" aria-label="Markdown" spellcheck="false" data-source></textarea>
+        <label>${t('Optional · new Digest JPEGs and waveform JSON files','Opcional · imágenes JPEG y archivos JSON nuevos')}<input data-assets type="file" multiple accept=".jpg,.jpeg,.json"></label>
+        <p role="status" data-issue-error></p>${action('read',t('Review import','Revisar'),primary)}</section>`);
+      $('[data-digest]').onchange=async e=>{
+        const file=e.target.files[0];
+        if(file&&file.size<=360000)$('[data-source]').value=await file.text();
+      };
+    }
+    if(op==='read'){
+      const warn=$('[data-issue-error]');
+      try{
+        const issue=await api('import',{source:$('[data-source]').value});
+        const existing=catalog.items.find(i=>i.id===issue.id);
+        if(existing&&!confirm(t('Replace this issue in the editor? Nothing changes until you save.','¿Reemplazar el boletín en el editor? Los cambios requieren guardar.')))return;
+        const next=await api('record?id='+encodeURIComponent(issue.id)+(existing?'':'&create=1'));
+        if(next.stage==='queued'||next.stage==='committed'||next.stale)throw new Error(t('This issue is locked. Refresh the catalog.','Este boletín está bloqueado.'));
+        const files=Array.from($('[data-assets]').files),assets={};
+        const missing=issue.paths.filter(path=>!catalog.media.includes(path)&&!catalog.peaks.includes(path));
+        for(const path of missing){
+          const matches=files.filter(f=>f.name===path.split('/').at(-1));
+          if(matches.length!==1||matches[0].size>8388608)throw new Error(t('Select the missing file (up to 8 MB) — ','Falta el archivo — ')+path);
+        }
+        for(const path of missing){
+          const file=files.find(f=>f.name===path.split('/').at(-1));
+          const {image}=await client.request(endpoint+'upload'+(file.name.endsWith('.json')?'?peaks=1':'?digest=1'),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});
+          assets[path]=image;
+        }
+        replace(next);
+        values={...row.base,...issue.values};delete values.body;
+        if(missing.length)values.assets=assets;
+        editor();
+      }catch(error){
+        if(!onUnauthorized(error))warn.textContent=error.message;
+      }
+    }
+    if(op==='publish'&&!dirty()&&confirm(t('Queue this saved version for the public website?','¿Enviar esta versión guardada al sitio público?'))){
+      await api('publish',{...payload(),key:$('dialog').dataset.key});
+      await browse();
+      notice(t('Queued. Reopen the entry to check its status.','En cola. Abre la entrada para consultar su estado.'));
+    }
     if(op==='create'){
       const slug=prompt(t('Filename without .md (lowercase letters, numbers and hyphens)','Nombre sin .md (minúsculas, números y guiones)'));
       if(slug)await entry(kind+'/'+slug,true);
@@ -241,7 +314,7 @@ export function mountContent(panel,{client,onUnauthorized}) {
         else {row=result;saved=snapshot;status();}
       }
     }
-    if(op==='discard'&&confirm(t('Discard this local draft?','¿Descartar el borrador?'))){
+    if(op==='discard'&&confirm(t('Discard this draft?','¿Descartar el borrador?'))){
       await api('discard',payload());await browse();
     }
     if(op==='preview')await preview();
@@ -258,6 +331,7 @@ export function mountContent(panel,{client,onUnauthorized}) {
     if(op==='up'||op==='remove'){
       const list=read(key),n=Number(index);
       if(op==='up')[list[n-1],list[n]]=[list[n],list[n-1]];else list.splice(n,1);
+      if(key==='blocks'&&!list.length)delete values.blocks;
       editor();
     }
   }

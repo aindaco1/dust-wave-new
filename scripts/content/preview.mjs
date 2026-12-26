@@ -12,14 +12,13 @@ import { startPreview } from '../../workers/community/preview-forms.mjs';
 
 const execute=promisify(execFile);
 const read=path=>readFile(path,'utf8');
-const listing=()=>readdirSync('src/img',{recursive:true,withFileTypes:true})
-  .filter(f=>f.isFile() && /\.(jpe?g|gif|webp|avif|png|mp4|webm|mov)$/i.test(f.name))
-  .map(f=>join(f.parentPath,f.name).slice(3)).sort();
+import { listing } from './media.mjs';
 
 export async function render(input,language='en',staged=new Map()) {
   const row=record(input.id,true);
   check(row.sha===input.sha,'Source changed. Reopen this record.',409);
-  const source=revise(row,input.values,staged);
+  const files=withAssets(input.values,staged);
+  const source=revise(row,input.values,files);
   const page=pageFor({...row,values:input.values});
   const url=row.kind==='members' && language==='es'?'/es/about.html':page;
   check(/^\/[a-z0-9/-]+\.html$/.test(url),'Check the page title.');
@@ -38,8 +37,8 @@ export async function render(input,language='en',staged=new Map()) {
         CONTACT_FORMS:'true',BRANDED_CONTENT_FORMS:'true',SURVEY_FORMS:'true'}
     });
     let html=await read(dir+'/dev'+url);
-    for(const [path,file] of staged) if(html.includes(path)){
-      const uri='data:image/webp;base64,'+(await readFile(file)).toString('base64');
+    for(const [path,file] of files) if(html.includes(path)&&!path.endsWith('.json')){
+      const uri='data:image/'+file.split('.').at(-1)+';base64,'+(await readFile(file)).toString('base64');
       html=html.replaceAll(path,uri);
     }
     const feed=[];
@@ -52,11 +51,20 @@ export async function render(input,language='en',staged=new Map()) {
   } finally {await rm(dir,{recursive:true,force:true});}
 }
 
+function withAssets(values,staged){
+  const all=new Map(staged);
+  for(const [path,image] of Object.entries(values.assets||{})){
+    check(staged.has(image),'Missing upload.');
+    all.set(path,staged.get(image));
+  }
+  return all;
+}
+
 export function contentService(directory){
   const folder=join(directory,'uploads');
   mkdirSync(folder,{recursive:true,mode:0o700});
   const staged=new Map();
-  for(const file of readdirSync(folder).filter(n=>/^[a-f0-9]{64}\.webp$/.test(n))){
+  for(const file of readdirSync(folder).filter(n=>/^[a-f0-9]{64}\.(webp|jpeg|json)$/.test(n))){
     staged.set('/img/review/'+file,join(folder,file));
   }
   const drafts=store(directory,staged),media=listing(),paths=new Set(media);
@@ -67,7 +75,7 @@ export function contentService(directory){
     const op=url.pathname.split('/').at(-1);
     try {
       if(request.method==='GET'){
-        if(op==='library')return json({items:drafts.list(),media:[...staged.keys(),...media]});
+        if(op==='library')return json({items:drafts.list(),media:[...staged.keys(),...media],peaks:readdirSync('src/peaks').map(n=>'/peaks/'+n)});
         if(op==='record')return json(drafts.open(url.searchParams.get('id'),url.searchParams.has('create')));
         if(op==='thumb'){
           const image=url.searchParams.get('path');
@@ -78,7 +86,17 @@ export function contentService(directory){
       }
       check(request.method==='POST','Unsupported action.',405);
       if(op==='upload'){
-        const photo=sharp(Buffer.from(await request.arrayBuffer()),{limitInputPixels:24000000});
+        const input=Buffer.from(await request.arrayBuffer());
+        if(url.searchParams.has('peaks')||url.searchParams.has('digest')){
+          const peaks=url.searchParams.has('peaks');
+          check(peaks?Array.isArray(JSON.parse(input).data):(await sharp(input,{limitInputPixels:24000000}).metadata()).format==='jpeg');
+          const name=createHash('sha256').update(input).digest('hex')+(peaks?'.json':'.jpeg');
+          const file=join(folder,name),image='/img/review/'+name;
+          await writeFile(file,input,{mode:0o600});
+          staged.set(image,file);
+          return json({image});
+        }
+        const photo=sharp(input,{limitInputPixels:24000000});
         const meta=await photo.metadata();
         check(['png','jpeg','webp'].includes(meta.format) && !meta.pages,'Choose a still JPEG, WebP or PNG.');
         const bytes=await photo.rotate().webp({quality:90}).toBuffer();

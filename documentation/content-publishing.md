@@ -6,66 +6,86 @@ Source paths below are relative to the repository root. Use the
 
 ## Community admin review
 
-The built-in editor is available for local review. Production continues
-using the existing editor until cutover. The review launcher reads the
-current field definitions from `.pages.yml` so both editors share a schema.
-It owns a fixed list of source paths and never writes to them.
+Open [Community admin](https://dustwave.xyz/admin/community/#content) and
+choose **Content**. Website editing requires a super admin. Writers Group
+access alone does not grant publishing rights. The built-in editor replaces
+the former Pages CMS integration. GitHub Pages continues to host the site.
 
-1. Install dependencies in the website and `workers/community`, then run
-   `npm run preview:content` in the review checkout. Open
-   [Community admin](http://127.0.0.1:18798/admin/community/#content).
-   Enter `admin@example.test` and follow the local sign-in link displayed
-   on the page. No email is sent. Choose **Content** from the tabs or
-   the mobile dashboard menu.
-2. Search News, Film projects, Members or DIY Digests. Open an entry
-   or create a member or story using a separate filename. A news headline
-   determines its page URL. Check the old and new URLs in **Preview**.
-   A filename alone does not hold the URL constant.
-3. Edit a paragraph using the formatting toolbar. Embedded code, mixed
-   HTML, comments, link references and custom layouts stay in source.
-   Check the full result in the page preview. Use the media library for
-   existing files. Staged still images are private review copies. Supply
-   the original for a final source change. New videos and edits to HTML
-   captions or embeds require a source review.
-4. Review both languages of a film through **Español** or **English**.
-   Five English filenames differ from their URL slugs. The editor uses
-   public paths to locate Spanish companions. Each language has a separate
-   draft. Creating a film still requires the three coordinated changes
-   [described below](#editing-film-projects).
-5. **Save draft** writes only under `.cache/content-review/drafts/`.
-   **Undo edits** returns to the last save. **Discard draft** removes
-   the private changes. Concurrent or stale saves stop for review. Keep
-   a copy of your text before reloading a conflict.
-6. **Preview** builds the current entry in an isolated Eleventy checkout.
-   Check About for profiles, the public page for stories and films, and
-   the changed fields and feed paths above the preview. Scripts and
-   third-party players stay inactive. There is no push, federation,
-   newsletter send or live publish action in this launcher.
+1. Choose News, Film projects, Members or DIY Digests. Use **New story**
+   or **Add member** for a new entry. The filename is permanent. A headline
+   determines the public page URL. Existing URL changes need a source review.
+2. Edit paragraphs with the formatting toolbar. Existing custom markup,
+   comments, metadata and embeds stay in place. **Insert HTML / Markdown**
+   adds an editable source block before or after the body. Use ordinary
+   markup, HTTPS links and privacy-enhanced YouTube or Vimeo embeds. Scripts,
+   event handlers, templates and arbitrary styles are blocked. Once published,
+   blocks become part of the original Markdown. Complex HTML stays protected.
+3. Review both languages via **Español** or **English**. Five filenames differ
+   from their URL slugs. The editor pairs by public path and saves each
+   language separately. [New films](#editing-film-projects) still need a
+   canonical page, a localized page and a taxonomy entry.
+4. Choose existing media or stage a still JPEG, PNG or WebP up to 8 MB.
+   **Save draft** stores changes privately. **Undo edits** returns to the last
+   save. **Discard draft** removes private changes. Copy unsaved text before
+   reloading a conflict. Old drafts cannot overwrite newer revisions.
+5. **Preview** shows content and metadata in an isolated, script-free frame.
+   **Queue for publication** appears on the saved draft preview. Confirm only
+   after checking the issue, art and syndication choices. Approvals expire
+   after 15 minutes and apply to a single version. Scheduled checks run four
+   times an hour. GitHub Actions also offers a manual approved-queue check.
+   A queued change stays locked while validation, commit and deployment run.
+   Check Actions and the public page before announcing a release. A failed
+   validation keeps the draft available. The dashboard does not send email.
 
-Local sign-in and form data reset on restart. Private drafts and image
-copies persist. Keep the review directory out of both deployments and
-artifact cleanup. See [testing](testing.md#community-content) for checks.
+### DIY Digest workflow
+
+Use the generator's `diy-digest-N.md` output. **Import Digest** accepts the
+whole file or its text, including the opening and closing YAML delimiters.
+The issue number comes from the title. The editor separates header fields
+from the mixed HTML and Markdown, preserving audio markup, captions and
+Substack breaks. In trailer captions, `Release: TBD` means the generator
+had no `theater_release` date. It is published text.
+
+Select new header and story JPEGs and waveform JSON files together with
+the Markdown. The editor matches referenced basenames. Reuse existing
+assets. Missing or ambiguous filenames stop import. Check both the media and
+the syndication targets before saving. Reimporting an existing number asks
+before replacing the editor contents. For a short excerpt, paste just the
+body excerpt into an HTML / Markdown block.
+
+The generator can still copy files directly into the website checkout.
+Use one publishing route per issue. When publishing from the dashboard,
+leave the local copies uncommitted and review the resulting Git changes
+before syncing. Wait for the site to go live before continuing downstream
+newsletter and Substack work. Import never runs the generator.
+
+### Local review
+
+Install root and Community Worker dependencies. Run `npm run preview:content`,
+open `http://127.0.0.1:18798/admin/community/` and sign in as
+`admin@example.test`. Local drafts and uploads stay in
+`.cache/content-review/drafts/`. Local preview uses an isolated Eleventy
+build and reports changed feeds. There is no publication or outbound mail.
+See [testing](testing.md#community-content) and the
+[Worker release guide](../workers/community/README.md#website-content).
 
 ## Content Management
-
-Content is managed via [Pages CMS](https://pagescms.org/) configured in `.pages.yml`.
 
 ### Collections
 
 - **👥 Members** (`src/members/`) — Team member profiles for the About page
 - **🎬 Film Projects** (`src/posts/`) — Edit existing project pages and structured media fields — [How-To Guide](https://www.notion.so/dustwave/2ca86545942d806c8077ef5b7ee5fa60#2ca86545942d80f7b446c2f1edc4afc2)
 - **📢 News** (`src/news/`) — Announcements with raw HTML/Markdown content — [How-To Guide](https://www.notion.so/dustwave/2ca86545942d806c8077ef5b7ee5fa60#2ca86545942d80a8b1bfe2c2225602f9)
-- **📜 DIY Digests** (`src/news/digests/`) — Weekly digests (HTML editing only)
+- **📜 DIY Digests** (`src/news/digests/`) — Weekly digests with generator import
 
-Pages CMS merges editor changes into existing frontmatter so newer or
-template-owned metadata is not silently removed. Film Projects and DIY Digests
-are edit-only: create, rename, and delete are disabled because those workflows
-also depend on files outside their collection.
+The dashboard patches the existing frontmatter. Unknown and template-owned
+metadata survive. Films stay edit-only. Create new Digests by import.
+Renames and deletion require source review.
 
 ### Adding a New Member
 
-1. Go to **👥 Members** in Pages CMS
-2. Click "New"
+1. Go to **Members** in the dashboard
+2. Click **Add member**
 3. Fill in:
    - **Filename (slug)**: Lowercase with hyphens (e.g., `jane-doe`)
    - **Display Name**: Full name as shown on site (e.g., `Jane Doe`)
@@ -77,7 +97,7 @@ also depend on files outside their collection.
 
 ### Editing Film Projects
 
-Pages CMS exposes the current project metadata model, including directors,
+The dashboard exposes the current project metadata model, including directors,
 featured-image alt text, WebM/MP4 hover previews, accessible galleries, posters,
 embedded YouTube/Vimeo videos and Instagram posts, coming-soon state, syndication, and social-card
 overrides.
@@ -103,8 +123,8 @@ frontmatter gate remains valid:
 2. Its localized page in `src/es/project/`
 3. Its entry in `src/_data/projectTaxonomy.json`
 
-News creation remains available. Pages CMS prompts for the filename on creation
-so editors can choose a stable, concise URL slug independently of the headline.
+News creation remains available. The dashboard prompts for the filename on creation
+so editors can choose a stable filename. The headline determines the URL.
 
 ### Heading spacing
 
@@ -137,7 +157,7 @@ captions, or paragraphs. The same layout rules cover translated project bodies.
 Square app icons can use `imgDisplay: compact`. Color inversion is separate:
 set `imgInvert: true` only when the artwork needs it against the page background.
 For a square social preview, set `og_image_width` and `og_image_height` to the
-image's actual pixel dimensions. These options are editable in Pages CMS.
+image's actual pixel dimensions. These options are editable in the dashboard.
 
 ## Syndication & Social Sharing
 
@@ -158,7 +178,7 @@ JSON-LD structured data, theme colors, and PWA-related metadata. Social-image
 precedence and generation are described below.
 
 Film-project Movie JSON-LD reads its director list from each canonical project
-page's `directors` frontmatter. Pages CMS exposes this as **Director(s)**, with
+page's `directors` frontmatter. The dashboard exposes this as **Director(s)**, with
 one person per entry; localized project pages reuse the canonical project's
 structured `Person` entries.
 
@@ -295,7 +315,7 @@ copying. Canceling the share sheet leaves the clipboard alone.
 | Favicons and branding | `src/img/favicon/` |
 | Homepage background media | `src/img/home/` |
 
-Pages CMS maps the configured `src/img` media input to public `/img` URLs.
+The dashboard maps the configured `src/img` media input to public `/img` URLs.
 Follow the size guidance above and preserve originals. Generated WebPs belong
 only in build output; see [WebP images](development.md#webp-images).
 
@@ -310,7 +330,7 @@ only in build output; see [WebP images](development.md#webp-images).
 
 ## Implementation and validation
 
-- [.pages.yml](../.pages.yml): collections, edit permissions, and image locations.
+- [Dashboard fields](../scripts/content/collections.yml): collections, edit permissions, and image locations.
 - [meta-social.njk](../src/_includes/snippets/meta-social.njk): social meta tags
   and structured data; [social-preview-image.cjs](../lib/social-preview-image.cjs)
   owns preview-image precedence.

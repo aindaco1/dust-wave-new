@@ -19,7 +19,7 @@ git diff --check
 credentials, runs the high/critical dependency audit gate, and runs the Podcast source,
 i18n, accessibility, performance, hosting-header, module, and behavior checks.
 
-`build` separately runs project-frontmatter, Pages CMS, and Substack export
+`build` separately runs project-frontmatter, dashboard, and Substack export
 tests, rebuilds the site/assets/social cards, and validates rendered Podcast
 i18n. It does not invoke `check:podcasts`. CI explicitly runs that gate and then
 `build:ci`, which adds WebP generation and missing-source validation.
@@ -53,7 +53,7 @@ needed after November 5, obtain fresh approval before changing its expiry.
 | Changed contract | Commands |
 |---|---|
 | Project pages, bilingual metadata, taxonomy | `npm run test:project-frontmatter` |
-| Pages CMS collections and editor fields | `npm run test:pages-cms` |
+| dashboard collections and editor fields | `npm run test:content-fields` |
 | General/project newsletter forms and Resend signup | `node --test tests/newsletter-signup.test.mjs` and `npm test --prefix workers/newsletter-subscribe` |
 | Substack HTML cleanup | `npm run test:substack-export` |
 | Public navigation/footer and asset budgets | `npm run test:public-shell` and `node scripts/validate-site-performance.mjs` |
@@ -264,9 +264,9 @@ Turnstile claims, mail retries, expiration and the existing Writers Group tools.
 Use `npm run test:content` after installing website and Community dependencies.
 It builds the local preview and checks protected metadata, byte-preserving
 no-op edits, isolated drafts, stale writes, paired projects, staged artwork,
-phone widths and permission revocation. Keep `npm run test:pages-cms` until
-the hosted editor changes. Run `npm run test:community`, `npm run test:forms`,
-`npm run check:podcasts` and `npm run build` before cutover. Run builds
+phone widths and permission revocation. Use `npm run test:content-fields` for field coverage.
+Hosted-mode tests run locally with disposable D1 and blocked outbound calls. Run `npm run test:community`, `npm run test:forms`,
+`npm run check:podcasts` and `npm run build` before release. Run builds
 sequentially because they share output directories.
 
 Verify both English and Spanish project paths, About placement, mixed

@@ -24,7 +24,7 @@ async function openContent(){
   if(!content){
     const {mountContent}=await import('./content.js');
     if(!state?.contentEnabled||contentPanel.hidden)return;
-    content??=mountContent(contentPanel,{client,onUnauthorized:unauthorized});
+    content??=mountContent(contentPanel,{client,hosted:state.contentHosted,onUnauthorized:unauthorized});
   }
   await content.open();
 }
@@ -63,7 +63,7 @@ function renderTabs(){
   root.querySelector('[role=tablist]').replaceWith(list);root.querySelector('.community-admin__mobile-tabs')?.remove();
   if(role==='super_admin')root.append(userPanel);else userPanel.remove();
   mountAccessibleTabs(root,{
-    initialTab:state.contentEnabled && location.hash!=='#forms'?'content':state.formsEnabled && location.hash==='#forms'?'forms':undefined,
+    initialTab:state.contentEnabled && (state.contentHosted?location.hash==='#content':location.hash!=='#forms')?'content':state.formsEnabled && location.hash==='#forms'?'forms':undefined,
     storageKey:'community:admin-tab',
     storage:{getItem(key){try{return sessionStorage.getItem(key);}catch{return null;}},setItem(key,value){try{sessionStorage.setItem(key,value);}catch{}}},
     responsiveSelect:{label:copy.dashboardSection,wrapperClass:'community-admin__mobile-tabs',labelClass:'',selectClass:''},
