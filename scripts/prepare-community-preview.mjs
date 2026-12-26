@@ -2,7 +2,7 @@ import {cp,mkdir,readFile,writeFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 const source=path.resolve(process.argv[2]||'docs');
 const target=path.resolve('.artifacts/community/site');
-const pages=['microcinema.html','writers-group.html','admin/community/index.html','es/microcinema.html','es/writers-group.html','es/admin/community/index.html'];
+const pages=['contact.html','es/contact.html','microcinema.html','writers-group.html','admin/community/index.html','es/microcinema.html','es/writers-group.html','es/admin/community/index.html'];
 await mkdir(target,{recursive:true});
 async function copy(file){const destination=path.join(target,file);await mkdir(path.dirname(destination),{recursive:true});await cp(path.join(source,file),destination,{recursive:true});}
 for(const directory of ['css','js','fonts','img/favicon'])await copy(directory);

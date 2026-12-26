@@ -5,6 +5,13 @@ private script submissions, and `/admin/community/`. Eleventy owns the
 English/Spanish page shells; the Worker injects current readings into their
 versioned `data-community-slot="1"` slots.
 
+## Contact pilot
+
+[Local review and release notes](../../documentation/contact-forms.md) cover the
+optional Forms tab, same-origin endpoints, migration `0005_forms.sql`, Turnstile
+and the separate Resend queue. Production enables both Forms and form
+notifications. The Pages build separately reads `CONTACT_FORMS`. The preview runs on loopback with its own temporary storage.
+
 ## Microcinema retirement
 
 Microcinema events now belong to [dustwavemicrocinema.com](https://dustwavemicrocinema.com/)

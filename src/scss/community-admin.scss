@@ -103,3 +103,41 @@
   .community-editor__schedule { grid-template-columns: 1fr; gap: 0; }
   .community-admin-queue__item { grid-template-columns: 1.5rem minmax(0,1fr); gap: .75rem; }
 }
+#community-forms {
+  scroll-margin-top: 6rem;
+  overflow-wrap: anywhere;
+  [role="status"] { color: #a8d6e7; }
+  .community-admin__actions { align-items: center; }
+  .community-form { max-width: none; min-width: 0; }
+  h3 { font-size: 1.2rem; margin: 0; }
+  p { margin: .4rem 0 1rem; }
+  .form-local, .form-revision, .form-preview > p, .form-settings > p { color: #bbb; font-size: .9rem; }
+  .form-local { border-inline-start: 2px solid #a8d6e7; padding-inline-start: .9rem; }
+  .form-row, .form-name { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  .form-row { justify-content: space-between; }
+  .form-name .community-admin-card__status { margin: 0; }
+  .form-info p { margin-bottom: .4rem; }
+  .form-info a, .form-row a { font-size: .9rem; }
+  .form-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 2rem; align-items: start; }
+  .form-filters, .form-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; }
+  .form-filters { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 1.5rem; }
+  .form-modes { display: flex; gap: .25rem; flex-wrap: wrap; }
+  .form-modes button { background: transparent; border-color: transparent; color: #bbb; }
+  .form-modes [aria-pressed="true"] { background: #282828; color: #fff; border-color: #666; }
+  .form-field { border-block-start: 1px solid #444; padding-bottom: .35rem; }
+  .form-field[open] { padding-bottom: 1.5rem; }
+  summary { cursor: pointer; padding: .95rem 0; font-weight: 600; }
+  .form-preview { border: 1px solid #444; border-radius: 10px; padding: clamp(1rem,2vw,1.75rem); min-width: 0; }
+  .form-sample { margin: 0 auto; &.is-phone { max-width: 320px; } }
+  .form-sample input, .form-sample textarea { background: #fff; color: #111; }
+  .form-sample button { color: white; }
+  .form-entry { max-width: 46rem; margin-block: 2rem; }
+  .form-entry dd, .form-entry pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .25rem 0 1.5rem; }
+  .form-entry dt { color: #bbb; font-size: .9rem; }
+  .form-entry h3 { border-top: 1px solid #444; padding-top: 1rem; }
+  @media (max-width: 991px) { .form-columns { grid-template-columns: minmax(0,1fr); } }
+  @media (max-width: 575px) {
+    .form-filters, .form-pair { grid-template-columns: minmax(0,1fr); gap: 0; }
+    .form-modes button { padding-inline: .6rem; }
+  }
+}

@@ -1,0 +1,222 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
+import { sha256Hex } from '@dustwave/worker-core/crypto';
+import { createApp } from '../src/app.js';
+import { migrateFixture } from './fixtures.mjs';
+import { drainFormEmails, purgeForms } from '../src/forms.js';
+import { contactForm } from '../../../src/js/community/form-model.js';
+import en from '../../../src/_data/i18n/en.json' with { type: 'json' };
+import es from '../../../src/_data/i18n/es.json' with { type: 'json' };
+
+const origin = 'http://localhost:8787', admin = 'admin@example.test', slot = '/forms/slots/contact';
+async function fixture(t) {
+  const mf = new Miniflare(convertV4MiniflareOptions({ workers: [{ name:'forms', modules:true, script:'export default {fetch(){return new Response()}}',
+    compatibilityDate:'2026-09-07', d1Databases:['COMMUNITY_DB'] }] }));
+  t.after(() => mf.dispose());
+  const db = await mf.getD1Database('COMMUNITY_DB');
+  await migrateFixture(db);
+  const env = { SITE_BASE:origin, APP_MODE:'local', COMMUNITY_DB:db, FORMS_ENABLED:'true', LOCAL_CHALLENGE_BYPASS:'true',
+    FORM_EMAILS_ENABLED:'true', FORM_FROM:'Forms <team@example.test>', RESEND_API_KEY:'fake' };
+  await db.prepare('INSERT INTO community_sessions(hash,email,csrf,expires_at) VALUES(?,?,?,?)')
+    .bind(await sha256Hex('fixture'),admin,'csrf',Date.now()+3600000).run();
+  const app = createApp();
+  const call = async (route,body,headers={}) => {
+    const request = new Request(origin+'/api/community/v1'+route,{ method:body?'POST':'GET',
+      headers:{Origin:origin,'Content-Type':'application/json',...(route.startsWith('/admin')?{Cookie:'dw_community_session=fixture','x-dustwave-csrf':'csrf'}:{}),...headers},
+      body:JSON.stringify(body) });
+    return app.fetch(request,env);
+  };
+  const ok = async (...args) => {
+    const res = await call(...args), data = await res.json();
+    assert.ok(res.ok, JSON.stringify(data)); return data;
+  };
+  const draft = contactForm(en.pages.contact, es.pages.contact);
+  draft.recipients = [admin];
+  const {id} = await ok('/admin/forms',{draft});
+  const path = '/admin/forms/'+id;
+  await ok(path,{action:'publish',revision:1,slotRevision:0,slot:'contact',draft});
+  const send = {id,version:2,language:'en',submissionKey:crypto.randomUUID(),token:'local',
+    answers:{name:'One',email:'visitor@example.test',message:'<b>Hello</b>\nAnother line'}};
+  const submit = slot+'/submissions';
+  const jobs = async () => (await db.prepare('SELECT * FROM form_mail').all()).results;
+  return {db,env,call,ok,draft,id,path,send,submit,jobs};
+}
+
+test('drafts stay private, publishing checks both revisions and history survives replacement',async t=>{
+  const {call,ok,draft,path,send,submit}=await fixture(t);
+  const {id}=await ok(submit,send);
+  const before=await ok(slot+'?lang=es');
+  assert.equal(before.fields[0].label,es.pages.contact.email);
+  assert.doesNotMatch(JSON.stringify(before),/recipients|example\.test|replyTo|draft/u);
+  draft.fields[0].label.en='New email label';
+  const save={action:'save',revision:2,draft};
+  await ok(path,save);
+  assert.equal((await call(path,save)).status,409);
+  assert.equal((await ok(slot)).version,2);
+  const publish={action:'publish',revision:3,slotRevision:0,slot:'contact',draft};
+  assert.equal((await call(path,publish)).status,409);
+  await ok(path,{...publish,slotRevision:1});
+  assert.equal((await ok(slot)).fields[0].label,'New email label');
+  assert.equal((await call(submit,{...send,submissionKey:crypto.randomUUID()})).status,409);
+  assert.equal((await ok(submit,send)).id,id);
+  assert.equal((await ok(path+'/entries/'+id)).fields[0].label,en.pages.contact.email);
+  await ok(path,{action:'restore',revision:4,version:2});
+  assert.equal((await ok(path)).draft.fields[0].label.en,en.pages.contact.email);
+  await ok(path,{action:'pause',revision:5});
+  assert.equal((await call(slot)).status,410);
+  await ok(path,{action:'resume',revision:6});
+  assert.equal((await ok(slot)).version,4);
+  await ok(path,{action:'archive',revision:7});
+  assert.equal((await call(slot)).status,404);
+});
+
+test('receipt race commits one entry and one notification, failures roll back and access stays private',async t=>{
+  const {db,env,call,ok,path,send,submit,jobs}=await fixture(t);
+  for (const answers of [{...send.answers,extra:'x'},{...send.answers,email:'a@b.c\r\nBcc:x@y.z'},{...send.answers,message:{}},{...send.answers,name:' '}]) {
+    assert.equal((await call(submit,{...send,answers})).status,422);
+  }
+  assert.equal((await call(submit,send,{Origin:'https://other.test'})).status,403);
+  assert.equal((await call(submit,{...send,x:'x'.repeat(32768)})).status,413);
+  assert.equal((await call(path,{}, {'x-dustwave-csrf':''})).status,403);
+  assert.equal((await call(path,undefined,{Cookie:''})).status,401);
+  env.FORMS_ENABLED='false';assert.equal((await call(slot)).status,404);env.FORMS_ENABLED='true';
+  env.APP_MODE='production';assert.equal((await call(submit,send)).status,503);env.APP_MODE='local';
+  await db.prepare("CREATE TRIGGER fail_insert BEFORE INSERT ON form_mail BEGIN SELECT RAISE(ABORT,'fixture'); END").run();
+  assert.equal((await call(submit,send)).status,500);
+  assert.equal((await ok(path+'/entries')).entries.length,0);
+  await db.prepare('DROP TRIGGER fail_insert').run();
+  const receipts=await Promise.all([ok(submit,send),ok(submit,{...send,token:'new'})]);
+  assert.deepEqual(receipts[0],receipts[1]);
+  assert.equal((await jobs()).length,1);
+  assert.equal((await call(submit,{...send,answers:{...send.answers,name:'Other'}})).status,409);
+  assert.equal((await ok(path+'/entries')).entries.length,1);
+  assert.doesNotMatch(JSON.stringify(await ok('/admin/state')),/visitor@example|Another line/);
+  await db.prepare('UPDATE community_admin_directory SET users=?').bind(JSON.stringify([{email:admin,role:'limited_admin'}])).run();
+  for (const route of ['/admin/forms',path,path+'/entries',path+'/entries/'+receipts[0].id]) assert.equal((await call(route)).status,403);
+});
+
+test('local delivery is inert, retries freeze body and key, retention removes mail and answers', async t=>{
+  const {db,env,ok,send,submit,jobs,path}=await fixture(t);
+  const receipt=await ok(submit,send);
+  const sent=[];let now=Date.now();
+  const drain=()=>drainFormEmails(env,{now:()=>now,fetcher:async (_,options)=>{
+    sent.push(options);
+    return sent.length===1?new Response('',{status:429}):Response.json({id:'mail'});
+  }});
+  await drain();assert.equal(sent.length,0);
+  env.APP_MODE='production';await drain();now+=3600000;
+  await Promise.all([drain(),drain()]);
+  assert.equal(sent.length,2);
+  assert.equal(sent[0].body,sent[1].body);
+  assert.equal(sent[0].headers['Idempotency-Key'],sent[1].headers['Idempotency-Key']);
+  const body=JSON.parse(sent[0].body);
+  assert.deepEqual(body.to,[admin]);
+  assert.equal(body.reply_to,send.answers.email);
+  assert.doesNotMatch(body.text,/Another line/);
+  assert.equal((await jobs())[0].status,'accepted');
+  await ok(path+'/entries/'+receipt.id,{status:'read'});
+  await purgeForms(db,now+91*86400000);
+  assert.equal((await jobs()).length,0);
+  assert.equal((await ok(path+'/entries')).entries.length,0);
+});
+test('hosted intake verifies exact form, host and a unique challenge even when local flags are set',async t=>{
+  const {db,env,call,ok,send,submit,jobs}=await fixture(t);
+  env.APP_MODE='production';env.TURNSTILE_SITE_KEY='fixture';env.TURNSTILE_SECRET_KEY='fixture';
+  const {action,simulate}=await ok(slot);
+  assert.equal(simulate,false);
+  let claims={success:true,hostname:'localhost',action};
+  const verify=t.mock.method(globalThis,'fetch',async(url)=>{
+    assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    return Response.json(claims);
+  });
+  for(const mismatch of [{action:'community_login'},{hostname:'example.test'},{action:undefined}]){
+    claims={success:true,hostname:'localhost',action,...mismatch};
+    assert.equal((await call(submit,send)).status,400);
+  }
+  assert.equal((await jobs()).length,0);
+  claims={success:true,hostname:'localhost',action};
+  const results=await Promise.all([call(submit,send),call(submit,{...send,submissionKey:crypto.randomUUID()})]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[201,400]);
+  assert.equal((await jobs()).length,1);
+  assert.equal(verify.mock.callCount(),5);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM form_entries').first('n'),1);
+});
+
+test('only an allowed admin can receive mail and a second editor cannot overwrite a draft',async t=>{
+  const {call,ok,path,draft,send,submit,env,jobs,db}=await fixture(t);
+  const save={action:'save',draft,revision:2};
+  for(const change of [{recipients:['other@example.test']},{replyTo:'message'},{fields:[draft.fields[0],draft.fields[0]]}]){
+    assert.equal((await call(path,{...save,draft:{...draft,...change}})).status,422);
+  }
+  const results=await Promise.all([call(path,save),call(path,{...save,draft:{...draft,name:'Another draft'}})]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  await ok(submit,send);
+  await db.prepare('UPDATE community_admin_directory SET users=?').bind('[]').run();
+  await drainFormEmails({...env,APP_MODE:'production'},{fetcher:()=>assert.fail('removed recipient')});
+  assert.equal((await jobs())[0].status,'cancelled');
+});
+test('a replacement requires the current slot revision and cannot inherit answers or notification settings',async t=>{
+  const {ok,call,draft,submit,send,path}=await fixture(t);
+  const {id}=await ok('/admin/forms',{draft:{...draft,name:'Replacement',recipients:[],replyTo:''}});
+  const replacement='/admin/forms/'+id;
+  const record=await ok(replacement);
+  const change={action:'publish',draft:record.draft,revision:1,slot:'contact',slotRevision:1};
+  assert.equal((await call(replacement,{...change,slot:'unregistered'})).status,409);
+  await ok(replacement,change);
+  assert.equal((await ok(slot)).id,id);
+  assert.equal((await call(submit,send)).status,409);
+  const entry=await ok(submit,{...send,id});
+  assert.equal((await call(path+'/entries/'+entry.id)).status,404);
+  assert.equal((await ok(replacement+'/entries/'+entry.id)).mail.length,0);
+  await ok(replacement+'/entries/'+entry.id,{status:'delete'});
+  assert.equal((await call(replacement+'/entries/'+entry.id)).status,404);
+});
+
+test('pending notices respect recipient removal and a revoked address cannot prevent a pause',async t=>{
+  const {ok,call,db,draft,submit,send,path,env,jobs}=await fixture(t);
+  await ok(submit,send);
+  const {forms}=await ok('/admin/forms');
+  assert.equal(forms[0].queued,1);
+  await ok(path,{action:'publish',revision:2,draft:{...draft,recipients:[]}});
+  await drainFormEmails({...env,APP_MODE:'production'},{fetcher:()=>assert.fail('recipient removed from form')});
+  assert.equal((await jobs())[0].status,'cancelled');
+  const other='other@example.test';
+  const setDirectory=users=>db.prepare('UPDATE community_admin_directory SET users=?').bind(JSON.stringify(
+    users.map(email=>({email,role:'super_admin'})))).run();
+  await setDirectory([admin,other]);
+  await ok(path,{action:'save',revision:3,draft:{...draft,recipients:[other]}});
+  await setDirectory([admin]);
+  await ok(path,{action:'pause',revision:4});
+  assert.equal((await call(slot)).status,410);
+});
+test('a pause during verification cannot save a response or touch the Writers Group queue',async t=>{
+  const {env,ok,call,send,submit,path,db,jobs}=await fixture(t);
+  const before=await db.prepare('SELECT * FROM community_meta').first();
+  env.APP_MODE='production';env.TURNSTILE_SITE_KEY='fixture';env.TURNSTILE_SECRET_KEY='fixture';
+  const {action}=await ok(slot);
+  t.mock.method(globalThis,'fetch',async()=>{
+    await ok(path,{action:'pause',revision:2});
+    return Response.json({success:true,hostname:'localhost',action});
+  });
+  assert.equal((await call(submit,send)).status,409);
+  assert.deepEqual((await ok(path+'/entries')).entries,[]);
+  assert.equal((await jobs()).length,0);
+  assert.deepEqual(await db.prepare('SELECT * FROM community_meta').first(),before);
+});
+
+test('the client budget rejects abuse before verification and leaves no messages or jobs',async t=>{
+  const {env,call,send,submit,jobs,db}=await fixture(t);
+  env.APP_MODE='production';env.TURNSTILE_SITE_KEY='fixture';env.TURNSTILE_SECRET_KEY='fixture';
+  const verify=t.mock.method(globalThis,'fetch',()=>assert.fail('throttled'));
+  const ip='192.0.2.42',hash=await sha256Hex(ip);
+  const bucket=Math.floor(Date.now()/900000);
+  for(const index of [bucket,bucket+1]){
+    await db.prepare('INSERT INTO community_rate_limits VALUES (?,30,?)')
+      .bind('form:'+hash+':'+index,(index+1)*900000).run();
+  }
+  assert.equal((await call(submit,send,{'CF-Connecting-IP':ip})).status,429);
+  assert.equal(verify.mock.callCount(),0);
+  assert.equal((await jobs()).length,0);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM form_entries').first('n'),0);
+});

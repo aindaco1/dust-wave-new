@@ -1,3 +1,4 @@
+import {contactForm} from '../src/js/community/form-model.js';
 import {migrateFixture} from '../workers/community/test/fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,6 +21,7 @@ const read=file=>readFile(new URL(file,root),'utf8');
 const template=matter(await read('src/admin/community/index.njk')).content;
 const i18n=Object.fromEntries(await Promise.all(['en','es'].map(async lang=>[lang,JSON.parse(await read(`src/_data/i18n/${lang}.json`))])));
 const renderer=new nunjucks.Environment(null,{autoescape:true});
+renderer.addFilter('contactStarter',contactForm);
 renderer.addFilter('safeJsonLd',value=>JSON.stringify(value).replace(/</g,'\\u003c'));
 const styles=['theme','community-admin'].map(name=>sass.compile(fileURLToPath(new URL(`src/scss/${name}.scss`,root)),{logger:sass.Logger.silent}).css).join('\n');
 const assets=new Map();

@@ -244,3 +244,10 @@ blocked. They cover both languages, success, retained drafts on errors, duplicat
 submission protection, verification recovery, loading-copy dismissal, a completed
 state that cannot reload verification, and mobile/desktop gutters. CI runs
 this before building. These tests do not send email or prove provider delivery.
+
+Run `npm ci --prefix workers/community` once, then `npm run test:forms` for
+the [Contact pilot](contact-forms.md). It uses the built pages, a local Worker
+and temporary D1 storage. The browser test covers private drafts, bilingual
+publication, invalid fields, a mid-edit version change, a lost response, the
+inbox and rollback. `npm run test:community` also covers Worker permissions,
+Turnstile claims, mail retries, expiration and the existing Writers Group tools.

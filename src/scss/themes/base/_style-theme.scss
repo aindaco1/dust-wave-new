@@ -1964,7 +1964,7 @@ li p { margin-bottom: 0; }
 .brandingLogo { display: none; }
 
 input[type=submit],
-#contact-form button {
+#contact-form button, .dw-form button {
   font-family: 'Gambado-Sans', sans-serif;
   background-color: black !important;
   color: white !important;
@@ -2175,6 +2175,7 @@ a:has(button) { text-decoration: none; }
 .contact-form__item--error .contact-form__textarea { border-color: red; }
 
 .contact-form__label { display: block; }
+.dw-form { overflow-wrap: anywhere; input, textarea { font-size: max(16px,1rem); } small { display: block; margin-top: .4rem; } [data-field-error] { color: #ffb4ac; } }
 
 .contact-form__input,
 .contact-form__textarea {
@@ -2199,8 +2200,8 @@ a:has(button) { text-decoration: none; }
 .contact-form__status { margin-top: 16px; overflow-wrap: anywhere; }
 .contact-form__status:empty { display: none; }
 .contact-form__status[data-state="error"] { border-left: 3px solid currentColor; padding-left: 12px; }
-#contact-form button:disabled { opacity: .55; cursor: not-allowed; }
-#contact-form button { min-height: 44px; }
+#contact-form button:disabled, .dw-form button:disabled { opacity: .55; cursor: not-allowed; }
+#contact-form button, .dw-form button { min-height: 44px; }
 .border-color-white { border-color: white !important; }
 
 .survey .contact-form__item label { font-size: smaller; }

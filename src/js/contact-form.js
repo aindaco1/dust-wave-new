@@ -1,8 +1,8 @@
 import { loadTurnstile } from './turnstile.js';
 import { responsiveTurnstileSize } from './dust-wave-admin-shell/turnstile.js';
 
-export function initContactForm(form, { loadChallenge = loadTurnstile, fetchImpl = fetch } = {}) {
-  const copy = JSON.parse(form.ownerDocument.getElementById('contact-copy').textContent);
+export function initContactForm(form, { loadChallenge = loadTurnstile, fetchImpl = fetch, adapter } = {}) {
+  const copy = adapter?.copy ?? JSON.parse(form.ownerDocument.getElementById('contact-copy').textContent);
   const challenge = form.querySelector('[data-contact-challenge]');
   const status = form.querySelector('[role="status"]');
   const submit = form.querySelector('[type="submit"]');
@@ -30,7 +30,7 @@ export function initContactForm(form, { loadChallenge = loadTurnstile, fetchImpl
     size = nextSize;
     widget = api.render(challenge, {
       sitekey: challenge.dataset.sitekey,
-      action: 'contact',
+      action: adapter?.action ?? 'contact',
       theme: 'dark',
       language: form.ownerDocument.documentElement.lang,
       size,
@@ -87,10 +87,10 @@ export function initContactForm(form, { loadChallenge = loadTurnstile, fetchImpl
       show(copy.verificationRequired, 'challenge');
       return;
     }
-    if (!form.reportValidity()) return;
+    if (adapter ? !adapter.validate() : !form.reportValidity()) return;
 
-    const body = new FormData(form);
-    body.set('cf-turnstile-response', token);
+    const body = adapter ? null : new FormData(form);
+    body?.set('cf-turnstile-response', token);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
     busy = true;
@@ -100,12 +100,13 @@ export function initContactForm(form, { loadChallenge = loadTurnstile, fetchImpl
     updateButton();
     show(copy.sending);
     try {
-      const response = await fetchImpl(form.action, {
+      const response = adapter ? await adapter.send(token, controller.signal) : await fetchImpl(form.action, {
         method: 'POST', body, headers: { Accept: 'application/json' },
         credentials: 'omit', signal: controller.signal
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.ok !== true) {
+        if (adapter) { await adapter.error(response, result, show); return; }
         const captchaError = Array.isArray(result?.errors) && result.errors.some(error =>
           /captcha|turnstile/i.test(`${error?.code || ''} ${error?.field || ''}`));
         show(response.status === 429 ? copy.rateLimited : captchaError ? copy.verificationFailed : copy.sendFailed, 'error');
@@ -141,6 +142,11 @@ export function initContactForm(form, { loadChallenge = loadTurnstile, fetchImpl
   const observer = new ResizeObserver(render);
   observer.observe(challenge);
   initializeChallenge();
+  return () => {
+    completed = true;
+    observer.disconnect();
+    if (widget !== undefined) api.remove(widget);
+  };
 }
 
 const form = document.getElementById('contact-form');
