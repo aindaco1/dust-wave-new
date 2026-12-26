@@ -43,9 +43,15 @@ Enter or paste several at once. New forms and templates start with
 `alonso@dustwave.xyz`. Copies start empty to avoid carrying over a private list.
 Remove all addresses for inbox-only collection. The server validates the list,
 normalizes case and removes duplicates. The limit is five. A recipient does
-not gain dashboard access. Use **Fields** to review which answers go in the
-message. Each recipient gets a separate email. Publish to change future
-submissions. A removed address is skipped on the next delivery attempt.
+not gain dashboard access. Each recipient gets a separate email.
+A removed address is skipped on the next delivery attempt.
+
+Under **Fields**, use **Include in email** on each question. Contact,
+Branded Content and Survey start with the built-in questions selected.
+New questions and duplicated forms start unchecked. Empty answers are
+omitted. Clear all questions to send just the reference and inbox link.
+The reply address is independent of these choices. Publish to change future
+submissions. Mailbox copies have their own retention policies.
 The newsletter signup and its subscription emails are separate.
 
 ## Business inquiries and survey responses
@@ -122,7 +128,13 @@ sends before any manual action. Provider acceptance alone cannot confirm receipt
    the original inbox-only version 2 with unchanged answers, draft and placement
    and an active owner. It creates no retrospective notices. Verify the published
    list on all three forms. Review any newer Survey edits in the builder.
-3. For rollback, remove any new external addresses and republish with the
+3. Apply `0008_email_fields.sql` after the previous migrations. It publishes a
+   new version for live placements with the original single owner, an empty
+   field selection and no outstanding draft. It selects only built-in IDs.
+   Review the field checkboxes for any skipped forms. To undo this change,
+   restore the prior form version as a draft and publish it. Existing queued
+   mail retains its original contents.
+4. For recipient rollback, remove any new external addresses and republish with the
    current builder before restoring the old Worker, UI and dependency pin.
    Restore Survey version 2 as a draft and publish for the old inbox-only behavior.
    Retain existing entries and version history. Hold dispatch while reviewing

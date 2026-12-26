@@ -27,7 +27,8 @@ async function live(db,slot) {
 const headings = {contact:'Contact inquiry', 'branded-content':'Branded Content inquiry', survey:'Survey response'};
 
 function formNotice(env,slot,definition,language,values,key) {
-  const detail=localizeForm(definition,language).fields.filter(f=>definition.include.includes(f.id))
+  const detail=localizeForm(definition,language).fields
+    .filter(f=>definition.include.includes(f.id) && values[f.id]?.length)
     .map(f=>({label:f.label,value:displayAnswer(f,values[f.id],language)}));
   const heading=slot==='contact'?'A new inquiry is available in Forms.':'New response in Forms · '+slot;
   const href=siteOrigin(env)+'/admin/community/#forms';
