@@ -143,10 +143,10 @@ test('hosted intake verifies exact form, host and a unique challenge even when l
   assert.equal(await db.prepare('SELECT count(*) AS n FROM form_entries').first('n'),1);
 });
 
-test('only an allowed admin can receive mail and a second editor cannot overwrite a draft',async t=>{
+test('invalid recipient lists are rejected, admin revocation and concurrent editing remain guarded',async t=>{
   const {call,ok,path,draft,send,submit,env,jobs,db}=await fixture(t);
   const save={action:'save',draft,revision:2};
-  for(const change of [{recipients:['other@example.test']},{replyTo:'message'},{fields:[draft.fields[0],draft.fields[0]]}]){
+  for(const change of [{recipients:['not-an-email']},{recipients:['ok@example.test\nBcc: bad@example.test']},{replyTo:'message'},{fields:[draft.fields[0],draft.fields[0]]}]){
     assert.equal((await call(path,{...save,draft:{...draft,...change}})).status,422);
   }
   const results=await Promise.all([call(path,save),call(path,{...save,draft:{...draft,name:'Another draft'}})]);
@@ -266,4 +266,52 @@ test('business and survey publish independently, validate typed answers and reta
     assert.equal((await ok(slot)).version,2);
   }
   assert.equal(await db.prepare('SELECT count(*) AS n FROM form_mail').first('n'),1);
+});
+
+test('custom recipients are private, versioned and independent of dashboard membership',async t=>{
+  const {ok,call,path,draft,submit,send,env,jobs}=await fixture(t);
+  assert.deepEqual((await ok('/admin/forms')).defaultRecipients,['alonso@dustwave.xyz']);
+  const next={...draft,recipients:[' One@Example.test ','one@example.test','two@example.test']};
+  await ok(path,{action:'save',revision:2,draft:next});
+  assert.deepEqual((await ok(path)).draft.recipients,['one@example.test','two@example.test']);
+  await ok(submit,send);
+  assert.deepEqual((await jobs()).map(job=>job.recipient),[admin]);
+  await ok(path,{action:'publish',revision:3,draft:next});
+  assert.doesNotMatch(JSON.stringify(await ok(slot)),/recipients|example.test/i);
+  const fresh={...send,submissionKey:crypto.randomUUID(),version:4};
+  assert.equal((await call(submit,{...fresh,recipients:['bad@example.test']})).status,400);
+  await ok(submit,fresh);
+  await ok(submit,fresh);
+  const notices=(await jobs()).filter(job=>job.recipient!==admin);
+  assert.equal(notices.length,2);
+  assert.equal(new Set(notices.map(job=>job.id)).size,2);
+  for (const item of notices) assert.deepEqual(JSON.parse(item.payload).to,[item.recipient]);
+  await ok(path,{action:'publish',revision:4,draft:{...draft,recipients:['one@example.test']}});
+  const deliveries=[];
+  await drainFormEmails({...env,APP_MODE:'production'},{fetcher:async (url,init)=>{
+    deliveries.push(JSON.parse(init.body).to);return Response.json({id:'fixture'});
+  }});
+  assert.deepEqual(deliveries,[['one@example.test']]);
+});
+
+test('Survey rollout only upgrades the original unchanged inbox-only publication once',async t=>{
+  const {db,draft,id}=await fixture(t);
+  const {readFile}=await import('node:fs/promises');
+  const sql=await readFile(new URL('../migrations/0007_survey_notifications.sql',import.meta.url),'utf8');
+  const migrate=()=>db.batch(sql.split(';').filter(s=>s.trim()).map(s=>db.prepare(s)));
+  const previous=JSON.stringify({...draft,recipients:[],include:[]});
+  await db.prepare("UPDATE form_slots SET form_id=?,revision=1 WHERE name='survey'").bind(id).run();
+  await db.prepare('UPDATE form_versions SET definition=? WHERE version=2').bind(previous).run();
+  await db.prepare('UPDATE community_admin_directory SET users=?').bind(JSON.stringify([{role:'super_admin',email:'alonso@dustwave.xyz'}])).run();
+  await migrate();
+  assert.equal(await db.prepare('SELECT live FROM forms').first('live'),2);
+  await db.prepare('UPDATE forms SET draft=?').bind(previous).run();
+  await migrate();
+  await migrate();
+  const versions=(await db.prepare('SELECT definition FROM form_versions ORDER BY version').all()).results;
+  assert.equal(versions.length,2);
+  assert.equal(versions[0].definition,previous);
+  assert.deepEqual(JSON.parse(versions[1].definition),{...JSON.parse(previous),recipients:['alonso@dustwave.xyz']});
+  assert.equal(await db.prepare('SELECT live FROM forms').first('live'),3);
+  assert.equal(await db.prepare("SELECT count(*) AS n FROM community_audit WHERE actor='migration'").first('n'),1);
 });

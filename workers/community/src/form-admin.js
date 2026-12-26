@@ -1,3 +1,4 @@
+import { normalizeRecipients } from '../../../shared/dust-wave-platform/packages/form-core/src/contract.js';
 import { fail, id } from './domain.js';
 import { bodyJson, json, localMode, requestLimit, requireAdmin } from './security.js';
 import { loadUsers, requireSuperAdmin } from './users.js';
@@ -6,7 +7,8 @@ import { definitionIssues, localizeForm } from '../../../src/js/community/form-m
 
 const states = ['new','read','archived','spam'];
 const uuid = /^[a-f0-9-]{36}$/;
-async function recipients(db) {
+export const defaultRecipients = ['alonso@dustwave.xyz'];
+async function adminAddresses(db) {
   return (await loadUsers(db)).users.filter(user=>user.role==='super_admin').map(user=>user.email);
 }
 function audit(db,actor,action,revision,guard='',params=[]) {
@@ -19,15 +21,23 @@ async function formDetails(db,formId) {
   if (!row) fail('not_found',404);
   const history=await db.prepare('SELECT version,created FROM form_versions WHERE form_id=? ORDER BY version DESC LIMIT 50').bind(formId).all();
   const slots=await db.prepare('SELECT s.*, f.name AS form_name FROM form_slots s LEFT JOIN forms f ON f.id=s.form_id').all();
-  return {...row,draft:JSON.parse(row.draft),versions:history.results,slots:slots.results,recipients:await recipients(db)};
+  return {...row,draft:JSON.parse(row.draft),versions:history.results,slots:slots.results};
 }
 
 async function validateDraft(db,draft,publish) {
-  const issues=definitionIssues(draft,publish);
+  const recipients=normalizeRecipients(draft?.recipients);
+  if (!recipients) fail('form_recipient',422);
+  const normalized={...draft,recipients};
+  // Only the server can classify addresses at publication. Existing admin
+  // recipients keep their directory revocation check on every retry.
+  delete normalized.externalRecipients;
+  const issues=definitionIssues(normalized,publish);
   if (issues.length) fail(issues[0],422);
-  const allowed=await recipients(db);
-  if (draft.recipients.some(address=>!allowed.includes(address))) fail('form_recipient',422);
-  const value=JSON.stringify(draft);
+  if (publish) {
+    const admins=await adminAddresses(db);
+    normalized.externalRecipients=recipients.filter(address=>!admins.includes(address));
+  }
+  const value=JSON.stringify(normalized);
   if (new TextEncoder().encode(value).length>60000) fail('file_too_large',413);
   return value;
 }
@@ -177,5 +187,5 @@ export async function formAdmin(request,env,route) {
     LEFT JOIN (SELECT record_id, sum(status IN ('pending','sending')) AS queued,
       sum(status IN ('failed','uncertain')) AS issues FROM form_mail GROUP BY record_id) m ON m.record_id=e.id
     GROUP BY f.id ORDER BY f.updated DESC`).bind(Date.now()).all();
-  return json({forms:result.results,local:env.APP_MODE==='local'});
+  return json({forms:result.results,defaultRecipients,local:env.APP_MODE==='local'});
 }

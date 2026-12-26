@@ -34,7 +34,19 @@ outside this preview.
 2. Save a draft. The [English page](http://127.0.0.1:18796/contact.html) and [Spanish page](http://127.0.0.1:18796/es/contact.html) still show the current version. Choose **Publish**, confirm, then refresh the pages. Publication here only changes local D1.
 3. Send a synthetic inquiry. In **Forms → Inbox**, open the entry and expand the local notice. Check its language, original field labels, delivery status and reference. Mark it read, archive it or delete it.
 4. Under **Version history**, restore the previous version as a draft. Publish that draft and check that the earlier response keeps its original questions. Pause blocks new responses. Archive removes the placement.
-5. Try **New form**, **Use Contact template** or **Duplicate**. Save once to configure notifications and choose the Contact page. Copies start with fresh field IDs, no placement, no responses and no notification routing. Review the replacement warning before publishing.
+5. Try **New form**, **Use Contact template** or **Duplicate**. Set the recipients under **Settings** and save once to choose a page. Copies start with fresh field IDs, no placement, no responses and no notification routing. Review the replacement warning before publishing.
+
+## Delivery settings
+
+In **Edit form → Settings → Send submissions to**, enter an address and press
+Enter or paste several at once. New forms and templates start with
+`alonso@dustwave.xyz`. Copies start empty to avoid carrying over a private list.
+Remove all addresses for inbox-only collection. The server validates the list,
+normalizes case and removes duplicates. The limit is five. A recipient does
+not gain dashboard access. Use **Fields** to review which answers go in the
+message. Each recipient gets a separate email. Publish to change future
+submissions. A removed address is skipped on the next delivery attempt.
+The newsletter signup and its subscription emails are separate.
 
 ## Business inquiries and survey responses
 
@@ -44,12 +56,12 @@ outside this preview.
   values. On a changed version answers are matched by ID and type. An edited
   agreement must be accepted again. The server binds service context to the
   `branded-content` slot stored on the entry. The success path returns to the
-  localized inquiry section. Local notifications go to the synthetic admin.
+  localized inquiry section. Local notices are available in the preview inbox.
 - Review [Survey](http://127.0.0.1:18796/survey.html) and
   [Encuesta](http://127.0.0.1:18796/es/survey.html). Only name is required.
   The template retains the 2024 questions and the existing visibility in
   navigation. Confirm the intended year and privacy period before opening a
-  new campaign. The preview stores responses without email. Completion opens
+  new campaign. The preview queues a private notice for each response. Completion opens
   the corresponding homepage.
 - **Inbox → Original survey columns** shows a per-entry JSON comparison with
   Formspree. The versioned group options carry the original prefixed keys.
@@ -57,7 +69,7 @@ outside this preview.
   remains empty. New questions and choices appear in the regular inbox.
   Renaming an option keeps its ID. For a new meaning, remove it and add a
   new one. Historical entries use their own version's labels and help text.
-- **Use template** creates a fresh draft without recipients. Save, choose
+- **Use template** starts with the default address. Save, choose
   a placement and publish. Changing the selection only changes the live page
   at publication. Selecting **No page assigned** removes the previous assignment.
   Both page revisions are checked on a move. A stale edit requires reloading.
@@ -89,29 +101,27 @@ checkboxes. Choices have separate IDs and translated labels. Requests are limite
 32 KiB for submissions and 64 KiB for draft updates. The Worker checks the exact
 origin, limits requests by hashed client address and slot, validates fields, and
 checks the challenge's hostname and form-specific action. A batch saves the entry
-and one frozen job per selected super admin together. Mail uses a fixed subject,
+and one frozen job per published address together. Mail uses a fixed subject,
 a private dashboard link, reference and only explicitly included answers.
 Contact uses the validated email field as Reply-To. No visitor acknowledgment is sent.
 The existing scheduler retries with one provider key per job. Investigate uncertain
 sends before any manual action. Provider acceptance alone cannot confirm receipt.
 
-## Next release and rollback
+## Recipient release and rollback
 
-1. Publish and verify the local Platform candidate `2e9d35d7bf12cec64160eada9e291b3090ddb4f1`
-   before pushing either consumer. It adds Form Core 0.1.0. The previous
-   Dust Wave pin is `86d39adc62b39368cf8cb0ae4ecfc46a256d6600`.
-2. Record a backup point. With the two new build switches off, apply the additive
-   `0006_form_slots.sql` after `0005_forms.sql`, then update the Community Worker
-   and dashboard. Confirm Contact and the two legacy Formspree pages still work.
-3. Use the templates to publish each new placement independently with approved
-   wording, retention and administrators. Check both public projections, the
-   challenge and delivery to a controlled destination. Verify the legacy survey
-   column mapping before activating Survey. Keep the old provider history.
-4. Enable one Pages variable at a time and rebuild. Verify both standard URLs
-   after cache refresh. For rollback unset only that variable, rebuild and
-   confirm the old action is back. Keep the new Worker for retained entries,
-   scheduled cleanup and queued jobs. Pause any retired placement. Reverting to
-   an old Worker without schema 2 support while schema 2 is active is unsafe.
+1. Publish and verify the local Platform candidate `de2b17a2b212e8c503f0267d2a913ce5fd7e1379`
+   (Form Core 0.2.0 and Admin Shell 0.27.0) before pushing the consumer pin.
+   The previous consumer pin is `2e9d35d7bf12cec64160eada9e291b3090ddb4f1`.
+2. Record a D1 backup point, update the Community Worker and dashboard together,
+   and apply `0007_survey_notifications.sql`. It publishes version 3 only for
+   the original inbox-only version 2 with unchanged answers, draft and placement
+   and an active owner. It creates no retrospective notices. Verify the published
+   list on all three forms. Review any newer Survey edits in the builder.
+3. For rollback, remove any new external addresses and republish with the
+   current builder before restoring the old Worker, UI and dependency pin.
+   Restore Survey version 2 as a draft and publish for the old inbox-only behavior.
+   Retain existing entries and version history. Hold dispatch while reviewing
+   outstanding jobs. The per-page build flags remain independent.
 
 Run `npm run test:forms`, `npm run test:contact`, `npm run test:community`,
 `npm run check:podcasts`, the newsletter checks and `npm run build`. For the

@@ -54,6 +54,6 @@ test('real bilingual embeds, revised trust wording, error focus and redirects',a
     }
   }
   assert.equal(await db.prepare('SELECT count(*) AS n FROM form_entries').first('n'),4);
-  assert.equal(await db.prepare('SELECT count(*) AS n FROM form_mail').first('n'),2);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM form_mail').first('n'),4);
   assert.deepEqual(errors,[]);
 });

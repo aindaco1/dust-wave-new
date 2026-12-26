@@ -5,7 +5,7 @@ import { extname } from 'node:path';
 import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { migrateFixture } from './test/fixtures.mjs';
-import { createForm, updateForm } from './src/form-admin.js';
+import { createForm, updateForm, defaultRecipients } from './src/form-admin.js';
 import starters from '../../src/_data/formStarters.js';
 import { contactForm } from '../../src/js/community/form-model.js';
 import en from '../../src/_data/i18n/en.json' with {type:'json'};
@@ -40,7 +40,7 @@ export async function startPreview(port=18796,directory='dev') {
     const forms={...starters,contact:contactForm(en.pages.contact,es.pages.contact)};
     for(const [slot,template] of Object.entries(forms)) {
       const draft=structuredClone(template);
-      if(slot!=='survey')draft.recipients=[adminEmail];
+      draft.recipients=[...defaultRecipients];
       const {id}=await createForm(db,draft,adminEmail);
       await updateForm(db,id,{action:'publish',slot,slotRevision:0,revision:1,draft},adminEmail);
     }

@@ -1,3 +1,5 @@
+import { createEmailList } from '../dust-wave-admin-shell/email-list.js';
+import { recipientAddress, recipientLimit, normalizeRecipients } from '../../../shared/dust-wave-platform/packages/form-core/src/contract.js';
 import { client, copy, language, errorText, el, button } from './common.js';
 import { placements, pagePath, displayAnswer } from './placements.js';
 import { blankForm, newOption, newField, localizeForm, definitionIssues, limits, languages, maxFields } from './form-model.js';
@@ -68,11 +70,12 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
     const data=await client.request(api);
     if(!active)return;
     local=data.local;dirty=false;mode='list';
-    const create=button(ui.new,()=>editor({draft:blankForm()}),primary);
-    const starter=button(ui.starter,()=>editor({draft:JSON.parse(document.getElementById('contact-starter').textContent)}));
+    const start=draft=>editor({draft:{...draft,recipients:[...(data.defaultRecipients||[])]}});
+    const create=button(ui.new,()=>start(blankForm()),primary);
+    const starter=button(ui.starter,()=>start(JSON.parse(document.getElementById('contact-starter').textContent)));
     const templates=JSON.parse(document.getElementById('form-starters')?.textContent||'{}');
     const choices=Object.entries(templates).map(([slot,draft])=>
-      button(ui.template+' · '+ui[slot],()=>editor({draft:structuredClone(draft)})));
+      button(ui.template+' · '+ui[slot],()=>start(structuredClone(draft))));
     page.replaceChildren(toolbar(el('h2',ui.forms),actions(starter,...choices,create)));
     if(local)page.append(el('p',ui.local,{class:'form-local'}));
     if(!data.forms.length)page.append(el('p',ui.noForms));
@@ -107,7 +110,7 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
   function editor(record) {
     if(!active)return;
     mode='editor';dirty=false;
-    const {draft,id,revision,live,state,versions=[],recipients=[],slots=[]}=record;
+    const {draft,id,revision,live,state,versions=[],slots=[]}=record;
     const path=api+'/'+id;
     const available=slots.filter(s=>Object.hasOwn(placements,s.name));
     const original=available.find(s=>s.form_id===id);
@@ -151,6 +154,11 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
         if (action!=='save' && action!=='publish' && dirty) return ui.saveFirst;
         const publishing=action==='publish';
         if (publishing || action==='save') {
+          const addresses=left.querySelector('.admin-email-list');
+          if (addresses && !addresses.validate()) {notice.focus();return ui.form_recipient;}
+          const recipients=normalizeRecipients(draft.recipients);
+          if (!recipients) {notice.focus();return ui.form_recipient;}
+          draft.recipients=recipients;
           const issues=definitionIssues(draft,publishing);
           if (issues.length) { notice.focus();return issues.map(key=>ui[key]).join(' '); }
         }
@@ -264,11 +272,11 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
     function settings() {
       left.replaceChildren(input(draft,'name',ui.formName,80),pair(draft,'title',140),pair(draft,'intro',1000,true),
         pair(draft,'privacy',1000,true),pair(draft,'submit',60),pair(draft,'sent',1000,true));
-      if(!id)return;
-      left.append(el('h3',ui.notifications),el('p',ui.notifyHint));
-      for(const address of new Set([...recipients,...draft.recipients])) {
-        left.append(checkbox(address,draft.recipients.includes(address),checked=>setIncluded('recipients',address,checked)));
-      }
+      left.append(createEmailList(document,{
+        id:'form-recipients', label:ui.notifications, hint:ui.notifyHint, error:ui.form_recipient,
+        removeLabel:address=>ui.remove+' '+address, values:draft.recipients, limit:recipientLimit,
+        normalize:recipientAddress, onChange:addresses=>{draft.recipients=addresses;changed();}
+      }));
       const choices=draft.fields.filter(f=>f.type==='email').map(f=>[f.id,f.label[language]||ui.email]);
       left.append(labelled(ui.replyTo,select(ui.replyTo,[['',ui.off],...choices],draft.replyTo,key=>{draft.replyTo=key;changed();})));
     }
