@@ -45,7 +45,7 @@ The shared repository's [README](../shared/dust-wave-platform/README.md) and
 | Command | Behavior |
 |---|---|
 | `npm run watch` | Starts the Eleventy development server and Gulp asset watcher with live reload |
-| `npm run preview:forms` | Starts the [Contact pilot](contact-forms.md) with the local Worker and temporary D1 database |
+| `npm run preview:forms` | Starts the [Forms preview](contact-forms.md) with the local Worker and temporary D1 database |
 | `npm run build-dev` | Builds a local preview, assets, and Podcast cards into `dev/` |
 | `npm run serve` | Runs Eleventy with its server; use `watch` for the complete asset workflow |
 | `npx eleventy` | Renders templates into `dev/` without the asset watcher |
@@ -116,9 +116,9 @@ responses after the cache purge. Prefer a zone-scoped
 `CLOUDFLARE_TRANSFORM_RULES_TOKEN` with Zone Transform Rules Write permission;
 the existing email/global-key pair remains a temporary fallback.
 
-## Contact form provider
+## Forms and the Contact provider
 
-See the [Contact pilot](contact-forms.md) for local review, the new same-site submission path
+See the [Forms preview](contact-forms.md) for local review, the new same-site submission path
 and rollback. The repository variable `CONTACT_FORMS=true` selects the Worker embed
 in the Pages build. Local builds leave it unset unless explicitly requested.
 To roll back, set the variable to `false` and rebuild Pages before reverting the Worker.

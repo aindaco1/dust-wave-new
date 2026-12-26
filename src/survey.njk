@@ -25,6 +25,10 @@ eleventyComputed:
       <h1>{{ title }}</h1>
     </div>
     <div class="col-11 col-lg-10 col-xl-8 border-bottom border-top py-vh-3">
+      {% if surveyForms %}
+        {% set formSlot = "survey" %}
+        {% include "snippets/form-slot.njk" %}
+      {% else %}
       <div class="contact-form survey">
         <form method="post" action="https://formspree.io/f/xqkraazw" id="survey-form">
           <div class="contact-form__item">
@@ -101,6 +105,7 @@ eleventyComputed:
         </form>
       </div>
       <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+      {% endif %}
     </div>
   </div>
 </div>

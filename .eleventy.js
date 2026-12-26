@@ -198,6 +198,8 @@ async function renderSitemap(items) {
 module.exports = function(eleventyConfig) {
   const { contactForm } = require("./src/js/community/form-model.js");
   eleventyConfig.addFilter("contactStarter", contactForm);
+  eleventyConfig.addGlobalData("brandedForms", process.env.BRANDED_CONTENT_FORMS === "true");
+  eleventyConfig.addGlobalData("surveyForms", process.env.SURVEY_FORMS === "true");
   eleventyConfig.addGlobalData("contactPilot", process.env.CONTACT_FORMS === "true");
   eleventyConfig.addGlobalData(
     "environment",

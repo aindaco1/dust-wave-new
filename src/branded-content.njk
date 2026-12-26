@@ -162,6 +162,10 @@ og_image_height: 900
 
       <div class="branded-content-inquiry__form-wrap">
         <p class="branded-content-form-success" data-branded-form-success hidden>{{ i18n | t(language, "pages.brandedContent.formSuccess") }}</p>
+      {% if brandedForms %}
+        {% set formSlot = "branded-content" %}
+        {% include "snippets/form-slot.njk" %}
+      {% else %}
         <form class="branded-content-form" method="post" action="https://formspree.io/f/xvkorpoq" id="branded-content-form">
           <input type="hidden" name="_subject" value="{{ i18n | t(language, 'pages.brandedContent.formSubject') }}">
           <input type="hidden" name="service" value="{{ i18n | t(language, 'pages.brandedContent.formService') }}">
@@ -232,6 +236,7 @@ og_image_height: 900
 
           <button class="branded-content-button branded-content-button--primary branded-content-form__submit" type="submit">{{ i18n | t(language, "pages.brandedContent.submit") }}</button>
         </form>
+      {% endif %}
       </div>
     </section>
   </div>
@@ -250,4 +255,4 @@ og_image_height: 900
   if (params.get('submitted') === '1') success.hidden = false;
 })();
 </script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% if not brandedForms %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}

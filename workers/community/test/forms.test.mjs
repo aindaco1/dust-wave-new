@@ -220,3 +220,50 @@ test('the client budget rejects abuse before verification and leaves no messages
   assert.equal((await jobs()).length,0);
   assert.equal(await db.prepare('SELECT count(*) AS n FROM form_entries').first('n'),0);
 });
+
+import templates from '../../../src/_data/formStarters.js';
+
+test('a page move checks both revisions and cannot leave two active pages',async t=>{
+  const {ok,call,draft,path}=await fixture(t);
+  const move={action:'publish',revision:2,draft,slot:'survey',slotRevision:0};
+  assert.equal((await call(path,move)).status,409);
+  assert.equal((await call(path,{...move,release:{name:'contact',revision:0}})).status,409);
+  assert.equal((await ok(slot)).version,2);
+  await ok(path,{...move,release:{name:'contact',revision:1}});
+  assert.equal((await call(slot)).status,404);
+  assert.equal((await ok('/forms/slots/survey')).version,3);
+});
+
+test('business and survey publish independently, validate typed answers and retain labels and reports',async t=>{
+  const {ok,call,db}=await fixture(t);
+  for(const [name,template] of Object.entries(templates)){
+    const draft=structuredClone(template), business=name==='branded-content';
+    if(business)draft.recipients=[admin];
+    const {id}=await ok('/admin/forms',{draft});
+    const path='/admin/forms/'+id, publicPath='/forms/slots/'+name;
+    await ok(path,{action:'publish',draft,revision:1,slot:name,slotRevision:0});
+    const view=await ok(publicPath+'?lang=es');
+    assert.equal(view.completion,business?'/es/branded-content.html?submitted=1#inquiry':'/es/');
+    const answers=business?{name:'A',business:'Cafe',email:'a@example.test',location:'nm',budget:'sweet',story:'My story',creative_trust:'yes'}:
+      {name:'A',tech:['tech-writing'],'budget-guess':'$230k'};
+    const body={id,version:2,submissionKey:crypto.randomUUID(),language:'es',token:'local',answers};
+    const post=publicPath+'/submissions';
+    assert.equal((await call(post,{...body,answers:{...answers,...(business?{creative_trust:''}:{tech:['tech-writing','tech-writing']})}})).status,422);
+    if(business)assert.equal((await call(post,{...body,companyUrl:'spam'})).status,422);
+    assert.equal((await call(post,{...body,redirect:'https://example.test'})).status,400);
+    const receipt=await ok(post,body);
+    assert.deepEqual(await ok(post,body),receipt);
+    if (business)draft.fields.at(-1).label.es='Nuevo acuerdo';
+    else draft.fields[2].options[0].label.es='Nueva etiqueta';
+    await ok(path,{action:'publish',draft,revision:2,slot:name,slotRevision:1});
+    const entry=await ok(path+'/entries/'+receipt.id);
+    assert.deepEqual(entry.fields,view.fields);
+    if (!business)assert.equal(entry.report['tech-writing'],'Y');
+    const release={action:'publish',revision:3,draft,release:{name,revision:1}};
+    assert.equal((await call(path,release)).status,409);
+    await ok(path,{...release,release:{name,revision:2}});
+    assert.equal((await call(publicPath)).status,404);
+    assert.equal((await ok(slot)).version,2);
+  }
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM form_mail').first('n'),1);
+});

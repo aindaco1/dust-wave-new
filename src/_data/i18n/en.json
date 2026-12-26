@@ -101,6 +101,11 @@
       "description": "Organizations and artists who have partnered with Dust Wave."
     },
     "contact": {
+      "urlError": "Enter a full http:// or https:// address.",
+      "choiceError": "Choose a valid option.",
+      "agreementError": "Please check the box to agree.",
+      "businessLoading": "Loading inquiry form…",
+      "surveyLoading": "Loading survey…",
       "formLoading": "Loading form…",
       "formOffline": "This form is unavailable. Please try again later.",
       "formRetry": "Try again",
@@ -2879,6 +2884,17 @@
   "community": {
     "forms": "Forms",
     "formUI": {
+      "branded-content": "Branded Content",
+      "survey": "Survey",
+      "template": "Use template",
+      "url": "Website URL",
+      "select": "Dropdown",
+      "multi": "Checkbox group",
+      "checkbox": "Agreement",
+      "addChoice": "Add option",
+      "choice": "Option",
+      "report": "Original survey columns",
+      "release": "Publishing removes this form from its current page.",
       "starter": "Use Contact template",
       "forms": "Forms",
       "main": "Community admin",

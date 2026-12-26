@@ -1,5 +1,6 @@
 import { client, copy, language, errorText, el, button } from './common.js';
-import { blankForm, newField, localizeForm, definitionIssues, limits, languages, maxFields } from './form-model.js';
+import { placements, pagePath, displayAnswer } from './placements.js';
+import { blankForm, newOption, newField, localizeForm, definitionIssues, limits, languages, maxFields } from './form-model.js';
 import { renderForm } from './form-view.js';
 
 const ui=copy.formUI;
@@ -69,7 +70,10 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
     local=data.local;dirty=false;mode='list';
     const create=button(ui.new,()=>editor({draft:blankForm()}),primary);
     const starter=button(ui.starter,()=>editor({draft:JSON.parse(document.getElementById('contact-starter').textContent)}));
-    page.replaceChildren(toolbar(el('h2',ui.forms),actions(starter,create)));
+    const templates=JSON.parse(document.getElementById('form-starters')?.textContent||'{}');
+    const choices=Object.entries(templates).map(([slot,draft])=>
+      button(ui.template+' · '+ui[slot],()=>editor({draft:structuredClone(draft)})));
+    page.replaceChildren(toolbar(el('h2',ui.forms),actions(starter,...choices,create)));
     if(local)page.append(el('p',ui.local,{class:'form-local'}));
     if(!data.forms.length)page.append(el('p',ui.noForms));
     for(const row of data.forms) {
@@ -84,20 +88,20 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
       });
       const state=el('span',ui[row.state],{class:'community-admin-card__status','data-status':row.state==='live'?'published':row.state});
       const title=group('form-name',el('h3',row.name),state);
-      const info=[row.slots?ui.contact:ui.unplaced, row.total+' '+ui.entries,row.unread+' '+ui.unread];
+      const info=[ui[row.slots]||ui.unplaced, row.total+' '+ui.entries,row.unread+' '+ui.unread];
       if(row.queued)info.push(ui.pending+' · '+row.queued);
       if(row.issues)info.push(ui.uncertain+' · '+row.issues);
       const details=group('form-info',title,el('p',info.join('  ·  '),{class:'community-admin-card__meta'}));
-      if(row.slots && row.state==='live')details.append(pageLink());
+      if(row.slots && row.state==='live')details.append(pageLink(row.slots));
       page.append(group('community-admin-card form-row',details,actions(
         button(ui.edit,open,primary),button(ui.inbox,()=>run(()=>inbox(row))),button(ui.copy,duplicate)
       )));
     }
   }
 
-  function pageLink() {
+  function pageLink(slot) {
     return actions(...languages.map(lang=>el('a',ui.open+' · '+lang.toUpperCase()+' ↗',
-      {href:(lang==='es'?'/es':'')+'/contact.html',target:'_blank',rel:'noopener'})));
+      {href:pagePath(slot,lang),target:'_blank',rel:'noopener'})));
   }
 
   function editor(record) {
@@ -105,8 +109,9 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
     mode='editor';dirty=false;
     const {draft,id,revision,live,state,versions=[],recipients=[],slots=[]}=record;
     const path=api+'/'+id;
-    const slot=slots.find(s=>s.name==='contact');
-    let place=slot?.form_id===id && Boolean(id);
+    const available=slots.filter(s=>Object.hasOwn(placements,s.name));
+    const original=available.find(s=>s.form_id===id);
+    let slot=record.pending===undefined?original:available.find(s=>s.name===record.pending);
     let previewLanguage=language, expanded=null;
     const status=el('span',live?ui.version+' '+live+' · '+ui[state]:ui.draft,{class:'form-revision'});
     const heading=el('h2',draft.name||ui.new);
@@ -121,7 +126,8 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
     const redraw=()=>{
       const localized=localizeForm(draft,previewLanguage);
       sample.lang=previewLanguage;
-      sample.replaceChildren(renderForm(localized,{},{preview:true}));
+      sample.classList.toggle('survey',slot?.name==='survey');
+      sample.replaceChildren(renderForm(localized,{},{preview:true,slot:slot?.name}));
       sample.querySelectorAll('input,textarea').forEach(field=>field.readOnly=true);
     };
     function changed() {
@@ -149,19 +155,23 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
           if (issues.length) { notice.focus();return issues.map(key=>ui[key]).join(' '); }
         }
         if (publishing) {
-          const replacing=place && slot?.form_id && slot.form_id!==id;
-          const target=place?ui.contact:ui.unplaced;
+          const replacing=slot?.form_id && slot.form_id!==id;
+          const target=slot?ui[slot.name]:ui.unplaced;
           const review=[target, ...draft.fields.map(f=>f.label[language]+(f.required?' *':'')),
             ui.notifications+' · '+(draft.recipients.join(', ')||ui.none)];
-          if (!await confirm(ui.publish,ui.publishConfirm+(replacing?' '+ui.replace+' '+slot.form_name:''),review)) return;
+          if (!await confirm(ui.publish,ui.publishConfirm+(original && slot!==original?' '+ui.release:'')+(replacing?' '+ui.replace+' '+slot.form_name:''),review)) return;
         }
         if (['archive','pause','restore'].includes(action) && !await confirm(ui[action],ui[action+'Hint']||draft.name)) return;
         const body={action,revision,...extra};
         if (action==='save'||publishing)body.draft=draft;
-        if (publishing && place) {body.slot='contact';body.slotRevision=slot.revision;}
+        if (publishing && slot) {body.slot=slot.name;body.slotRevision=slot.revision;}
+        if (publishing && original && slot!==original) body.release={name:original.name,revision:original.revision};
+        const pending=slot?.name||'';
         const saved=await post(id?path:api,body);
         if (!active)return;
-        editor(await client.request(api+'/'+saved.id));
+        const detail=await client.request(api+'/'+saved.id);
+        if(action==='save' && id && slot!==original) detail.pending=pending;
+        editor(detail);
         root.scrollIntoView({block:'start'});
         return publishing?ui.published:action==='save'||action==='restore'?ui.saved:ui.updated;
       });
@@ -196,6 +206,7 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
         up.disabled=index===0;down.disabled=index===draft.fields.length-1;
         const duplicate=button(ui.copy,()=>{
           const next={...structuredClone(field),id:newField().id};
+          for(const option of next.options||[])option.id=newOption().id;
           draft.fields.splice(index+1,0,next);update(next.id);
         });
         duplicate.disabled=add.disabled;
@@ -209,17 +220,42 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
         },danger);
         const kind=select(ui.type,Object.keys(limits).map(k=>[k,ui[k]]),field.type,type=>{
           detach();const fresh=newField(type);
-          Object.assign(field,{type,id:fresh.id,max:fresh.max,autocomplete:fresh.autocomplete});update(field.id);
+          draft.schema=2;
+          delete field.options;
+          Object.assign(field,fresh,{label:field.label,help:field.help,required:field.required});
+          update(field.id);
         });
         const maximum=el('input','',{type:'number',min:'1',max:limits[field.type]});
         maximum.value=field.max;
         maximum.oninput=()=>{field.max=Number(maximum.value);changed();};
-        const auto=select(ui.autocomplete,['off','email','name','organization','tel'].map(k=>[k,ui[k]]),field.autocomplete,
+        const auto=select(ui.autocomplete,['off','email','name','organization','tel','url'].map(k=>[k,ui[k]]),field.autocomplete,
           key=>{field.autocomplete=key;changed();});
-        section.append(pair(field,'label',140),group('form-pair',labelled(ui.type,kind),labelled(ui.max,maximum)),
-          checkbox(ui.required,field.required,checked=>{field.required=checked;title();changed();}),
-          pair(field,'placeholder',160),pair(field,'help',400),labelled(ui.autocomplete,auto),
-          checkbox(ui.include,draft.include.includes(field.id),yes=>setIncluded('include',field.id,yes)),
+        const typed=!field.options && field.type!=='checkbox';
+        const types=group('form-pair',labelled(ui.type,kind));
+        if (typed) types.append(labelled(ui.max,maximum));
+        section.append(pair(field,'label',140),types,checkbox(ui.required,field.required,checked=>{
+          field.required=checked;title();changed();
+        }));
+        if (typed || field.type==='select') section.append(pair(field,'placeholder',160));
+        section.append(pair(field,'help',400));
+        if (typed) section.append(labelled(ui.autocomplete,auto));
+        if (field.options) {
+          field.options.forEach((option,i)=>{
+            const row=el('fieldset');
+            const removeChoice=button(ui.remove,async()=>{
+              if (!await confirm(ui.remove,option.label[language]||ui.choice)) return;
+              field.options.splice(i,1);update(field.id);
+            },danger);
+            row.append(el('legend',ui.choice+' '+(i+1)),pair(option,'label',160));
+            if(field.type==='multi')row.append(pair(option,'help',400));
+            row.append(removeChoice);
+            section.append(row);
+          });
+          const addChoice=button('+ '+ui.addChoice,()=>{field.options.push(newOption());update(field.id);});
+          addChoice.disabled=field.options.length>=40;
+          section.append(addChoice);
+        }
+        section.append(checkbox(ui.include,draft.include.includes(field.id),yes=>setIncluded('include',field.id,yes)),
           actions(up,down,duplicate,remove));
         section.addEventListener('input',title);
       });
@@ -252,10 +288,19 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
     const languagesMenu=tabs([['en','EN'],['es','ES']],language,lang=>{previewLanguage=lang;redraw();});
     const widths=tabs([['desktop',ui.desktop],['phone',ui.phone]],'desktop',key=>sample.classList.toggle('is-phone',key==='phone'));
     preview.append(toolbar(el('h3',ui.preview),actions(languagesMenu,widths)),el('p',ui.previewHint),sample);
-    const placement=actions();
-    if(slot){
-      if(place)placement.append(el('span',ui.contact),pageLink());
-      else placement.append(checkbox(ui.contact,false,checked=>{place=checked;}));
+    const placement=group("community-form form-placement");
+    if(available.length){
+      const links=actions();
+      const refresh=()=>links.replaceChildren(...(slot?[pageLink(slot.name)]:[]));
+      const picker=select(ui.placement,[['',ui.unplaced],...available.map(s=>[s.name,ui[s.name]])],
+        slot?.name||'',key=>{
+          slot=available.find(s=>s.name===key);
+          refresh();redraw();
+          if (slot!==original) notice.textContent=ui.publishConfirm;
+          else notice.textContent='';
+        });
+      refresh();
+      placement.append(labelled(ui.placement,picker),links);
     }
     discard.hidden=true;save.disabled=Boolean(id);
     page.replaceChildren(toolbar(back(),status),toolbar(heading,header),toolbar(menu,placement),
@@ -295,8 +340,13 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
         if(!active)return;
         const details=group('form-entry');
         const fields=el('dl');
-        for(const field of entry.fields)fields.append(el('dt',field.label),el('dd',entry.answers[field.id]||'—'));
-        details.append(fields);
+        for(const field of entry.fields)fields.append(el('dt',field.label),el('dd',displayAnswer(field,entry.answers[field.id],entry.language)));
+        details.append(el('p',ui[entry.slot]),fields);
+        if(entry.report) {
+          const report=el('details');
+          report.append(el('summary',ui.report),el('pre',JSON.stringify(entry.report,null,2)));
+          details.append(report);
+        }
         const controls=actions();
         const address=entry.answers[entry.replyTo];
         if(address)controls.append(el('a',ui.reply,{href:'mailto:'+encodeURIComponent(address).replace('%40','@')}));

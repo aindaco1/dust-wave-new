@@ -6,6 +6,7 @@ import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { migrateFixture } from './test/fixtures.mjs';
 import { createForm, updateForm } from './src/form-admin.js';
+import starters from '../../src/_data/formStarters.js';
 import { contactForm } from '../../src/js/community/form-model.js';
 import en from '../../src/_data/i18n/en.json' with {type:'json'};
 import es from '../../src/_data/i18n/es.json' with {type:'json'};
@@ -19,7 +20,7 @@ export async function startPreview(port=18796,directory='dev') {
   async function assets(request) {
     const path=new URL(request.url).pathname;
     if(path==='/')return Response.redirect(origin+'/contact.html');
-    if(!/^\/(?:(?:es\/)?(?:contact\.html|admin\/community\/index\.html)|(?:css|js|fonts|img)\/[\w./-]+)$/.test(path)) return new Response('Outside the Contact preview',{status:404});
+    if(!/^\/(?:(?:es\/)?(?:(?:contact|survey|branded-content)\.html|index\.html|admin\/community\/index\.html)|(?:css|js|fonts|img|shared\/dust-wave-platform\/packages\/form-core\/src)\/[\w./-]+)$/.test(path)) return new Response('Outside the Forms preview',{status:404});
     try {
       const body=await readFile(new URL(path.slice(1),root));
       return new Response(body,{headers:{'Content-Type':types[extname(path)]||'application/octet-stream','Cache-Control':'no-store',
@@ -36,14 +37,17 @@ export async function startPreview(port=18796,directory='dev') {
   try {
     const db=await mf.getD1Database('COMMUNITY_DB');
     await migrateFixture(db,{adminEmail});
-    const draft=contactForm(en.pages.contact,es.pages.contact);
-    draft.recipients=[adminEmail];
-    const {id}=await createForm(db,draft,adminEmail);
-    await updateForm(db,id,{action:'publish',slot:'contact',slotRevision:0,revision:1,draft},adminEmail);
+    const forms={...starters,contact:contactForm(en.pages.contact,es.pages.contact)};
+    for(const [slot,template] of Object.entries(forms)) {
+      const draft=structuredClone(template);
+      if(slot!=='survey')draft.recipients=[adminEmail];
+      const {id}=await createForm(db,draft,adminEmail);
+      await updateForm(db,id,{action:'publish',slot,slotRevision:0,revision:1,draft},adminEmail);
+    }
     return {origin,db,dispose:()=>mf.dispose()};
   }catch(error){await mf.dispose();throw error;}
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href) {
   const {origin}=await startPreview(Number(process.env.FORMS_PORT||18796),process.argv[2]);
-  console.log(`Contact ${origin}/contact.html · ${origin}/es/contact.html\nAdmin ${origin}/admin/community/#forms · admin@example.test\nLocal D1 resets on restart. Mail and human verification are simulated.`);
+  console.log(`Branded Content ${origin}/branded-content.html#inquiry · Survey ${origin}/survey.html\nContact ${origin}/contact.html · ${origin}/es/contact.html\nAdmin ${origin}/admin/community/#forms · admin@example.test\nLocal D1 resets on restart. Mail and human verification are simulated.`);
 }
