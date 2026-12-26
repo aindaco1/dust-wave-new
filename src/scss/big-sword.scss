@@ -1,1 +1,4 @@
+@use "../../shared/dust-wave-platform/packages/design-core/styles/select-caret" as controls;
 @import 'themes/base/big-sword';
+
+.big-sword-field select { @include controls.select-caret; }

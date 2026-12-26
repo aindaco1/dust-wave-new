@@ -306,9 +306,10 @@ outbox identity/retry, and provider error helpers:
 
 Public submissions retain their form language. Writer messages are English or
 Spanish; older records without a language use English. Admin review notices use
-English because the directory has no per-user language preference. Messages are
-plain text, contain no PDF attachment or download token, and keep private PDFs
-behind authenticated Community access. The sender is **Dust Wave Writers Group
+English because the directory has no per-user language preference.
+Messages include plain text and the same branded HTML layout as form
+notifications. They contain no PDF attachment or download token. Private PDFs
+stay behind authenticated Community access. The sender is **Dust Wave Writers Group
 <community@dustwave.xyz>**, with replies to **info@dustwave.xyz**. No newsletter
 subscription is created or changed.
 

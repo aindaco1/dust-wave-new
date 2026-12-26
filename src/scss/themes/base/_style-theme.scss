@@ -1,3 +1,4 @@
+@use "../../../../shared/dust-wave-platform/packages/design-core/styles/select-caret" as controls;
 /* =========================================================
    Global foundations
    ========================================================= */
@@ -2187,6 +2188,8 @@ a:has(button) { text-decoration: none; }
   .survey__help { grid-column: 2; margin: 0; }
 }
 .dw-form fieldset { min-width: 0; }
+.dw-form select,
+.branded-content-form__field select { @include controls.select-caret; }
 .dw-form select { max-width: 100%; font-size: max(16px, 1rem); }
 .contact-form__label { display: block; }
 .dw-form { overflow-wrap: anywhere; input, textarea { font-size: max(16px,1rem); } small { display: block; margin-top: .4rem; } [data-field-error] { color: #ffb4ac; } }

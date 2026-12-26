@@ -113,7 +113,18 @@ test('local delivery is inert, retries freeze body and key, retention removes ma
   const body=JSON.parse(sent[0].body);
   assert.deepEqual(body.to,[admin]);
   assert.equal(body.reply_to,send.answers.email);
-  assert.doesNotMatch(body.text,/Another line/);
+  assert.equal(body.subject,'New form submission | Dust Wave');
+  assert.equal(body.headers['Auto-Submitted'],'auto-generated');
+  for (const value of [send.answers.name,send.answers.email,'Another line',receipt.id]) {
+    assert.ok(body.text.includes(value));
+    assert.ok(body.html.includes(value));
+  }
+  assert.ok(body.text.includes(send.answers.message));
+  assert.match(body.html,/&lt;b&gt;Hello&lt;\/b&gt;<br>Another line/);
+  assert.match(body.html,/Dust Wave/);
+  assert.ok(body.html.includes(receipt.id));
+  assert.ok(body.html.includes('href="'+origin+'/admin/community/#forms"'));
+  assert.doesNotMatch(body.html,/<b>Hello|admin@example|submissionKey/);
   assert.equal((await jobs())[0].status,'accepted');
   await ok(path+'/entries/'+receipt.id,{status:'read'});
   await purgeForms(db,now+91*86400000);
@@ -223,6 +234,36 @@ test('the client budget rejects abuse before verification and leaves no messages
 
 import templates from '../../../src/_data/formStarters.js';
 
+test('branded notifications use only the approved fields and localized answers for every placement',async t=>{
+  const {ok,draft,path,send,submit,jobs}=await fixture(t);
+  draft.include=['message'];
+  await ok(path,{action:'publish',revision:2,draft});
+  await ok(submit,{...send,version:3});
+  for(const [name,template] of Object.entries(templates)){
+    const business=name==='branded-content';
+    const draft={...template,recipients:[admin],include:[business?'location':'tech']};
+    const {id}=await ok('/admin/forms',{draft});
+    await ok('/admin/forms/'+id,{action:'publish',draft,revision:1,slot:name,slotRevision:0});
+    const answers=business?{name:'Private name',business:'Cafe',email:'a@example.test',location:'nm',budget:'sweet',story:'My story',creative_trust:'yes'}:
+      {name:'Private name',tech:['tech-writing'],'budget-guess':'$230k'};
+    await ok('/forms/slots/'+name+'/submissions',{id,version:2,submissionKey:crypto.randomUUID(),language:'es',token:'local',answers});
+  }
+  const messages=(await jobs()).map(row=>JSON.parse(row.payload));
+  assert.equal(messages.length,3);
+  const contact=messages.find(m=>m.text.includes('Another line'));
+  for (const part of [contact.text,contact.html]) assert.doesNotMatch(part,/visitor@example|\bOne\b/);
+  assert.match(contact.html,/&lt;b&gt;Hello&lt;\/b&gt;<br>Another line/);
+  for(const [name,template] of Object.entries(templates)){
+    const message=messages.find(m=>m.text.includes('· '+name));
+    const field=template.fields.find(f=>f.id===(name==='survey'?'tech':'location'));
+    const option=field.options.find(o=>o.id===(name==='survey'?'tech-writing':'nm'));
+    assert.ok(message.html.includes(option.label.es));
+    assert.ok(message.text.includes(option.label.es));
+    assert.match(message.html,/Dust Wave/);
+    assert.doesNotMatch(message.html,/Private name|My story|230k|a@example|<script/i);
+  }
+});
+
 test('a page move checks both revisions and cannot leave two active pages',async t=>{
   const {ok,call,draft,path}=await fixture(t);
   const move={action:'publish',revision:2,draft,slot:'survey',slotRevision:0};
@@ -314,4 +355,66 @@ test('Survey rollout only upgrades the original unchanged inbox-only publication
   assert.deepEqual(JSON.parse(versions[1].definition),{...JSON.parse(previous),recipients:['alonso@dustwave.xyz']});
   assert.equal(await db.prepare('SELECT live FROM forms').first('live'),3);
   assert.equal(await db.prepare("SELECT count(*) AS n FROM community_audit WHERE actor='migration'").first('n'),1);
+});
+
+test('starter notices include submitted fields in both parts, while an empty selection stays private',async t=>{
+  const {ok,draft,path,send,submit,jobs}=await fixture(t);
+  for (const form of [draft,...Object.values(templates)]) assert.deepEqual(form.include,form.fields.map(f=>f.id));
+  await ok(path,{action:'publish',revision:2,draft:{...draft,include:[]}});
+  await ok(submit,{...send,version:3});
+  for(const [slot,template] of Object.entries(templates)){
+    const form={...template,recipients:[admin]};
+    const {id}=await ok('/admin/forms',{draft:form});
+    await ok('/admin/forms/'+id,{action:'publish',revision:1,slot,slotRevision:0,draft:form});
+    const answers=slot==='survey'?{name:'Test filmmaker',tech:['tech-writing'],project:'Documentary'}:
+      {name:'Test client',email:'client@example.test',business:'Cafe',location:'nm',budget:'sweet',story:'Our story',creative_trust:'yes'};
+    await ok('/forms/slots/'+slot+'/submissions',{id,version:2,submissionKey:crypto.randomUUID(),language:'es',token:'local',answers});
+  }
+  const notices=(await jobs()).map(row=>JSON.parse(row.payload));
+  assert.equal(notices.length,3);
+  for(const key of ['text','html']){
+    assert.doesNotMatch(notices.find(m=>m.text.includes('new inquiry'))[key],/Another line|visitor@example/);
+    const survey=notices.find(m=>m.text.includes('· survey'))[key];
+    const business=notices.find(m=>m.text.includes('· branded-content'))[key];
+    assert.match(survey,/Test filmmaker/);
+    assert.match(survey,/Documentary/);
+    assert.doesNotMatch(survey,/tech-writing|—/);
+    for(const value of ['Test client','client@example.test','Cafe','Our story','Sí']) assert.ok(business.includes(value));
+    assert.doesNotMatch(business,/sweet/);
+    assert.ok(!business.includes(templates['branded-content'].fields.find(f=>f.id==='website').label.es));
+  }
+});
+
+test('email field migration publishes a new version once without touching drafts, custom lists or queued jobs',async t=>{
+  const {db,ok,send,submit,jobs,id,draft}=await fixture(t);
+  const {readFile}=await import('node:fs/promises');
+  const sql=await readFile(new URL('../migrations/0008_email_fields.sql',import.meta.url),'utf8');
+  const migrate=()=>db.batch(sql.split(';').filter(s=>s.trim()).map(s=>db.prepare(s)));
+  await ok(submit,send);
+  const original=await jobs();
+  const old={...draft,recipients:['alonso@dustwave.xyz'],include:[]};
+  const save=async form=>{
+    const value=JSON.stringify(form);
+    await db.prepare('UPDATE forms SET draft=? WHERE id=?').bind(value,id).run();
+    await db.prepare('UPDATE form_versions SET definition=? WHERE form_id=? AND version=2').bind(value,id).run();
+  };
+  for(const other of [{...old,include:['name']},{...old,recipients:['custom@example.test']},{...old,recipients:[]}]){
+    await save(other);
+    await migrate();
+    assert.equal(await db.prepare('SELECT live FROM forms').first('live'),2);
+  }
+  await save(old);
+  await db.prepare('UPDATE forms SET draft=?').bind(JSON.stringify({...old,name:'Pending'})).run();
+  await migrate();
+  assert.equal(await db.prepare('SELECT live FROM forms').first('live'),2);
+  await save(old);
+  await migrate();
+  await migrate();
+  const versions=(await db.prepare('SELECT definition FROM form_versions ORDER BY version').all()).results;
+  assert.equal(versions.length,2);
+  assert.deepEqual(JSON.parse(versions[0].definition),old);
+  assert.deepEqual(JSON.parse(versions[1].definition),{...old,include:draft.include});
+  assert.equal(await db.prepare('SELECT live FROM forms').first('live'),3);
+  assert.equal(await db.prepare("SELECT count(*) AS n FROM community_audit WHERE actor='migration'").first('n'),1);
+  assert.deepEqual(await jobs(),original);
 });

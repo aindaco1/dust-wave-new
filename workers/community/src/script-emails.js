@@ -3,6 +3,7 @@ import { prepareResendEmail } from '@dustwave/worker-core/email';
 import { drainEmails } from './delivery.js';
 import { locale } from './domain.js';
 import { loadUsers, findAdmin } from './users.js';
+import { communityNotice } from './notice.js';
 import { siteOrigin } from './security.js';
 
 export const EMAIL_CRON = '*/5 * * * *';
@@ -12,24 +13,53 @@ export function scriptEmail(env, kind, script, recipient) {
   const details = es
     ? `Guion: ${script.title}\nAutoría: ${script.author}\nPáginas: ${script.pages}\nReferencia: ${script.id}`
     : `Script: ${script.title}\nAuthor: ${script.author}\nPages: ${script.pages}\nReference: ${script.id}`;
-  let subject, text;
+  let subject, blocks;
   if (kind === 'received') {
     subject = es ? 'Recibimos tu guion | Dust Wave' : 'We received your script | Dust Wave';
-    text = es
-      ? `Gracias por enviar tu guion al Grupo de Guion de Dust Wave. Guardamos tu envío y tu PDF privado.\n\n${details}\n\nRevisamos los envíos antes de añadirlos a la lista de lecturas. Te enviaremos otro correo cuando tu guion sea aprobado. Este recibo no confirma una fecha de lectura.\n\nPuedes responder a este correo si tienes preguntas.`
-      : `Thanks for submitting your script to Dust Wave Writers Group. Your submission and private PDF are saved.\n\n${details}\n\nWe review submissions before adding them to the reading queue. We'll email you again when your script is approved. This receipt does not confirm a reading date.\n\nYou can reply to this email with any questions.`;
+    blocks = es
+      ? [
+        `Gracias por enviar tu guion al Grupo de Guion de Dust Wave. Guardamos tu envío y tu PDF privado.`,
+        details,
+        `Revisamos los envíos antes de añadirlos a la lista de lecturas. Te enviaremos otro correo cuando tu guion sea aprobado. Este recibo no confirma una fecha de lectura.`,
+        `Puedes responder a este correo si tienes preguntas.`
+      ]
+      : [
+        `Thanks for submitting your script to Dust Wave Writers Group. Your submission and private PDF are saved.`,
+        details,
+        `We review submissions before adding them to the reading queue. We'll email you again when your script is approved. This receipt does not confirm a reading date.`,
+        `You can reply to this email with any questions.`
+      ];
   } else if (kind === 'approved') {
     subject = es ? 'Tu guion fue aprobado | Dust Wave' : 'Your script is approved | Dust Wave';
-    text = es
-      ? `Tu guion fue aprobado y añadido a la lista de lecturas del Grupo de Guion de Dust Wave.\n\n${details}\n\nConsulta la programación actual aquí:\n${readings}\n\nLas fechas pueden cambiar si se ajusta el orden de lectura o las reuniones. Consulta la programación antes de asistir. Tu PDF sigue siendo privado.\n\nPuedes responder a este correo si tienes preguntas.`
-      : `Your script has been approved and added to the Dust Wave Writers Group reading queue.\n\n${details}\n\nSee the current reading schedule here:\n${readings}\n\nDates may change when the queue or meetings are adjusted. Please check the schedule before attending. Your PDF remains private.\n\nYou can reply to this email with any questions.`;
+    blocks = es
+      ? [
+        `Tu guion fue aprobado y añadido a la lista de lecturas del Grupo de Guion de Dust Wave.`,
+        details,
+        { label: 'Consulta la programación actual aquí', href: readings },
+        `Las fechas pueden cambiar si se ajusta el orden de lectura o las reuniones. Consulta la programación antes de asistir. Tu PDF sigue siendo privado.`,
+        `Puedes responder a este correo si tienes preguntas.`
+      ]
+      : [
+        `Your script has been approved and added to the Dust Wave Writers Group reading queue.`,
+        details,
+        { label: 'See the current reading schedule here', href: readings },
+        `Dates may change when the queue or meetings are adjusted. Please check the schedule before attending. Your PDF remains private.`,
+        `You can reply to this email with any questions.`
+      ];
   } else if (kind === 'admin') {
     subject = 'New script submission | Dust Wave';
-    text = `A new script is ready for review in Dust Wave Community admin.\n\n${details}\n\nOpen the Script queue to review the submission and its private PDF:\n${siteOrigin(env)}/admin/community/\n\nSign in with your Community admin email. The PDF is available only in the authenticated admin area.`;
+    blocks = [
+      `A new script is ready for review in Dust Wave Community admin.`,
+      details,
+      { label: 'Open the Script queue to review the submission and its private PDF', href: siteOrigin(env) + '/admin/community/' },
+      `Sign in with your Community admin email. The PDF is available only in the authenticated admin area.`
+    ];
   } else throw new Error('invalid_script_email');
+  const text = blocks.map(block => typeof block === 'string' ? block : block.label + ':\n' + block.href).join('\n\n');
+  const html = communityNotice(subject.split(' | ')[0], blocks, es ? 'es' : 'en');
   return prepareResendEmail({
     from: env.RESEND_FROM || 'Dust Wave Writers Group <community@dustwave.xyz>',
-    to: [recipient], subject, text
+    to: [recipient], subject, text, html
   }, { replyTo: env.RESEND_REPLY_TO || 'info@dustwave.xyz' });
 }
 

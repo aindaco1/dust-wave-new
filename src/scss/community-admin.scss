@@ -1,3 +1,4 @@
+@use "../../shared/dust-wave-platform/packages/design-core/styles/select-caret" as controls;
 @use '../../shared/dust-wave-platform/packages/admin-shell/src/email-list.css';
 @import 'themes/base/community';
 
@@ -145,3 +146,5 @@
     .form-modes button { padding-inline: .6rem; }
   }
 }
+
+.community-admin select, .dw-admin-dialog select { @include controls.select-caret; }

@@ -21,12 +21,16 @@ export function blankForm() {
     replyTo:'', recipients:[], include:[]};
 }
 export const inquiryPrivacy=()=>pair('We keep your inquiry for 90 days to respond to you.','Conservamos tu consulta durante 90 días para responderte.');
+// Only the built-in starters opt in. Blank forms, duplicates and new questions stay private.
+export function withEmailFields(form) {
+  return {...form, include:form.fields.map(field=>field.id)};
+}
 export function contactForm(en, es) {
   const copy = key => pair(en[key],es[key]);
-  return {...blankForm(), name:en.title, submit:copy('submit'), sent:copy('sent'), replyTo:'email',
+  return withEmailFields({...blankForm(), name:en.title, submit:copy('submit'), sent:copy('sent'), replyTo:'email',
     privacy:inquiryPrivacy(),
     fields:['email','name','message'].map(id => ({
       ...newField(({email:'email',name:'text',message:'textarea'})[id],id),
       required:true, label:copy(id), placeholder:copy(id+'Placeholder'), autocomplete:id==='message'?'off':id
-    }))};
+    }))});
 }

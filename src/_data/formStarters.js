@@ -1,5 +1,5 @@
 // Reuse the exact copy used by the bilingual legacy pages.
-const { blankForm, newField, pair, inquiryPrivacy } = require('../js/community/form-model.js');
+const { blankForm, newField, pair, inquiryPrivacy, withEmailFields } = require('../js/community/form-model.js');
 const { survey } = require('./staticLocalePages.js');
 const en = require('./i18n/en.json').pages.brandedContent;
 const es = require('./i18n/es.json').pages.brandedContent;
@@ -21,7 +21,7 @@ function answer(id,type,key) {
   return {...newField(type,id),label:question(key),placeholder:question(key+'Placeholder')};
 }
 module.exports = {
-  'branded-content': {
+  'branded-content': withEmailFields({
     ...blankForm(),schema:2,name:'Branded Content',replyTo:'email',submit:business('submit'),sent:business('formSuccess'),
     privacy:inquiryPrivacy(),
     fields:[
@@ -40,8 +40,8 @@ module.exports = {
       inquiry('story','textarea',{placeholder:business('storyPlaceholder')}),
       inquiry('creative_trust','checkbox',{label:business('trustAgreement')})
     ]
-  },
-  survey: {
+  }),
+  survey: withEmailFields({
     ...blankForm(),schema:2,name:survey.en.title,submit:question('submit'),
     sent:pair('Thank you for taking the survey.','Gracias por completar la encuesta.'),
     privacy:pair('We keep your survey response for 90 days.','Conservamos tu respuesta durante 90 días.'),
@@ -52,5 +52,5 @@ module.exports = {
       group('fundraising','fundraisingQuestion','fundraisingOptions'),group('contribute','contributeQuestion','contributionOptions'),
       answer('other-fundraising-ideas','textarea','otherIdeas'),answer('budget-guess','text','budget')
     ]
-  }
+  })
 };
