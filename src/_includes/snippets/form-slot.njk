@@ -1,4 +1,7 @@
-<div class="contact-form" data-dw-form-slot="{{ formSlot | escape }}">
-  <p role="status">{{ i18n[language].pages.contact.formLoading }}</p>
-  <noscript>{{ i18n[language].pages.contact.javascriptRequired }}</noscript>
+{% set formCopy = formInterface[language][formSlot] %}
+<div class="contact-form{% if formSlot == 'survey' %} survey{% endif %}" data-dw-form-slot="{{ formSlot | escape }}">
+  <p role="status">{{ formCopy.formLoading }}</p>
+  <noscript>{{ formCopy.javascriptRequired }}</noscript>
 </div>
+<script type="application/json" data-form-copy>{{ formCopy | safeJsonLd | safe }}</script>
+<script type="module" data-cfasync="false" src="/js/form-embed.js?v={{ assets.version }}"></script>

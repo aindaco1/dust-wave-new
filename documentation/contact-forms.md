@@ -1,7 +1,10 @@
-# Review Contact locally
+# Forms in Community admin
 
-Forms lives in Community admin. Contact is the only registered page.
-The other website forms keep their existing integrations.
+Contact, Branded Content and Survey each have an approved page in both languages.
+The dashboard controls questions, publication, answer history and routing. Each
+website build switch is independent. The newsletter popup, newsletter page
+and Big Sword still use the [subscription Worker](../workers/newsletter-subscribe/README.md).
+An inquiry or survey response never enrolls someone in a list.
 
 ## Start the preview
 
@@ -22,7 +25,7 @@ The preview uses Miniflare, the real Worker bundle, an in-memory D1 database and
 a synthetic super admin. Enter made-up answers only. Turnstile is simulated and
 mail stays in the local queue. Restarting the process clears all local edits,
 entries and sessions. `FORMS_PORT` overrides the port. The preview serves just
-the Contact and admin shells and their assets. Other navigation links can lead
+the three placements, their home-page destinations, the admin shell and their assets. Other navigation links can lead
 outside this preview.
 
 ## Try the workflow
@@ -33,11 +36,41 @@ outside this preview.
 4. Under **Version history**, restore the previous version as a draft. Publish that draft and check that the earlier response keeps its original questions. Pause blocks new responses. Archive removes the placement.
 5. Try **New form**, **Use Contact template** or **Duplicate**. Save once to configure notifications and choose the Contact page. Copies start with fresh field IDs, no placement, no responses and no notification routing. Review the replacement warning before publishing.
 
+## Business inquiries and survey responses
+
+- Review [Branded Content](http://127.0.0.1:18796/branded-content.html#inquiry)
+  and [Contenido de marca](http://127.0.0.1:18796/es/branded-content.html#inquiry).
+  The optional website must use HTTP or HTTPS. Location and budget use stable
+  values. On a changed version answers are matched by ID and type. An edited
+  agreement must be accepted again. The server binds service context to the
+  `branded-content` slot stored on the entry. The success path returns to the
+  localized inquiry section. Local notifications go to the synthetic admin.
+- Review [Survey](http://127.0.0.1:18796/survey.html) and
+  [Encuesta](http://127.0.0.1:18796/es/survey.html). Only name is required.
+  The template retains the 2024 questions and the existing visibility in
+  navigation. Confirm the intended year and privacy period before opening a
+  new campaign. The preview stores responses without email. Completion opens
+  the corresponding homepage.
+- **Inbox → Original survey columns** shows a per-entry JSON comparison with
+  Formspree. The versioned group options carry the original prefixed keys.
+  Selected options produce `Y`, unchecked options are omitted and blank text
+  remains empty. New questions and choices appear in the regular inbox.
+  Renaming an option keeps its ID. For a new meaning, remove it and add a
+  new one. Historical entries use their own version's labels and help text.
+- **Use template** creates a fresh draft without recipients. Save, choose
+  a placement and publish. Changing the selection only changes the live page
+  at publication. Selecting **No page assigned** removes the previous assignment.
+  Both page revisions are checked on a move. A stale edit requires reloading.
+  Before publishing a replacement compare the placement and recipients shown
+  in the confirmation. One form occupies at most one page.
+
 ## What the switches do
 
 | Control | Effect |
 | --- | --- |
 | Site build `CONTACT_FORMS=true` | Renders a named native embed on the two Contact pages. Without this switch both pages use Formspree. The browser sends to exactly one provider. |
+| Site build `BRANDED_CONTENT_FORMS=true` | Switches only the bilingual business inquiry. |
+| Site build `SURVEY_FORMS=true` | Switches only the bilingual survey. |
 | Worker `FORMS_ENABLED=true` | Enables Forms routes, the super admin tab, the mail dispatcher gate and scheduled cleanup. Requires `0005_forms.sql`. Use **Pause** to stop intake while keeping the inbox and cleanup running. |
 | Worker `FORM_EMAILS_ENABLED=true` | Allows dispatch of queued notices when the Resend key is configured. Switching this off holds jobs, including new ones. Review the backlog before resuming. Deselect all recipients and publish for inbox-only collection. |
 | Worker configuration | Set the exact `SITE_BASE`, approved `TURNSTILE_SITE_KEY` and secret `TURNSTILE_SECRET_KEY`. Set verified `FORM_FROM` for notices, optional `FORM_REPLY_TO` and the existing `RESEND_API_KEY` secret. Keep local bypass flags out of hosted environments. |
@@ -45,12 +78,14 @@ outside this preview.
 The browser and Worker share the [field contract](../src/js/community/form-model.js).
 The [renderer](../src/js/community/form-view.js) powers both preview and the public
 embed. The site owns the Nunjucks placement, language strings and styles.
-`/api/community/v1/forms/slots/contact` provides published fields only.
+`/api/community/v1/forms/slots/{slot}` provides published fields only.
 `POST` to its `/submissions` resource uses the form ID, version and a random
 submission key. Identical retries return the original receipt. A version change
 requires review. A replacement never inherits the visitor's answers.
 
-The pilot allows up to 32 text, email and long-text fields. Requests are limited to
+The limit is 32 fields. Schema 1 supports text, email and long text.
+Schema 2 also supports URLs, dropdowns, agreements and groups of up to 40
+checkboxes. Choices have separate IDs and translated labels. Requests are limited to
 32 KiB for submissions and 64 KiB for draft updates. The Worker checks the exact
 origin, limits requests by hashed client address and slot, validates fields, and
 checks the challenge's hostname and form-specific action. A batch saves the entry
@@ -60,7 +95,34 @@ Contact uses the validated email field as Reply-To. No visitor acknowledgment is
 The existing scheduler retries with one provider key per job. Investigate uncertain
 sends before any manual action. Provider acceptance alone cannot confirm receipt.
 
-## Hosted releases and rollback
+## Next release and rollback
+
+1. Publish and verify the local Platform candidate `2e9d35d7bf12cec64160eada9e291b3090ddb4f1`
+   before pushing either consumer. It adds Form Core 0.1.0. The previous
+   Dust Wave pin is `86d39adc62b39368cf8cb0ae4ecfc46a256d6600`.
+2. Record a backup point. With the two new build switches off, apply the additive
+   `0006_form_slots.sql` after `0005_forms.sql`, then update the Community Worker
+   and dashboard. Confirm Contact and the two legacy Formspree pages still work.
+3. Use the templates to publish each new placement independently with approved
+   wording, retention and administrators. Check both public projections, the
+   challenge and delivery to a controlled destination. Verify the legacy survey
+   column mapping before activating Survey. Keep the old provider history.
+4. Enable one Pages variable at a time and rebuild. Verify both standard URLs
+   after cache refresh. For rollback unset only that variable, rebuild and
+   confirm the old action is back. Keep the new Worker for retained entries,
+   scheduled cleanup and queued jobs. Pause any retired placement. Reverting to
+   an old Worker without schema 2 support while schema 2 is active is unsafe.
+
+Run `npm run test:forms`, `npm run test:contact`, `npm run test:community`,
+`npm run check:podcasts`, the newsletter checks and `npm run build`. For the
+optimized rehearsal run the following from the site root.
+
+```sh
+CONTACT_FORMS=true BRANDED_CONTENT_FORMS=true SURVEY_FORMS=true npm run build:community-preview
+FORMS_BUILD_DIR=.artifacts/community/site node --test --test-concurrency=1 tests/forms.test.mjs tests/placement-browser.test.mjs
+```
+
+## Original Contact release and rollback
 
 - Confirm the pinned Platform release is available to consumers.
   The previous site pin was `5009d9deea1d9d3a958d00e6ccbc2786f9fdd2e1`.

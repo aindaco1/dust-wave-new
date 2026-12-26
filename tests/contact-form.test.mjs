@@ -16,7 +16,7 @@ const renderer = new nunjucks.Environment(null, { autoescape: true });
 renderer.addFilter('t', (data, language, key) => key.split('.').reduce((value, part) => value[part], data[language]));
 const styles = sass.compile(fileURLToPath(new URL('src/scss/theme.scss', root)), { logger: sass.Logger.silent }).css;
 const assets = new Map(await Promise.all([
-  ...['contact-form', 'turnstile'].map(name => [`/js/${name}.js`, `src/js/${name}.js`]),
+  ...['contact-form', 'verified-form', 'turnstile'].map(name => [`/js/${name}.js`, `src/js/${name}.js`]),
   ...['turnstile', 'turnstile-browser'].map(name => [
     `/js/dust-wave-admin-shell/${name}.js`, `shared/dust-wave-platform/packages/admin-shell/src/${name}.js`
   ])

@@ -235,6 +235,13 @@ readings and forms, retired routes, admin headers and private-route denials.
 Inspect desktop and phone layouts. See the [Worker guide](../workers/community/README.md)
 for deployment and rollback; no data deletion or schema migration is needed.
 
+## Shared forms
+
+Use `npm run test:forms` for both languages, typed answers, agreement revisions,
+publication and provider compatibility. The [Forms guide](contact-forms.md)
+covers the optimized build and independent rollback. The Community suite covers
+D1, private access, idempotency and notification delivery with test doubles.
+
 ## Contact form
 
 Run `npm run test:contact` after changing Contact markup, submission behavior,

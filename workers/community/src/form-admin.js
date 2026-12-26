@@ -1,6 +1,7 @@
 import { fail, id } from './domain.js';
 import { bodyJson, json, localMode, requestLimit, requireAdmin } from './security.js';
 import { loadUsers, requireSuperAdmin } from './users.js';
+import { placements, surveyReport } from '../../../src/js/community/placements.js';
 import { definitionIssues, localizeForm } from '../../../src/js/community/form-model.js';
 
 const states = ['new','read','archived','spam'];
@@ -68,15 +69,33 @@ export async function updateForm(db,formId,data,actor) {
 
   // Revoking a recipient must never block an emergency pause or archive.
   const value=publishing || action==='save' ? await validateDraft(db,draft,publishing) : JSON.stringify(draft);
+  // A move checks both page revisions in the same compare-and-swap.
+  const release=publishing && data.release;
+  if (placing && !Object.hasOwn(placements,slot)) fail('form_changed',409);
+  if (release && (typeof release.name!=='string' || !Object.hasOwn(placements,release.name) ||
+    release.name===slot || !Number.isSafeInteger(release.revision))) fail('invalid_fields');
+  const conditions=[], params=[];
+  if (placing) {
+    conditions.push('EXISTS(SELECT 1 FROM form_slots WHERE name=? AND revision=?)');
+    params.push(slot,slotRevision);
+    conditions.push('NOT EXISTS(SELECT 1 FROM form_slots WHERE form_id=? AND name NOT IN (?,?))');
+    params.push(formId,slot,release?.name||slot);
+  }
+  if (release) {
+    conditions.push('EXISTS(SELECT 1 FROM form_slots WHERE form_id=? AND name=? AND revision=?)');
+    params.push(formId,release.name,release.revision);
+  }
   const mutation=id(), now=Date.now();
   // Only this successful compare-and-swap can authorize the following writes.
   const guard='WHERE EXISTS(SELECT 1 FROM forms WHERE id=? AND mutation=?)';
   const proof=[formId,mutation];
   const statements=[db.prepare(`UPDATE forms SET name=?,draft=?,revision=revision+1,live=?,state=?,mutation=?,updated=?
-    WHERE id=? AND revision=? ${placing?'AND EXISTS(SELECT 1 FROM form_slots WHERE name=? AND revision=?)':''}`)
-    .bind(draft.name,value,live,state,mutation,now,formId,revision,...(placing?[slot,slotRevision]:[]))];
+    WHERE id=? AND revision=? ${conditions.map(sql=>' AND '+sql).join('')}`)
+    .bind(draft.name,value,live,state,mutation,now,formId,revision,...params)];
   if (publishing) statements.push(db.prepare(`INSERT INTO form_versions(form_id,version,definition,created)
     SELECT ?,?,?,? ${guard}`).bind(formId,live,value,now,...proof));
+  if (release) statements.push(db.prepare(`UPDATE form_slots SET form_id=NULL, revision=revision+1 ${guard} AND name=?`)
+    .bind(...proof,release.name));
   if (placing) statements.push(db.prepare(`UPDATE form_slots SET form_id=?, revision=revision+1 ${guard} AND name=?`)
     .bind(formId,...proof,slot));
   if (action==='archive') statements.push(db.prepare(`UPDATE form_slots SET form_id=NULL,revision=revision+1 ${guard} AND form_id=?`)
@@ -127,8 +146,10 @@ async function entry(db,formId,key,request,actor,local) {
   }
   const definition=JSON.parse(row.definition);
   const mail=await db.prepare(`SELECT recipient,status,attempts,last_error ${local?",json_extract(payload,'$.text') AS preview":''} FROM form_mail WHERE record_id=?`).bind(key).all();
-  return json({id:key,version:row.version,created:row.created,status:row.status,language:row.language,
-    fields:localizeForm(definition,row.language).fields,answers:JSON.parse(row.answers),replyTo:definition.replyTo,mail:mail.results});
+  const answers=JSON.parse(row.answers);
+  const report=row.slot==='survey'?surveyReport(definition.fields,answers):undefined;
+  return json({id:key,slot:row.slot,report,version:row.version,created:row.created,status:row.status,language:row.language,
+    fields:localizeForm(definition,row.language).fields,answers,replyTo:definition.replyTo,mail:mail.results});
 }
 
 export async function formAdmin(request,env,route) {

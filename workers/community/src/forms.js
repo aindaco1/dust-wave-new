@@ -3,6 +3,7 @@ import { createOutboxJobId, stableOutboxStringify } from '@dustwave/worker-core/
 import { prepareResendEmail } from '@dustwave/worker-core/email';
 import { verifyTurnstile } from '@dustwave/worker-core/turnstile';
 import { localizeForm, validateAnswers } from '../../../src/js/community/form-model.js';
+import { completion, displayAnswer, placements } from '../../../src/js/community/placements.js';
 import { fail, id, locale } from './domain.js';
 import { bodyJson, json, localMode, requestLimit, siteOrigin, verifyOrigin } from './security.js';
 import { rateLimit } from './repository.js';
@@ -22,13 +23,14 @@ async function live(db,slot) {
   return {...row,definition:JSON.parse(row.definition)};
 }
 
-async function notifications(env,definition,language,values,key,now) {
+async function notifications(env,slot,definition,language,values,key,now) {
   const db=env.COMMUNITY_DB;
   if (!definition.recipients.length) return [];
   if (!env.FORM_FROM && !localMode(env)) fail('form_unavailable',503);
-  const detail=definition.fields.filter(f=>definition.include.includes(f.id))
-    .map(f=>f.label[language]+'\n'+values[f.id]);
-  const text=['A new inquiry is available in Forms.',...detail,
+  const detail=localizeForm(definition,language).fields.filter(f=>definition.include.includes(f.id))
+    .map(f=>f.label+'\n'+displayAnswer(f,values[f.id],language));
+  const heading=slot==='contact'?'A new inquiry is available in Forms.':'New response in Forms · '+slot;
+  const text=[heading,...detail,
     'Reference '+key,siteOrigin(env)+'/admin/community/#forms'].join('\n\n');
   const replyTo=values[definition.replyTo] || env.FORM_REPLY_TO || '';
   return Promise.all(definition.recipients.map(async recipient=>{
@@ -74,8 +76,10 @@ async function submit(request,env,slot) {
   const {id:formId,version,submissionKey,answers,language,token}=data;
   if (typeof submissionKey!=='string' || !/^[a-f0-9-]{36}$/.test(submissionKey) || typeof formId!=='string' ||
     !Number.isSafeInteger(version) || language!==locale(language) || !answers || typeof answers!=='object' ||
-    Object.keys(data).some(k=>!['id','version','submissionKey','answers','language','token'].includes(k))) fail('invalid_fields');
-  if (Array.isArray(answers) || Object.values(answers).some(v=>typeof v!=='string')) return json({error:'invalid_fields'},422);
+    Object.keys(data).some(k=>!['id','version','submissionKey','answers','language','token',...(slot==='branded-content'?['companyUrl']:[])].includes(k))) fail('invalid_fields');
+  if (data.companyUrl!==undefined && data.companyUrl!=='') fail('invalid_fields',422);
+  if (Array.isArray(answers) || Object.values(answers).some(v=>typeof v!=='string' &&
+    !(Array.isArray(v) && v.length<=40 && v.every(key=>typeof key==='string')))) return json({error:'invalid_fields'},422);
   const keyHash=await sha256Hex(submissionKey);
   const fingerprint=await sha256Hex(stableOutboxStringify({slot,formId,version,language,answers}));
   const existing=async()=>{
@@ -107,7 +111,7 @@ async function submit(request,env,slot) {
     SELECT ?,?,?,?,?,?,?,?,?,?,? FROM forms f JOIN form_slots s ON s.form_id=f.id
     WHERE s.name=? AND f.id=? AND f.live=? AND f.state='live' ON CONFLICT DO NOTHING`)
     .bind(key,formId,version,slot,language,JSON.stringify(values),keyHash,fingerprint,digest,now,now+retention,slot,formId,version);
-  const jobs=await notifications(env,form.definition,language,values,key,now);
+  const jobs=await notifications(env,slot,form.definition,language,values,key,now);
   const [saved]=await db.batch([insert,...jobs]);
   if (saved.meta.changes) return json({ok:true,id:key},201);
   const winner=await existing();
@@ -122,10 +126,11 @@ export async function formsRoute(request,env,route) {
   const match=route.match(/^\/forms\/slots\/([a-z0-9-]{1,60})(\/submissions)?$/);
   if (!match) fail('not_found',404);
   const [,slot,sending]=match;
+  if (!Object.hasOwn(placements,slot)) fail('not_found',404);
   if (sending && request.method==='POST') return submit(request,env,slot);
   if (sending || request.method!=='GET') fail('method_not_allowed',405);
   const lang=locale(new URL(request.url).searchParams.get('lang'));
   const form=await live(env.COMMUNITY_DB,slot);
   return json({id:form.id,version:form.version,...localizeForm(form.definition,lang),
-    action:actionFor(form.id),siteKey:env.TURNSTILE_SITE_KEY || '',simulate:simulate(env)});
+    completion:completion(slot,lang),action:actionFor(form.id),siteKey:env.TURNSTILE_SITE_KEY || '',simulate:simulate(env)});
 }

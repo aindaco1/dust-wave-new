@@ -60,5 +60,7 @@ eleventyComputed:
     </div>
   </div>
 </div>
+{% if not contactPilot %}
 <script id="contact-copy" type="application/json">{{ i18n[language].pages.contact | dump | safe }}</script>
-<script type="module" data-cfasync="false" src="/js/{% if contactPilot %}form-embed{% else %}contact-form{% endif %}.js?v={{ assets.version }}"></script>
+<script type="module" data-cfasync="false" src="/js/contact-form.js?v={{ assets.version }}"></script>
+{% endif %}

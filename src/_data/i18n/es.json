@@ -101,6 +101,11 @@
       "description": "Organizaciones y artistas que han colaborado con Dust Wave."
     },
     "contact": {
+      "urlError": "Escribe una dirección completa con http:// o https://.",
+      "choiceError": "Elige una opción válida.",
+      "agreementError": "Marca la casilla para aceptar.",
+      "businessLoading": "Cargando formulario de consulta…",
+      "surveyLoading": "Cargando encuesta…",
       "formLoading": "Cargando formulario…",
       "formOffline": "Este formulario no está disponible. Inténtalo más tarde.",
       "formRetry": "Volver a intentar",
@@ -2879,6 +2884,17 @@
   "community": {
     "forms": "Formularios",
     "formUI": {
+      "branded-content": "Contenido de marca",
+      "survey": "Encuesta",
+      "template": "Usar plantilla",
+      "url": "Dirección web",
+      "select": "Lista desplegable",
+      "multi": "Grupo de casillas",
+      "checkbox": "Acuerdo",
+      "addChoice": "Añadir opción",
+      "choice": "Opción",
+      "report": "Columnas originales de la encuesta",
+      "release": "Al publicar, este formulario se quitará de su página actual.",
       "starter": "Usar plantilla de contacto",
       "forms": "Formularios",
       "main": "Administración de la comunidad",

@@ -54,12 +54,14 @@ jobs:
           npm test --prefix workers/newsletter-subscribe
           npm audit --prefix workers/newsletter-subscribe --audit-level=high
 
-      - name: Validate Contact form
+      - name: Validate Contact, Branded Content and Survey
         run: npm run test:contact && npm run test:forms
 
       - name: Build site
         run: npm run build:ci
         env:
+          BRANDED_CONTENT_FORMS: ${{ vars.BRANDED_CONTENT_FORMS }}
+          SURVEY_FORMS: ${{ vars.SURVEY_FORMS }}
           CONTACT_FORMS: ${{ vars.CONTACT_FORMS }}
           PODCAST_ADMIN_API_ORIGIN: ${{ vars.PODCAST_ADMIN_API_ORIGIN }}
           PODCAST_ADMIN_TURNSTILE_SITE_KEY: ${{ vars.PODCAST_ADMIN_TURNSTILE_SITE_KEY }}

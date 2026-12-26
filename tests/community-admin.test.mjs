@@ -25,7 +25,7 @@ renderer.addFilter('contactStarter',contactForm);
 renderer.addFilter('safeJsonLd',value=>JSON.stringify(value).replace(/</g,'\\u003c'));
 const styles=['theme','community-admin'].map(name=>sass.compile(fileURLToPath(new URL(`src/scss/${name}.scss`,root)),{logger:sass.Logger.silent}).css).join('\n');
 const assets=new Map();
-for(const [prefix,directory] of [['/js/community/','src/js/community/'],['/js/dust-wave-admin-shell/','shared/dust-wave-platform/packages/admin-shell/src/'],['/fonts/','src/fonts/']]){
+for(const [prefix,directory] of [['/shared/dust-wave-platform/packages/form-core/src/','shared/dust-wave-platform/packages/form-core/src/'],['/js/community/','src/js/community/'],['/js/dust-wave-admin-shell/','shared/dust-wave-platform/packages/admin-shell/src/'],['/fonts/','src/fonts/']]){
   for(const file of await readdir(new URL(directory,root)))if(/\.(js|woff2?)$/.test(file))assets.set(prefix+file,await readFile(new URL(directory+file,root)));
 }
 const bundle=await build({stdin:{contents:"const RealDate=Date; globalThis.Date=class extends RealDate { constructor(...args){super(...(args.length?args:['2026-09-10T12:00:00Z']));} static now(){return +new RealDate('2026-09-10T12:00:00Z');} }; import {createApp} from './src/app.js'; export default createApp({card:async()=>'/fixture-card.png'});",resolveDir:fileURLToPath(new URL('workers/community/',root))},bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
