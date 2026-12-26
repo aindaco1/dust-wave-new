@@ -1,0 +1,78 @@
+import { escapeEditorAttribute as esc, renderEditorInlineMarkdown } from '../dust-wave-admin-shell/editor-codec.js';
+
+// Public catalog contains only the immutable Git checkout. Overlay the authorized
+// user's private changes in memory. The publisher reopens Git and validates again.
+export function hostedContent(request) {
+  let catalog,drafts;
+  async function refresh(){
+    const [response,privateRows]=await Promise.all([
+      fetch('/admin/community/content.json',{cache:'no-store'}),request('drafts')
+    ]);
+    if(!response.ok)throw new Error('Could not load the published content. Refresh and try again.');
+    catalog=await response.json();
+    drafts=new Map(privateRows.map(row=>[row.id,row]));
+  }
+  function open(id,create=false){
+    const row=catalog.rows[id],draft=drafts.get(id);
+    const [kind,slug]=id.split('/');
+    const fresh=!row;
+    const pending=draft && draft.state!=='discarded' && !(draft.state==='committed'&&draft.digest===row?.sha);
+    if(create&&(row||pending))throw new Error('That filename is already in use.');
+    if(fresh&&(!/^(news|members)\/[a-z0-9][a-z0-9_-]{0,124}$|^digests\/diy-digest-[1-9]\d{0,5}$/.test(id)||(!create&&!pending)))throw new Error('Unknown entry.');
+    const base=row?.values??(kind==='members'?{slug,column:'left',order:1}:{title:'',body:['']});
+    const sha=row?.sha??null;
+    return {id,kind,slug,path:'src/'+catalog.roots[kind]+'/'+slug+'.md',inline:[],...row,
+      base,sha,fields:catalog.fields[kind],revision:draft?.revision??null,
+      values:pending?draft.values:base,stage:pending?draft.state:null,stale:!!pending&&draft.sha!==sha};
+  }
+  function list(){
+    const items=new Map(catalog.items.map(item=>[item.id,{...item}]));
+    for(const id of drafts.keys()){
+      const row=openIfPresent(id);
+      if(!row?.stage)continue;
+      const {values,slug,kind,companion}=row;
+      if(kind==='es'){
+        if(items.has(companion))items.get(companion).draft=true;
+      }else items.set(id,{...items.get(id),id,slug,kind,draft:true,
+        title:values.title||values.name||slug,img:values.img,date:values.date,column:values.column||'left',order:values.order});
+    }
+    return {items:[...items.values()],media:catalog.media,peaks:catalog.peaks};
+  }
+  function openIfPresent(id){
+    if(!catalog.rows[id]&&drafts.get(id)?.state==='discarded')return null;
+    return open(id);
+  }
+  async function preview({id,values}){
+    const row=catalog.rows[id];
+    let source=values.issue??row?.source??values.body?.[0]??'';
+    if(values.body&&row){
+      for(let i=row.regions.length-1;i>=0;i--){
+        if(values.body[i]===row.values.body[i])continue;
+        const [start,end]=row.regions[i];
+        const text=row.inline.includes(i)?renderEditorInlineMarkdown(values.body[i]):values.body[i];
+        source=source.slice(0,start)+text+source.slice(end);
+      }
+    }
+    const at=where=>(values.blocks||[]).filter(b=>b.position===where).map(b=>b.text);
+    const {html}=await request('render',{source:[...at('start'),source,...at('end')].join('\n\n')});
+    const cover=values.img?`<img style="width:100%" src="${esc(values.img)}" alt="">`:'';
+    const title=esc(values.title||values.name||'');
+    const changes=Object.entries(values).filter(([k,v])=>!['issue','blocks','body','assets'].includes(k)&&
+      JSON.stringify(v)!==JSON.stringify(row?.values[k])).map(([key,v])=>`<p><strong>${esc(key)}</strong> · ${esc(String(typeof v==='object'?JSON.stringify(v):v))}</p>`).join('');
+    return {url:row?.url||id,feed:[],html:`<!doctype html><html><head><link rel="stylesheet" href="/css/theme.min.css"><style>main{max-width:52rem;margin:auto;padding:5%}img,iframe{max-width:100%}article{overflow-wrap:anywhere}</style></head><body><main><article><h1>${title}</h1>${cover}${changes}${html}</article></main></body></html>`};
+  }
+  return async (path,input)=>{
+    if(path==='library'){await refresh();return list();}
+    if(path.startsWith('record?')){
+      const params=new URLSearchParams(path.split('?')[1]);
+      return open(params.get('id'),params.has('create'));
+    }
+    if(path==='import')return request(path,input);
+    if(path==='preview')return preview(input);
+    const {id,sha,revision,values,key}=input;
+    const result=await request('record',{id,sha,revision,op:path==='authorize-preview'?'preview':path,data:path==='save'?values:undefined,key});
+    if(path!=='save')return result;
+    drafts.set(id,{id,sha,revision:result.revision,state:'draft',values});
+    return open(id);
+  };
+}

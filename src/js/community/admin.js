@@ -14,11 +14,23 @@ const confirmation=mountConfirmationDialog(document.body,{cancelLabel:copy.cance
 let state,queueIds=[],challenge,editorDirty=false,editing=null,editorUpload=null,dragId='',busy=false,queueSaving=false,queueUncertain=false,editorSavePromise=null,editorTimer,editorError=false,editorUncertain=false,syncPromise=null,authenticated=false;
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const queueDirty=()=>Boolean(state&&(queueUncertain||!equal(queueIds,state.queue)));
-const guard=mountUnsavedChangesGuard({hasUnsavedChanges:()=>editorDirty||queueDirty()||queueSaving||Boolean(editorSavePromise)||users.dirty()||users.saving()||forms?.dirty()});
+const guard=mountUnsavedChangesGuard({hasUnsavedChanges:()=>editorDirty||queueDirty()||queueSaving||Boolean(editorSavePromise)||users.dirty()||users.saving()||forms?.dirty()||content?.dirty()});
 const discard=()=>guard.confirmTransition(copy.unsaved,()=>editorDirty||queueDirty()||queueSaving||Boolean(editorSavePromise));
 const userPanel=$('#community-users');
 const users=mountUsers($('[data-admin-users-form]'),{field,confirmDiscard:()=>guard.confirmTransition(copy.unsaved,()=>users.dirty()),onUnauthorized:unauthorized});
-let tabsRole='',forms;
+let tabsRole='',forms,content;
+const contentPanel=el('section','',{id:'community-content',role:'tabpanel','aria-labelledby':'community-tab-content'});
+async function openContent(){
+  if(!content){
+    const {mountContent}=await import('./content.js');
+    if(!state?.contentEnabled||contentPanel.hidden)return;
+    content??=mountContent(contentPanel,{client,hosted:state.contentHosted,onUnauthorized:unauthorized});
+  }
+  await content.open();
+}
+function clearContent(){
+  content?.destroy();content=null;contentPanel.remove();
+}
 const formsPanel=el('section','',{id:'community-forms',role:'tabpanel','aria-labelledby':'community-tab-forms'});
 const originalTitle=$('.community-admin__header h1')?.textContent;
 async function openForms(){
@@ -35,23 +47,27 @@ function clearForms(){
 }
 function renderTabs(){
   users.setUser(state.currentUser);
-  const role=state.currentUser.role;if(role===tabsRole && formsPanel.isConnected===Boolean(state.formsEnabled))return;
+  const role=state.currentUser.role;if(role===tabsRole && formsPanel.isConnected===Boolean(state.formsEnabled) && contentPanel.isConnected===Boolean(state.contentEnabled))return;
   if(state.formsEnabled){
     formsPanel.hidden=true;
     $('[data-admin-tabs]').append(formsPanel);
     $('.community-admin__header h1').textContent=copy.formUI.main;
   }else clearForms();
+  if(state.contentEnabled){
+    contentPanel.hidden=true;
+    $('[data-admin-tabs]').append(contentPanel);
+  }else clearContent();
   tabsRole=role;
   const root=$('[data-admin-tabs]'),list=el('div','',{role:'tablist','aria-label':copy.title});
-  for(const name of ['queue','meetings',...(state.formsEnabled?['forms']:[]),...(role==='super_admin'?['users']:[])])list.append(el('button',copy[name],{type:'button',id:`community-tab-${name}`,role:'tab','data-tab':name,'aria-controls':`community-${name}`}));
+  for(const name of ['queue','meetings',...(state.formsEnabled?['forms']:[]),...(state.contentEnabled?['content']:[]),...(role==='super_admin'?['users']:[])])list.append(el('button',name==='content'?(language==='es'?'Contenido':'Content'):copy[name],{type:'button',id:`community-tab-${name}`,role:'tab','data-tab':name,'aria-controls':`community-${name}`}));
   root.querySelector('[role=tablist]').replaceWith(list);root.querySelector('.community-admin__mobile-tabs')?.remove();
   if(role==='super_admin')root.append(userPanel);else userPanel.remove();
   mountAccessibleTabs(root,{
-    initialTab:state.formsEnabled && location.hash==='#forms'?'forms':undefined,
+    initialTab:state.contentEnabled && (state.contentHosted?location.hash==='#content':location.hash!=='#forms')?'content':state.formsEnabled && location.hash==='#forms'?'forms':undefined,
     storageKey:'community:admin-tab',
     storage:{getItem(key){try{return sessionStorage.getItem(key);}catch{return null;}},setItem(key,value){try{sessionStorage.setItem(key,value);}catch{}}},
     responsiveSelect:{label:copy.dashboardSection,wrapperClass:'community-admin__mobile-tabs',labelClass:'',selectClass:''},
-    onSelect:name=>{void syncAdmin();if(name==='forms')void openForms().catch(report);if(name==='users')void users.load(state?.usersRevision);}
+    onSelect:name=>{void syncAdmin();if(name==='content')void openContent().catch(report);if(name==='forms')void openForms().catch(report);if(name==='users')void users.load(state?.usersRevision);}
   });
 }
 function unauthorized(error){if(error.status!==401&&error.code!=='forbidden')return false;showSession(false);status.textContent=copy.sessionExpired;return true;}
@@ -61,7 +77,7 @@ function formatDate(date){return new Intl.DateTimeFormat(language,{dateStyle:'fu
 function statusLabel(value){return value==='read'?copy.readStatus:copy[value]||value;}
 function showSession(active){
   authenticated=active;login.hidden=active;workspace.hidden=!active;workspace.inert=active&&!state;workspace.setAttribute('aria-busy',String(active&&!state));$('[data-admin-logout]').hidden=!active;
-  if(!active){clearForms();tabsRole='';state=null;queueIds=[];editorDirty=false;clearTimeout(editorTimer);editor.close();editorUpload=null;editing=null;users.setUser(null);client.clearCsrfToken();for(const root of document.querySelectorAll('[data-admin-scripts],[data-admin-meetings],[data-admin-queue],[data-editor-fields]'))root.replaceChildren();}
+  if(!active){clearContent();clearForms();tabsRole='';state=null;queueIds=[];editorDirty=false;clearTimeout(editorTimer);editor.close();editorUpload=null;editing=null;users.setUser(null);client.clearCsrfToken();for(const root of document.querySelectorAll('[data-admin-scripts],[data-admin-meetings],[data-admin-queue],[data-editor-fields]'))root.replaceChildren();}
 }
 async function refresh({force=false}={}){
   if(busy&&!force)return;
@@ -80,7 +96,7 @@ async function syncAdmin(){
       // A read begun before an edit or save cannot replace newer local work.
       if(syncBlocked()||state!==baseline)return;
       syncStatus.textContent='';
-      if(current.revision!==state?.revision||current.usersRevision!==state?.usersRevision||current.formsEnabled!==state?.formsEnabled){
+      if(current.revision!==state?.revision||current.usersRevision!==state?.usersRevision||current.formsEnabled!==state?.formsEnabled||current.contentEnabled!==state?.contentEnabled){
         const focus=document.activeElement,row=focus.closest('[data-queue-id],[data-record-id]');
         const selector=row?.hasAttribute('data-queue-id')?`[data-queue-id="${CSS.escape(row.dataset.queueId)}"]`:row?`[data-record-id="${CSS.escape(row.dataset.recordId)}"]`:'';
         const label=focus.textContent,control=focus.dataset.queueControl,scroll=window.scrollY;

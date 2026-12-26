@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
+    inputs:
+      content:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       deploy_community:
@@ -26,6 +31,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ inputs.content && 'main' || github.sha }}
           submodules: recursive
           fetch-depth: 0  # Full history for accurate builds
 
@@ -56,6 +62,11 @@ jobs:
 
       - name: Validate Contact, Branded Content and Survey
         run: npm run test:contact && npm run test:forms
+
+      - name: Check private content editing and publication
+        run: |
+          node scripts/content/catalog.mjs dev
+          npm run test:editor
 
       - name: Build site
         run: npm run build:ci
@@ -89,6 +100,7 @@ jobs:
       - name: Checkout edge configuration
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ inputs.content && 'main' || github.sha }}
           submodules: recursive
           persist-credentials: false
 
@@ -189,6 +201,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ inputs.content && 'main' || github.sha }}
           submodules: recursive
           fetch-depth: 2  # Need previous commit to detect changes
 

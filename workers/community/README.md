@@ -406,3 +406,34 @@ The existing Podcast/Newsletter/checkout routes must remain untouched.
 Local tests, deployed smoke checks, provider acceptance of a login email and
 actual inbox delivery are separate evidence. The first real sign-in is the
 inbox-delivery check; never claim it from a synthetic local login.
+
+## Website content
+
+[Editor guide](../../documentation/content-publishing.md#community-admin-review).
+The local launcher binds `CONTENT_REVIEW` on loopback. Production uses
+`CONTENT_ENABLED` and the existing session, super admin and CSRF protections.
+D1 migration `0009_content.sql` adds separate draft and audit tables.
+R2 `content/` holds staged media. Keep both private. The site build produces
+`admin/community/content.json` from checked-out public sources only. Never
+upload a development catalog, unpublished local stories or draft directories.
+
+Before release, run `npm ci` in the site and Worker, the editor and Community
+checks, then the site build. Compare deployed bindings, record the previous
+version and a D1 recovery bookmark, list pending migrations, apply only 0009
+and deploy the reviewed Worker version. Existing forms, mail and schedules
+stay in place. Release the matching Pages artifact and run **Publish approved
+website content** with no queued edits to check authentication.
+
+The workflow obtains a short-lived GitHub OIDC identity for the exact main
+workflow and repository. The Worker exposes the oldest approved revision.
+No GitHub private key or personal token is stored in this Worker.
+The publisher verifies hashes and paths, validates fields and media, runs the
+build privately and pushes only the source and referenced uploads. An
+ambiguous push stays queued. Rerun after checking main for the revision.
+A committed entry waits for its hash in the deployed catalog. If a site
+deploy fails, rerun the matching build. Never reproduce private drafts in logs.
+
+To roll back, pause the publishing workflow, restore the previous Worker
+version and redeploy the matching prior site commit. Keep the additive
+tables, media and review logs. Revert individual content commits through
+normal source review. Leave the legacy CMS disconnected.

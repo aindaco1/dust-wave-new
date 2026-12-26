@@ -1,0 +1,205 @@
+import { checkBlock } from '../../workers/community/src/blocks.js';
+import { digestId } from '../../workers/community/src/import-digest.js';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
+import { join } from 'node:path';
+import { isDeepStrictEqual as same } from 'node:util';
+import * as yaml from 'yaml';
+import { renderEditorInlineMarkdown } from '../../shared/dust-wave-platform/packages/admin-shell/src/editor-codec.js';
+import slugify from '@sindresorhus/slugify';
+import { openFrontmatter, proseRegions } from '../../shared/dust-wave-platform/packages/admin-shell/src/editor-source.js';
+
+export const roots = {members:'members',news:'news',posts:'posts',es:'es/project',digests:'news/digests'};
+const read = path => readFileSync(path,'utf8');
+const hash = text => createHash('sha256').update(text).digest('hex');
+export function check(ok,message='Check the highlighted entry.',status=422) {
+  if (!ok) throw Object.assign(new Error(message),{status});
+}
+// One field list for editing and publishing. Storage and privileges never come from the schema.
+const schema = yaml.parse(read('scripts/content/collections.yml')).content;
+export const fields = Object.fromEntries(Object.keys(roots).map(kind=>[kind,
+  schema.find(c=>c.path==='src/'+roots[kind==='es'?'posts':kind]).fields
+    .filter(f=>f.name!=='body' && !(kind==='es' && ['directors','tags'].includes(f.name)))]));
+const names = kind => readdirSync('src/'+roots[kind]).filter(n=>n.endsWith('.md')).map(n=>n.slice(0,-3));
+
+export function pageFor({kind,values,slug}) {
+  if (kind==='es') return '/es/project/'+slug+'.html';
+  if (kind==='members') return '/about.html';
+  return (kind==='posts'?'/project/':'/')+slugify(values.title,{decamelize:false})+'.html';
+}
+export function record(id,allowNew=false) {
+  check(typeof id==='string' && /^(members|news|posts|es|digests)\/[a-z0-9][a-z0-9_-]{0,125}$/.test(id),'Unknown entry.',404);
+  const [kind,slug]=id.split('/');
+  const path='src/'+roots[kind]+'/'+slug+'.md';
+  const present=existsSync(path);
+  check(present || (allowNew && (['members','news'].includes(kind)||/^digests\/diy-digest-[1-9]\d{0,5}$/.test(id))),'This entry must be created in source.',404);
+  const source=present?read(path):kind==='members'?'---\nslug: '+slug+'\ncolumn: left\norder: 1\n---\n':'---\ntitle: ""\n---\n';
+  const doc=openFrontmatter(source,yaml);
+  const values={};
+  for (const {name} of fields[kind]) if (Object.hasOwn(doc.data,name)) values[name]=doc.data[name];
+  // Only unwrap a single, plain HTML paragraph on its own line. Keep tag attributes and
+  // the offsets of protected code, embeds and comments intact for the shared scanner.
+  const plain=doc.body.replace(/^([ \t]*<p\b[^>\r\n]*>)([^<>\r\n]+)(<\/p>[ \t]*)$/gim,
+    (_,start,text,end)=>' '.repeat(start.length)+text+' '.repeat(end.length));
+  const regions=proseRegions(plain).filter(r=>!/^\[[^\]]+\]:/.test(r.text));
+  for (const region of regions) region.inline=/<p\b[^>\r\n]*>\s*$/i.test(doc.body.slice(0,region.start));
+  if (kind!=='members') {
+    if (!doc.body.trim()) regions.push({start:0,end:0,text:''});
+    values.body=regions.map(r=>r.text);
+  }
+  return {id,kind,slug,path,sha:present?hash(source):null,source,values,doc,regions};
+}
+
+function validate(field,value,old,staged) {
+  if (same(value,old)) return;
+  const {name,type,options}=field;
+  const message='Check '+field.label+'.';
+  if (field.list || options?.multiple) {
+    check(Array.isArray(value) && value.length<=150,message);
+    const single={...field,list:false,options:{...options,multiple:false}};
+    for (const [i,item] of value.entries()) validate(single,item,old?.[i],staged);
+    return;
+  }
+  if (type==='object') {
+    check(value && typeof value==='object' && !Array.isArray(value),message);
+    for (const child of field.fields.filter(c=>c.required)) check(String(value[child.name]??'').trim(),child.label+' is required.');
+    for (const [key,v] of Object.entries(value)) {
+      if (same(v,old?.[key])) continue;
+      const child=field.fields.find(f=>f.name===key);
+      check(child,message);
+      validate(child,v,old?.[key],staged);
+    }
+    return;
+  }
+  if (type==='boolean') return check(typeof value==='boolean',message);
+  if (type==='number') return check(Number.isSafeInteger(value) && value>=1 && value<=100000,message);
+  check(typeof value==='string' && value.length<=5000 && !/[<>"\x00]|\{[%{#]/.test(value),message);
+  if (!value && !field.required) return;
+  if (type==='select') check(options.values.some(v=>(v.value??v)===value),message);
+  if (name==='website') check(/^https:\/\/[^\s\\]+$/.test(value)&&URL.canParse(value),message);
+  if (name==='instagram') check(/^[\w.]{1,30}$/.test(value),message);
+  if (type==='date') {
+    const day=value.slice(0,10);
+    check(/^\d{4}-\d\d-\d\d(?:T[\d:.+Z-]+)?$/.test(value) && Number.isFinite(Date.parse(value)) &&
+      new Date(day).toISOString().startsWith(day),message);
+  }
+  if (type==='image' || type==='file') {
+    const ext=type==='image'?/\.(?:png|jpe?g|webp|gif|avif)$/i:/\.(mp4|webm|mov)$/i;
+    check(/^\/img\/[\w./ -]+$/.test(value) && !value.includes('..') && ext.test(value) && (existsSync('src'+value) || staged.has(value)),message);
+  }
+}
+
+export function revise(row,values,staged=new Set()) {
+  const {kind,regions,doc}=row;
+  check(values && typeof values==='object' && !Array.isArray(values));
+  const changes={};
+  for (const [key,value] of Object.entries(values)) {
+    if (['body','issue','blocks','assets'].includes(key)) continue;
+    const field=fields[kind].find(f=>f.name===key);
+    check(field && (key!=='slug'||value===row.slug),'Protected metadata.');
+    if (same(value,row.values[key])) continue;
+    validate(field,value,row.values[key],staged);
+    changes[key]=value;
+  }
+  for (const f of fields[kind].filter(f=>f.required)) {
+    if (!row.sha || f.name in changes) check(String(values[f.name]??'').trim(),f.label+' is required.');
+  }
+  let body=doc.body;
+  const assets=new Set();
+  if ('issue' in values || (!row.sha && kind==='digests')) {
+    check(kind==='digests' && digestId(values.title)===row.id && !('body' in values),'Check the Digest issue number.');
+    checkBlock(values.issue,assets);
+    body=values.issue;
+  } else if ('body' in values) {
+    check(Array.isArray(values.body)&&values.body.length===regions.length,'Keep protected sections in place.');
+    for(let n=regions.length-1;n>=0;n--) {
+      const {start,end,text,inline}=regions[n],value=values.body[n];
+      if(value===text)continue;
+      check(typeof value==='string' && value.length<=24000 &&
+        !/[<>\x00]|\{[%{#]|!\[|(?:javascript|vbscript|data)\s*:|^\s*---/im.test(value),'Use ordinary text and safe links.');
+      body=body.slice(0,start)+(inline?renderEditorInlineMarkdown(value):value)+body.slice(end);
+    }
+  }
+  if ('blocks' in values) {
+    check(kind!=='members' && Array.isArray(values.blocks) && values.blocks.length<=20);
+    const at={start:[],end:[]};
+    for (const {position,text} of values.blocks) {
+      check(Object.hasOwn(at,position),'Choose a block position.');
+      checkBlock(text,assets);
+      at[position].push(text);
+    }
+    if(at.start.length)body=at.start.join('\n\n')+'\n\n'+body;
+    if(at.end.length)body+='\n\n'+at.end.join('\n\n')+'\n';
+  }
+  for(const path of assets)check(existsSync('src'+path)||staged.has(path),'Missing media — '+path);
+  return doc.patch(changes,body);
+}
+
+// Five canonical filenames differ from their public slugs. Pair by the public path.
+const pairs=new Map();
+for (const slug of names('posts')) {
+  const original=record('posts/'+slug);
+  const key=pageFor(original).split('/').at(-1).slice(0,-5);
+  if(!existsSync('src/es/project/'+key+'.md')) continue;
+  const translated=record('es/'+key);
+  check(translated.doc.data.localizedPaths.en===pageFor(original) && translated.doc.data.permalink===pageFor(translated),'Project links need review.');
+  pairs.set(original.id,translated.id);
+  pairs.set(translated.id,original.id);
+}
+export const card=({id,kind,slug,values,revision})=>({id,kind,slug,draft:!!revision,
+  title:values.title||values.name||slug,img:values.img,date:values.date,column:values.column,order:values.order,
+  translated:pairs.has(id)});
+export function library() {
+  return ['members','news','posts','digests'].flatMap(kind=>names(kind).map(slug=>card(record(kind+'/'+slug))));
+}
+
+export function store(directory,staged=new Set()) {
+  mkdirSync(directory,{recursive:true,mode:0o700});
+  const file=id=>join(directory,hash(id)+'.json');
+  const load=id=>existsSync(file(id))?JSON.parse(read(file(id))):{};
+  function open(id,create=false) {
+    const saved=load(id);
+    const row=record(id,create||!!saved.values);
+    const {kind,slug,path,sha,values}=row;
+    if (create) check(!sha && !saved.values,'This filename is already in use.',409);
+    return {id,kind,slug,path,sha,values:saved.values??values,base:values,revision:saved.revision??null,
+      captions:row.regions.map(r=>{
+        if(kind!=='digests')return '';
+        const caption=row.doc.body.slice(0,r.start).split('<div class="caption">').at(-1);
+        return caption.includes('</div>')?'':caption.match(/<strong>.*?>_?([^<>]+?)_?<\/a>/)?.[1]||'';
+      }),
+      inline:row.regions.flatMap((r,i)=>r.inline?[i]:[]),stale:!!saved.values && saved.sha!==sha,fields:fields[kind],url:sha?pageFor(row):null,
+      companion:pairs.get(id)??null};
+  }
+  function write(input,discard=false) {
+    const {id,sha,revision,values}=input;
+    const row=record(id,true),prior=load(id);
+    check(row.sha===sha && (prior.revision??null)===revision && (discard||!prior.values||prior.sha===sha),
+      'This entry changed. Reopen it before saving.',409);
+    if(!discard){
+      const available=new Set(staged.keys());
+      for(const [path,image] of Object.entries(values.assets||{})){
+        check(staged.has(image),'Missing upload.');
+        available.add(path);
+      }
+      revise(row,values,available);
+    }
+    const saved={id,sha,revision:randomUUID(),values:discard||same(values,row.values)?null:values};
+    const temp=file(id)+'.tmp';
+    writeFileSync(temp,JSON.stringify(saved),{mode:0o600});
+    renameSync(temp,file(id));
+    return discard&&!row.sha?null:open(id);
+  }
+  function list(){
+    const rows=new Map(library().map(item=>[item.id,item]));
+    for (const name of readdirSync(directory).filter(n=>/^[a-f0-9]{64}\.json$/.test(n))) {
+      const {id,values}=JSON.parse(read(join(directory,name)));
+      if(!values)continue;
+      const item=card(open(id));
+      if(item.kind==='es')rows.get(pairs.get(id)).draft=true;
+      else rows.set(id,item);
+    }
+    return Array.from(rows.values());
+  }
+  return {open,save:input=>write(input),discard:input=>write(input,true),list};
+}

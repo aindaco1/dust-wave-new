@@ -1,7 +1,7 @@
 import {
   requestCredentialedBlob,
   triggerBlobDownload
-} from "./dust-wave-admin-shell/credentialed-download.js?v=0.27.0";
+} from "./dust-wave-admin-shell/credentialed-download.js?v=0.28.0";
 import {
   renderContextualAnalyticsEpisodes
 } from "./podcast-admin-contextual-editing.js";

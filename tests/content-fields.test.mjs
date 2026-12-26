@@ -5,7 +5,7 @@ import test from "node:test";
 import matter from "gray-matter";
 
 const root = path.resolve(import.meta.dirname, "..");
-const configPath = path.join(root, ".pages.yml");
+const configPath = path.join(root, "scripts/content/collections.yml");
 const configSource = await readFile(configPath, "utf8");
 const config = matter.engines.yaml.parse(configSource);
 
@@ -18,7 +18,7 @@ const mediaLibraries = new Map(
 
 function fieldByName(collectionName, fieldName) {
   const collection = collections.get(collectionName);
-  assert(collection, `Pages CMS needs the ${collectionName} collection`);
+  assert(collection, `The dashboard needs the ${collectionName} collection`);
   const field = collection.fields.find((candidate) => candidate.name === fieldName);
   assert(field, `${collectionName} needs a ${fieldName} field`);
   return field;
@@ -55,7 +55,7 @@ function validateFieldValue(value, field, label) {
       assert(object && typeof object === "object" && !Array.isArray(object), `${label} entries must be objects`);
       for (const [key, nestedValue] of Object.entries(object)) {
         const nestedField = field.fields.find((candidate) => candidate.name === key);
-        assert(nestedField, `${label}.${key} is not represented in Pages CMS`);
+        assert(nestedField, `${label}.${key} is not represented in The dashboard`);
         validateFieldValue(nestedValue, nestedField, `${label}.${key}`);
       }
     }
@@ -77,7 +77,7 @@ function validateFieldValue(value, field, label) {
   }
 }
 
-test("Pages CMS uses current safe media and merge settings", () => {
+test("The dashboard uses current safe media and merge settings", () => {
   assert.equal(config.settings?.content?.merge, true);
   assert.deepEqual([...mediaLibraries.keys()], ["images", "videos"]);
 
@@ -104,7 +104,7 @@ test("Pages CMS uses current safe media and merge settings", () => {
   }
 });
 
-test("Pages CMS protects collections with external file contracts", () => {
+test("The dashboard protects collections with external file contracts", () => {
   const projects = collections.get("posts");
   const digests = collections.get("digests");
 
@@ -165,7 +165,7 @@ test("all current frontmatter keys and structured values are editable", async ()
     for (const entry of entries) {
       for (const [key, value] of Object.entries(entry.data)) {
         const field = fields.get(key);
-        assert(field, `${entry.file}: ${key} is not represented in Pages CMS`);
+        assert(field, `${entry.file}: ${key} is not represented in The dashboard`);
         validateFieldValue(value, field, `${entry.file}:${key}`);
       }
     }

@@ -19,7 +19,7 @@ const taxonomy = JSON.parse(await readFile(
   path.join(sourceRoot, "_data", "projectTaxonomy.json"),
   "utf8"
 ));
-const pagesCms = await readFile(path.join(root, ".pages.yml"), "utf8");
+const fieldSchema = await readFile(path.join(root, "scripts/content/collections.yml"), "utf8");
 const ogRenderer = await readFile(
   path.join(root, "scripts", "render-og-cards.mjs"),
   "utf8"
@@ -151,9 +151,9 @@ test("every film project has structured director credits", () => {
   }
 
   assert.match(
-    pagesCms,
+    fieldSchema,
     /- name: directors\s+label: Director\(s\)\s+type: string\s+list: true/u,
-    "Pages CMS must expose the directors frontmatter list"
+    "The dashboard must expose the directors frontmatter list"
   );
 });
 
