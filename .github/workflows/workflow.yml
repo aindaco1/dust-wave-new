@@ -55,7 +55,7 @@ jobs:
           npm audit --prefix workers/newsletter-subscribe --audit-level=high
 
       - name: Validate Contact form
-        run: npm run test:contact
+        run: npm run test:contact && npm run test:forms
 
       - name: Build site
         run: npm run build:ci

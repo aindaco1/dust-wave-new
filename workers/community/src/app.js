@@ -1,3 +1,4 @@
+import { formsRoute, deliverFormEmails, purgeForms } from './forms.js';
 import { sha256Hex } from '@dustwave/worker-core/crypto';
 import { API, MEETING_DEFAULTS, CommunityError, fail, locale, newScript, scriptContactFields, scriptPdfFields, pdfFilename, applyAction, allocate, upcoming, activeQueue } from './domain.js';
 import { loadState, commitState, getUpload } from './repository.js';
@@ -64,7 +65,7 @@ async function adminRoute(request,env,route) {
   if(route==='/admin/scripts'&&request.method==='POST')return submit(request,env,session);
   if(route==='/admin/state'&&request.method==='GET') {
     const state=await loadState(env.COMMUNITY_DB);
-    return json(adminState(state,session));
+    return json({...adminState(state,session),...(env.FORMS_ENABLED==='true' && session.role==='super_admin'?{formsEnabled:true}:{})});
   }
   if(route==='/admin/actions'&&request.method==='POST') {
     const data=await bodyJson(request,128*1024); const before=await loadState(env.COMMUNITY_DB);checkRevision(data,before);
@@ -141,6 +142,7 @@ export function createApp() {
           const route=url.pathname.slice(API.length);
           if(['/events','/calendar'].includes(route)||/^\/(images|cards|admin\/images)(\/|$)/u.test(route))return retiredMicrocinema();
           if(route==='/config'&&request.method==='GET')return json({siteKey:localMode(env)&&env.LOCAL_CHALLENGE_BYPASS==='true'?'1x00000000000000000000AA':env.TURNSTILE_SITE_KEY||'',local:localMode(env),timezone:'America/Denver'});
+          if(route.startsWith('/forms/')||route.startsWith('/admin/forms'))return await formsRoute(request,env,route);
           const auth=await authRoute(request,env,route);if(auth)return auth;
           const upload=await uploadRoute(request,env,route);if(upload)return upload;
           const admin=await adminRoute(request,env,route);if(admin)return admin;
@@ -166,6 +168,10 @@ export function createApp() {
     },
     async scheduled(_event,env) {
       await deliverScriptEmails(env);
+      if(env.FORMS_ENABLED==='true'){
+        await deliverFormEmails(env);
+        try { await purgeForms(env.COMMUNITY_DB); } catch { console.error('form_purge_failed'); }
+      }
       if(_event.cron===EMAIL_CRON)return;
       for(let attempt=0;attempt<3;attempt++) {
         const before=await loadState(env.COMMUNITY_DB);const after=allocate(structuredClone(before));
@@ -198,6 +204,9 @@ export function createApp() {
       const response=await app.fetch(head?new Request(request,{method:'GET'}):request,env);
       if(response.ok&&request.method==='POST'&&ctx?.waitUntil&&[`${API}/scripts`,`${API}/admin/actions`].includes(new URL(request.url).pathname)) {
         ctx.waitUntil(deliverScriptEmails(env));
+      }
+      if(response.status===201 && ctx?.waitUntil && new URL(request.url).pathname.startsWith(API+'/forms/slots/')){
+        ctx.waitUntil(deliverFormEmails(env));
       }
       return head?new Response(null,response):response;
     }

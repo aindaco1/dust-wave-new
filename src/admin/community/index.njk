@@ -14,6 +14,7 @@ eleventyComputed:
   description: "{{ i18n[language].community.adminDescription }}"
 ---
 {% set c = i18n[language].community %}
+<script type="application/json" id="contact-starter">{{ i18n.en.pages.contact | contactStarter(i18n.es.pages.contact) | safeJsonLd | safe }}</script>
 <script type="application/json" id="community-copy">{{ c | safeJsonLd | safe }}</script>
 <p><a href="https://dustwavemicrocinema.com/admin/">{{ c.microcinemaAdmin }}</a></p>
 <header class="community-admin__header"><div><h1>{{ c.adminTitle }}</h1></div><button type="button" data-admin-logout hidden>{{ c.signOut }}</button></header>

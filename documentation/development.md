@@ -20,21 +20,21 @@ npm ci
 
 Clone with `--recurse-submodules` when possible. Existing checkouts must initialize the recorded `shared/dust-wave-platform` commit before installing or testing; CI pins that gitlink and does not follow the shared repository's moving branch.
 
-The current immutable pin is Dust Wave Platform `v0.77.0` at
-`5009d9deea1d9d3a958d00e6ccbc2786f9fdd2e1`. An executable contract verifies
+The Contact branch pins the local Dust Wave Platform `0.85.0` candidate at
+`86d39adc62b39368cf8cb0ae4ecfc46a256d6600`. An executable contract verifies
 that gitlink plus the exact Admin Shell, Media Core, Site Shell, Test Core and Community Worker Core
 versions. Dust Wave retains its content, templates, Podcast UI policy, Newsletter
 Worker credentials, Pages deployment, and independent one-commit rollback.
 
-Site Shell `0.9.0` builds social and email links during Eleventy rendering and
+Site Shell `0.11.0` builds social and email links during Eleventy rendering and
 enhances them with responsive controls, native sharing and a Mastodon picker.
 The site owns local translations, typography, the clean public URL and the
 optional remembered server. Static destinations still work without JavaScript.
 
-The site consumes Admin Shell `0.24.0` directly for characterized Podcast admin
+The site consumes Admin Shell `0.26.0` directly for characterized Podcast admin
 browser assets and Media Core `0.7.1` as an exact package dependency for media
-contracts. The Community Worker uses Worker Core `0.23.0` for event-time
-classification. It does not inherit Pool, Store, or Podcast routes, data, sessions,
+contracts. The Community Worker uses Worker Core `0.24.0` for event-time
+classification and strict Turnstile checks on Contact. It does not inherit Pool, Store, or Podcast routes, data, sessions,
 credentials, product policy, or deployments through Platform.
 
 The shared repository's [README](../shared/dust-wave-platform/README.md) and
@@ -45,6 +45,7 @@ The shared repository's [README](../shared/dust-wave-platform/README.md) and
 | Command | Behavior |
 |---|---|
 | `npm run watch` | Starts the Eleventy development server and Gulp asset watcher with live reload |
+| `npm run preview:forms` | Starts the [Contact pilot](contact-forms.md) with the local Worker and temporary D1 database |
 | `npm run build-dev` | Builds a local preview, assets, and Podcast cards into `dev/` |
 | `npm run serve` | Runs Eleventy with its server; use `watch` for the complete asset workflow |
 | `npx eleventy` | Renders templates into `dev/` without the asset watcher |
@@ -117,7 +118,10 @@ the existing email/global-key pair remains a temporary fallback.
 
 ## Contact form provider
 
-The bilingual Contact page (`src/contact.njk`) uses Cloudflare Turnstile and
+See the [Contact pilot](contact-forms.md) for local review, the new same-site submission path
+and rollback. Leave `CONTACT_FORMS` unset to use the default provider described below.
+
+The default bilingual Contact page (`src/contact.njk`) uses Cloudflare Turnstile and
 `src/js/contact-form.js` to POST to Formspree's `xrgrjbwo` (Inquiries) endpoint
 with `Accept: application/json`. Verification and submission results remain on
 the Contact page. Keep CAPTCHA enabled and select **Turnstile** in Formspree's
