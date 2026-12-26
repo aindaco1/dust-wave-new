@@ -22,6 +22,7 @@ test('real bilingual embeds, revised trust wording, error focus and redirects',a
       await page.goto(origin+prefix+'/'+slot+'.html',{waitUntil:'domcontentloaded'});
       const send='.dw-form [type=submit]:enabled';
       await page.waitForSelector(send);
+      assert.ok(await page.$eval('.dw-form [data-contact-challenge]',node=>node.offsetWidth<=300));
       assert.equal(await page.$('form[action*="formspree"]'),null);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       await page.click(send);

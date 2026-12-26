@@ -55,6 +55,7 @@ test('edit, preview, publish, recover an uncertain submission and restore Contac
   const visitor=await open('/contact.html',375);
   const submit='.dw-form [type=submit]';
   await visitor.waitForSelector(submit+':enabled');
+  assert.ok(await visitor.$eval('.dw-form [data-contact-challenge]',node=>node.offsetWidth<=300));
   assert.doesNotMatch(await visitor.$eval('.dw-form',e=>e.textContent),/Your city/);
   await visitor.click(submit);
   await visitor.waitForSelector('.dw-form [role=status] a');
