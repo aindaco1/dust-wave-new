@@ -31,6 +31,8 @@ test('real bilingual embeds, revised trust wording, error focus and redirects',a
       if(slot==='branded-content'){
         await page.type('.dw-form [name=email]','test@example.test');
         await page.type('[name=business]','Test');
+        await page.focus('[name=budget]');
+        assert.match(await page.$eval('[name=budget]',e=>getComputedStyle(e).backgroundPositionX),/14px/);
         await page.select('[name=budget]','sweet');
         await page.select('[name=location]','albuquerque');
         await page.type('[name=story]','A film');
