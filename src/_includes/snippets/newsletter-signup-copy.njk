@@ -1,5 +1,11 @@
 {% set es = language == 'es' %}
 <script type="application/json" data-newsletter-copy>{
+  {% if projectSignup != 'big-sword' %}
+  "verificationLoading": {{ i18n | t(language, 'pages.contact.verificationLoading') | safeJsonLd | safe }},
+  "verificationRequired": {{ i18n | t(language, 'pages.contact.verificationRequired') | safeJsonLd | safe }},
+  "verificationExpired": {{ i18n | t(language, 'pages.contact.verificationExpired') | safeJsonLd | safe }},
+  "verificationFailed": {{ ('No pudimos verificarte. Vuelve a intentarlo.' if es else 'Verification failed. Please try again.') | safeJsonLd | safe }},
+  {% endif %}
   "submitting": {{ i18n | t(language, 'footer.subscribing') | safeJsonLd | safe }},
   "success": {% if projectSignup == 'big-sword' %}{{ ('¡Ya estás en la lista de Big Sword! Si es tu primera inscripción, recibirás un correo de confirmación.' if es else 'You’re on the Big Sword list! If this is your first signup, a confirmation email is on its way.') | safeJsonLd | safe }}{% else %}{{ i18n | t(language, 'footer.success') | safeJsonLd | safe }}{% endif %},
   "error": {{ ('No pudimos confirmar la inscripción. Tus datos siguen aquí; puedes volver a intentarlo en un minuto.' if es else 'We couldn’t confirm your signup. Your entries are still here; you can try again in a minute.') | safeJsonLd | safe }},

@@ -17,6 +17,7 @@ Run the following from the site repository root:
 git submodule update --init --recursive
 cd workers/newsletter-subscribe
 npm ci
+npx wrangler secret put TURNSTILE_SECRET_KEY  # Dedicated newsletter widget
 npx wrangler secret put RESEND_API_KEY  # Full Access key required
 npm run deploy
 ```
@@ -27,6 +28,15 @@ npm run deploy
 - Worker URL: `https://dustwave-newsletter.jogo.workers.dev`
 - CORS allows the configured origin plus `http://localhost:8080` and
   `http://localhost:3000`. These are the exact development origins in the Worker.
+
+The general signup requires the exact production origin, a bounded request and a
+Turnstile token with the `newsletter` action and the configured host. The public
+site key is in the shared newsletter verification snippet. Keep the secret on
+this Worker. Deploy the new page and popup first, verify their versioned assets,
+then deploy the Worker. Roll back the Worker before restoring old clients.
+Big Sword retains its own consent flow. Signed unsubscribe links need no widget.
+Test both without provider calls using `npm test` here and
+`node --test tests/newsletter-signup.test.mjs` at the site root.
 
 ## Signup and welcome-email behavior
 

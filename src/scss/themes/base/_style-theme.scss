@@ -1914,6 +1914,7 @@ li p { margin-bottom: 0; }
   isolation: isolate; /* new stacking context */
   contain: paint;
 }
+#popup:not(.show) { visibility: hidden; pointer-events: none; }
 #popup.show { height: auto; opacity: 1; }
 
 .popup-content {
@@ -1923,6 +1924,8 @@ li p { margin-bottom: 0; }
   box-shadow: 0 0 10px rgba(0,0,0,.2);
   margin: 0 auto;
   padding: 10px;
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
   max-width: 500px; position: relative;
   color: black !important;
   text-shadow: none !important;
@@ -2789,22 +2792,6 @@ article h2 { width: 60%; }
   margin-bottom: 1.5rem;
 }
 
-#newsletter-responses .response,
-#popup-responses .response {
-  margin-top: 1rem;
-  padding: 0.5rem 0;
-}
-
-#newsletter-error-response,
-#popup-error-response {
-  color: #ff6b6b;
-}
-
-#newsletter-success-response,
-#popup-success-response {
-  color: #69db7c;
-}
-
 @media (max-width: 480px) {
   .mc-field-group {
     flex-direction: column;
@@ -3572,6 +3559,31 @@ article h2 { width: 60%; }
     min-height: 0;
   }
 }
+
+// Use the available column width. Turnstile switches to compact under 300px.
+.newsletter-verification {
+  margin-block: 1rem;
+  min-width: 0;
+
+  [data-contact-challenge] { max-width: 100%; min-height: 65px; text-align: center; }
+  [data-contact-challenge][hidden] { display: none; }
+  [data-contact-retry] {
+    min-height: 44px;
+    padding: .5rem 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  [data-signup-status]:not(:empty) {
+    margin-top: .625rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}
+[data-newsletter-signup] input[type="submit"]:disabled { opacity: .65; cursor: default; }
+#popup .newsletter-verification { color: #111; margin-block: .75rem; }
 
 /* Newsletter popup specific styles */
 #popup #newsletter_signup .mc-field-group {
