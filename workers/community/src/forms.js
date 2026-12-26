@@ -45,12 +45,15 @@ async function notifications(env,slot,definition,language,values,key,now) {
 
 async function eligibility(env,job) {
   if (env.APP_MODE!=='production' && job.recipient!=='delivered@resend.dev') return 'preview_recipient_blocked';
-  if ((await findAdmin(env.COMMUNITY_DB,job.recipient))?.role!=='super_admin') return 'admin_removed';
   const row=await env.COMMUNITY_DB.prepare(`SELECT e.status,f.state,v.definition FROM form_entries e
     JOIN forms f ON f.id=e.form_id JOIN form_versions v ON v.form_id=f.id AND v.version=f.live
     WHERE e.id=? AND e.expires>?`).bind(job.record_id,Date.now()).first();
   if (!row || row.status==='spam' || row.state==='archived') return 'entry_removed';
-  return JSON.parse(row.definition).recipients.includes(job.recipient)?'':'recipient_removed';
+  const active=JSON.parse(row.definition);
+  if (!active.recipients.includes(job.recipient)) return 'recipient_removed';
+  if (!active.externalRecipients?.includes(job.recipient) &&
+      (await findAdmin(env.COMMUNITY_DB,job.recipient))?.role!=='super_admin') return 'admin_removed';
+  return '';
 }
 
 export async function drainFormEmails(env,options) {

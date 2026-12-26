@@ -1,10 +1,10 @@
 import {
   AdminApiClient as PodcastApiClient,
   AdminApiError as PodcastApiError
-} from "./dust-wave-admin-shell/api-client.js?v=0.26.0";
+} from "./dust-wave-admin-shell/api-client.js?v=0.27.0";
 import {
   responsiveTurnstileSize
-} from "./dust-wave-admin-shell/turnstile.js?v=0.26.0";
+} from "./dust-wave-admin-shell/turnstile.js?v=0.27.0";
 import {
   loadPodcastTurnstile,
   resetPodcastTurnstile
