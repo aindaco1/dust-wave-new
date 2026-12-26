@@ -15,10 +15,10 @@ test('pins the reviewed Platform workspace and current site packages', () => {
     root: REPO_ROOT,
     expectedCommit: PLATFORM_COMMIT,
     packages: { 'form-core': '0.1.0', 'admin-shell': '0.26.0', 'media-core': '0.7.1', 'site-shell': '0.11.0', 'test-core': '0.9.0', 'worker-core': '0.24.0' },
-    lockfiles: [{
-      path: 'workers/community/package-lock.json',
+    lockfiles: ['community', 'newsletter-subscribe'].map(worker => ({
+      path: `workers/${worker}/package-lock.json`,
       packages: { '../../shared/dust-wave-platform/packages/worker-core': '0.24.0' }
-    }]
+    }))
   });
   const rootManifest = readJson('package.json');
   const lock = readJson('package-lock.json');

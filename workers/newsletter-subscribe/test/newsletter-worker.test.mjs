@@ -5,6 +5,7 @@ import { unsubscribeUrl } from '../src/unsubscribe.js';
 import { createWelcomeEmail } from '../src/welcome-email.js';
 
 const env = {
+  TURNSTILE_SECRET_KEY: 'fixture',
   ALLOWED_ORIGIN: 'https://dustwave.xyz',
   SIGNUP_RATE_LIMIT: { limit: async () => ({ success: true }) },
   RESEND_API_KEY: 'test-key',
@@ -14,15 +15,22 @@ const env = {
   RESEND_AUDIENCE_ID: 'audience-id',
 };
 
-const signup = (email) => new Request('https://worker.example/', {
+const signup = (email, token = 'valid') => new Request('https://worker.example/', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', Origin: 'https://dustwave.xyz' },
-  body: JSON.stringify({ email }),
+  body: JSON.stringify({ email, token }),
 });
 
 const withMockFetch = async (mock, run) => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = mock;
+  globalThis.fetch = (url, init) => {
+    if (String(url) !== 'https://challenges.cloudflare.com/turnstile/v0/siteverify') return mock(url, init);
+    const { response, secret } = JSON.parse(init.body);
+    if (response === 'offline') throw new Error('offline');
+    return Response.json({ success: secret === 'fixture' && response !== 'invalid',
+      hostname: response === 'foreign' ? 'foreign.example' : 'dustwave.xyz',
+      action: response === 'other' ? 'contact' : 'newsletter' });
+  };
   try {
     await run();
   } finally {
@@ -144,5 +152,20 @@ test('signup rate limits and foreign origins stop before contacting Resend', asy
     const foreign = signup('new@example.com');
     foreign.headers.set('Origin', 'https://untrusted.example');
     assert.equal((await worker.fetch(foreign, env)).status, 403);
+  });
+});
+
+test('newsletter verifies before touching Resend and fails closed', async () => {
+  let calls = 0;
+  await withMockFetch(() => { calls++; }, async () => {
+    for (const [token, status] of [['',400], ['x'.repeat(2049),400], ['invalid',400],
+      ['foreign',400], ['other',400], ['offline',503]]) {
+      assert.equal((await worker.fetch(signup('reader@example.com',token),env)).status, status);
+    }
+    const request = signup('reader@example.com');
+    assert.equal((await worker.fetch(request.clone(), {...env, TURNSTILE_SECRET_KEY:''})).status,503);
+    request.headers.delete('Origin');
+    assert.equal((await worker.fetch(request,env)).status,403);
+    assert.equal(calls,0);
   });
 });

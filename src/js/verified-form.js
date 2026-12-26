@@ -17,7 +17,7 @@ export function initVerifiedForm(form, { loadChallenge = loadTurnstile, adapter 
 
   function updateButton() {
     submit.disabled = busy || completed || !token;
-    submit.textContent = busy ? copy.sending : copy.submit;
+    submit[submit.tagName === 'INPUT' ? 'value' : 'textContent'] = busy ? copy.sending : copy.submit;
   }
 
   function render() {
@@ -31,7 +31,7 @@ export function initVerifiedForm(form, { loadChallenge = loadTurnstile, adapter 
     widget = api.render(challenge, {
       sitekey: challenge.dataset.sitekey,
       action: adapter.action,
-      theme: 'dark',
+      theme: adapter.theme || 'dark',
       language: form.ownerDocument.documentElement.lang,
       size,
       callback(value) {
@@ -100,7 +100,7 @@ export function initVerifiedForm(form, { loadChallenge = loadTurnstile, adapter 
     try {
       const response = await adapter.send(token, controller.signal);
       const result = await response.json().catch(() => null);
-      if (!response.ok || result?.ok !== true) {
+      if (!response.ok || result?.[adapter.successKey || 'ok'] !== true) {
         await adapter.error(response, result, show);
         return;
       }

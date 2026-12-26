@@ -1,3 +1,5 @@
+import { verifyTurnstile } from '@dustwave/worker-core/turnstile';
+import { readBoundedJson } from '@dustwave/worker-core/response-body';
 import { handleUnsubscribe, unsubscribeUrl } from './unsubscribe.js';
 import { createWelcomeEmail } from './welcome-email.js';
 import { subscribeBigSword } from './big-sword.js';
@@ -68,11 +70,17 @@ export default {
       const limited = await env.SIGNUP_RATE_LIMIT.limit({ key: `newsletter-signup:${request.headers.get('CF-Connecting-IP') || 'local'}` });
       if (!limited.success) return json({ error: 'Please wait a minute before trying again.' }, { status: 429, headers: { ...corsHeaders, 'Retry-After': '60' } });
       if (new URL(request.url).pathname === '/big-sword') return subscribeBigSword(request, env, corsHeaders);
-      const { email: submittedEmail } = await request.json();
+      if (!origin || origin !== env.ALLOWED_ORIGIN) return json({ error: 'Origin not allowed' }, { status: 403, headers: corsHeaders });
+      const { email: submittedEmail, token } = await readBoundedJson(request, 4096).catch(() => null) || {};
       const email = normalizeEmail(submittedEmail);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (typeof submittedEmail !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return json({ error: 'Valid email required' }, { status: 400, headers: corsHeaders });
       }
+
+      const result = await verifyTurnstile(request, env, typeof token === 'string' ? token : '', {
+        action: 'newsletter', expectedHostname: new URL(env.ALLOWED_ORIGIN).hostname,
+      });
+      if (!result.ok) return json({ code: result.code }, { status: result.status, headers: corsHeaders });
 
       const audienceId = await resolveAudienceId(env);
       const existingContact = await findContact(audienceId, email, env);

@@ -26,16 +26,47 @@ for (const language of ['en', 'es']) {
       const page = await browser.newPage();
       try {
         await page.setRequestInterception(true);
-        page.on('request', request => request.abort());
-        await page.setContent(renderer.renderString(form, { language, es: language === 'es', i18n, projectSignup: id === 'big-sword-signup' ? 'big-sword' : '' }));
+        const modules = new Map([
+          ['/js/verified-form.js','src/js/verified-form.js'], ['/js/turnstile.js','src/js/turnstile.js'],
+          ...['turnstile','turnstile-browser'].map(name => ['/js/dust-wave-admin-shell/'+name+'.js',
+            'shared/dust-wave-platform/packages/admin-shell/src/'+name+'.js'])
+        ]);
+        page.on('request', async request => {
+          const url = new URL(request.url());
+          if (url.pathname === '/') return request.respond({ contentType:'text/html', body:'<!doctype html>' });
+          const path = modules.get(url.pathname);
+          if (!path) return request.abort();
+          return request.respond({ contentType:'application/javascript', body:await readFile(new URL(path,root)),
+            headers:{'Access-Control-Allow-Origin':'*'} });
+        });
+        await page.goto('https://example.test/');
+        await page.setViewport({ width:language==='es'?300:1100, height:800 });
+        await page.setContent(renderer.renderString(id.startsWith('popup') ? '<div id="popup">' + form + '</div>' : form, { language, es: language === 'es', i18n, projectSignup: id === 'big-sword-signup' ? 'big-sword' : '' }));
         await page.evaluate(() => {
           window.requests = [];
+          window.turnstile = {
+            render(node, options) { window.widget = options; return 'challenge'; },
+            reset() { window.widget.callback('fresh'); }, remove() {}
+          };
           window.fetch = (url, init) => {
             window.requests.push({ url, body: JSON.parse(init.body) });
             return new Promise(resolve => { window.finish = (success) => resolve(Response.json(success ? { success: true } : { code: 'unavailable' }, { status: success ? 200 : 503 })); });
           };
         });
         await page.addScriptTag({ content: script });
+        if (id.startsWith('popup')) {
+          assert.equal(await page.evaluate(() => window.widget), undefined);
+          await page.$eval('#popup', el=>el.classList.add('show'));
+        }
+        if (id !== 'big-sword-signup') {
+          await page.waitForFunction(() => window.widget, { timeout:4000 });
+          assert.equal(await page.$eval('[type="submit"]', el=>el.disabled),true);
+          assert.deepEqual(await page.evaluate(()=>[widget.action,widget.size,widget.theme]),
+            ['newsletter',language==='es'?'compact':'flexible',id.startsWith('popup')?'light':'dark']);
+          await page.evaluate(()=>{ widget.callback('old'); widget['expired-callback'](); });
+          assert.equal(await page.$eval('[type="submit"]',el=>el.disabled),true);
+          await page.evaluate(()=>widget.callback('ready'));
+        }
         await page.click('[type="submit"]');
         assert.equal(await page.evaluate(() => window.requests.length), 0);
         await page.type('[name="email"]', 'visitor@example.com');
@@ -55,7 +86,7 @@ for (const language of ['en', 'es']) {
         await page.evaluate(() => window.finish(false));
         await page.waitForFunction(() => !document.querySelector('[type="submit"]').disabled);
         assert.equal(await page.$eval('[name="email"]', input => input.value), 'visitor@example.com');
-        assert.match(await page.$eval('[data-error]', el => el.textContent), language === 'es' ? /No pudimos/ : /couldn’t confirm/);
+        assert.match(await page.$eval('[data-signup-status]', el => el.textContent), language === 'es' ? /No pudimos/ : /couldn’t confirm/);
         await page.click('[type="submit"]');
         await page.evaluate(() => window.finish(true));
         await page.waitForFunction(() => document.querySelector('[name="email"]').value === '');
@@ -65,8 +96,8 @@ for (const language of ['en', 'es']) {
         if (id === 'big-sword-signup') {
           assert.equal(body.name, 'Visitor Name'); assert.equal(body.interest, 'press'); assert.equal(body.consent, true);
           assert.equal(body.message, 'Project inquiry');
-        } else assert.deepEqual(body, { email: 'visitor@example.com' });
-        assert.equal(await page.$eval('[data-signup-success], [data-signup-status]', el => el.style.display), 'block');
+        } else assert.deepEqual(body, { email: 'visitor@example.com', token:'fresh' });
+        assert.equal(await page.$eval('[data-signup-success], [data-signup-status]', el => getComputedStyle(el).display), 'block');
       } finally { await page.close(); }
     });
   }
