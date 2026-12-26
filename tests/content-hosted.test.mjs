@@ -12,7 +12,7 @@ test('hosted importer, block, preview, revision conflicts and explicit approval 
   assert.equal((await fetch(origin+'/api/community/v1/content/publications')).status,401);
   const login=await fetch(api+'auth/start',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},
     body:JSON.stringify({email:'admin@example.test'})});
-  const browser=await puppeteer.launch({headless:true});
+  const browser=await puppeteer.launch({headless:true,args:process.env.CI?['--no-sandbox']:[]});
   t.after(()=>browser.close());
   const page=await browser.newPage(),errors=[];
   await page.setRequestInterception(true);

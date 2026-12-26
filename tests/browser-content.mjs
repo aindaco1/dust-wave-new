@@ -18,10 +18,10 @@ test('private Community content, real previews, reload, staged media and access 
   assert.equal((await fetch(api+'content/library')).status,401);
   const login=await fetch(api+'auth/start',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},
     body:JSON.stringify({email:'admin@example.test'})});
-  const browser=await puppeteer.launch({headless:true});
+  const browser=await puppeteer.launch({headless:true,args:process.env.CI?['--no-sandbox']:[]});
   t.after(()=>browser.close());
   const page=await browser.newPage(), errors=[];
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(process.env.CI?30000:10000);
   await page.setRequestInterception(true);
   page.on('request',r=>r.url().startsWith(origin+'/')||r.url().startsWith('data:')?r.continue():r.abort());
   page.on('pageerror',error=>errors.push(error.message));
