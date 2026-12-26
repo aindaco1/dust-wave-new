@@ -3562,14 +3562,10 @@ article h2 { width: 60%; }
 
 // Use the available column width. Turnstile switches to compact under 300px.
 .newsletter-verification {
-  container-type: inline-size;
   margin-block: 1rem;
-  @container (width < 300px) {
-    [data-contact-challenge] { width: 150px; margin-inline: auto; }
-  }
   min-width: 0;
 
-  [data-contact-challenge] { max-width: 100%; min-height: 65px; }
+  [data-contact-challenge] { max-width: 100%; min-height: 65px; text-align: center; }
   [data-contact-challenge][hidden] { display: none; }
   [data-contact-retry] {
     min-height: 44px;
