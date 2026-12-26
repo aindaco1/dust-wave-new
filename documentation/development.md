@@ -20,7 +20,7 @@ npm ci
 
 Clone with `--recurse-submodules` when possible. Existing checkouts must initialize the recorded `shared/dust-wave-platform` commit before installing or testing; CI pins that gitlink and does not follow the shared repository's moving branch.
 
-The Contact branch pins the local Dust Wave Platform `0.85.0` candidate at
+The site pins Dust Wave Platform `0.85.0` at
 `86d39adc62b39368cf8cb0ae4ecfc46a256d6600`. An executable contract verifies
 that gitlink plus the exact Admin Shell, Media Core, Site Shell, Test Core and Community Worker Core
 versions. Dust Wave retains its content, templates, Podcast UI policy, Newsletter
@@ -119,7 +119,9 @@ the existing email/global-key pair remains a temporary fallback.
 ## Contact form provider
 
 See the [Contact pilot](contact-forms.md) for local review, the new same-site submission path
-and rollback. Leave `CONTACT_FORMS` unset to use the default provider described below.
+and rollback. The repository variable `CONTACT_FORMS=true` selects the Worker embed
+in the Pages build. Local builds leave it unset unless explicitly requested.
+To roll back, set the variable to `false` and rebuild Pages before reverting the Worker.
 
 The default bilingual Contact page (`src/contact.njk`) uses Cloudflare Turnstile and
 `src/js/contact-form.js` to POST to Formspree's `xrgrjbwo` (Inquiries) endpoint

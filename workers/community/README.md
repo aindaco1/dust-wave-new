@@ -9,8 +9,8 @@ versioned `data-community-slot="1"` slots.
 
 [Local review and release notes](../../documentation/contact-forms.md) cover the
 optional Forms tab, same-origin endpoints, migration `0005_forms.sql`, Turnstile
-and the separate Resend queue. Leave `FORMS_ENABLED` unset for the existing
-Worker behavior. The preview runs on loopback with its own temporary storage.
+and the separate Resend queue. Production enables both Forms and form
+notifications. The Pages build separately reads `CONTACT_FORMS`. The preview runs on loopback with its own temporary storage.
 
 ## Microcinema retirement
 

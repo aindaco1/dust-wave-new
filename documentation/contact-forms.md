@@ -1,6 +1,6 @@
 # Review Contact locally
 
-This branch adds Forms to Community admin. Contact is the only registered page.
+Forms lives in Community admin. Contact is the only registered page.
 The other website forms keep their existing integrations.
 
 ## Start the preview
@@ -60,11 +60,11 @@ Contact uses the validated email field as Reply-To. No visitor acknowledgment is
 The existing scheduler retries with one provider key per job. Investigate uncertain
 sends before any manual action. Provider acceptance alone cannot confirm receipt.
 
-## Before any hosted release
+## Hosted releases and rollback
 
-- Keep this branch local until the Platform candidate is available to consumers.
+- Confirm the pinned Platform release is available to consumers.
   The previous site pin was `5009d9deea1d9d3a958d00e6ccbc2786f9fdd2e1`.
-  The candidate is `86d39adc62b39368cf8cb0ae4ecfc46a256d6600` with Worker Core
+  The new pin is `86d39adc62b39368cf8cb0ae4ecfc46a256d6600` with Worker Core
   `0.24.0`, Admin Shell `0.26.0` and Site Shell `0.11.0`. The site pin test,
   Worker lockfile and versioned admin imports must move together.
 - Review recipients, reply routing, included fields, sender authentication, tracking
@@ -84,6 +84,11 @@ sends before any manual action. Provider acceptance alone cannot confirm receipt
   the real host and action claims, mailbox delivery and Reply-To separately.
   Seed the reviewed Contact template through the dashboard and assign it before
   enabling the public embed. The local database never transfers to production.
+- The Pages build reads `CONTACT_FORMS` from GitHub repository variables.
+  Verify the migration, published slot, recipient settings and Worker bindings
+  before cutover. On the first release use **Build and Deploy** on main with
+  **Release the Community Worker before publishing Pages** selected. Check
+  both Contact pages, the public slot and denial of anonymous inbox requests.
 - For a bad edit, restore and republish. For a code rollback, restore the previous
   Pages artifact first. Hold dispatch, reconcile outstanding mail and restore
   the prior Worker and website commit with its own exact gitlink. Preserve D1
