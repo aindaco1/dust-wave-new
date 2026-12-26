@@ -9,6 +9,7 @@ import { bodyJson, json, localMode, requestLimit, siteOrigin, verifyOrigin } fro
 import { rateLimit } from './repository.js';
 import { findAdmin } from './users.js';
 import { drainEmails } from './delivery.js';
+import { communityNotice } from './notice.js';
 import { formAdmin } from './form-admin.js';
 
 const retention=90*86400000;
@@ -23,20 +24,30 @@ async function live(db,slot) {
   return {...row,definition:JSON.parse(row.definition)};
 }
 
+const headings = {contact:'Contact inquiry', 'branded-content':'Branded Content inquiry', survey:'Survey response'};
+
+function formNotice(env,slot,definition,language,values,key) {
+  const detail=localizeForm(definition,language).fields.filter(f=>definition.include.includes(f.id))
+    .map(f=>({label:f.label,value:displayAnswer(f,values[f.id],language)}));
+  const heading=slot==='contact'?'A new inquiry is available in Forms.':'New response in Forms · '+slot;
+  const href=siteOrigin(env)+'/admin/community/#forms';
+  const text=[heading,...detail.map(f=>f.label+'\n'+f.value),'Reference '+key,href].join('\n\n');
+  const html=communityNotice(headings[slot], [
+    ...detail, {label:'Reference',value:key}, {label:'Open Forms',href}
+  ]);
+  return {subject:'New form submission | Dust Wave',text,html};
+}
+
 async function notifications(env,slot,definition,language,values,key,now) {
   const db=env.COMMUNITY_DB;
   if (!definition.recipients.length) return [];
   if (!env.FORM_FROM && !localMode(env)) fail('form_unavailable',503);
-  const detail=localizeForm(definition,language).fields.filter(f=>definition.include.includes(f.id))
-    .map(f=>f.label+'\n'+displayAnswer(f,values[f.id],language));
-  const heading=slot==='contact'?'A new inquiry is available in Forms.':'New response in Forms · '+slot;
-  const text=[heading,...detail,
-    'Reference '+key,siteOrigin(env)+'/admin/community/#forms'].join('\n\n');
+  const message=formNotice(env,slot,definition,language,values,key);
   const replyTo=values[definition.replyTo] || env.FORM_REPLY_TO || '';
   return Promise.all(definition.recipients.map(async recipient=>{
     const job=await createOutboxJobId({kind:'form-notice',dedupeKey:key+'/'+recipient});
     const payload=prepareResendEmail({from:env.FORM_FROM || 'Preview <forms@example.test>',to:[recipient],
-      subject:'New form submission | Dust Wave',text},{replyTo});
+      ...message},{replyTo});
     return db.prepare(`INSERT INTO form_mail(id,kind,record_id,recipient,payload,created_at,next_attempt_at)
       SELECT ?,'notice',?,?,?,?,? WHERE EXISTS(SELECT 1 FROM form_entries WHERE id=?)`)
       .bind(job,key,recipient,JSON.stringify(payload),now,now,key);

@@ -113,7 +113,13 @@ test('local delivery is inert, retries freeze body and key, retention removes ma
   const body=JSON.parse(sent[0].body);
   assert.deepEqual(body.to,[admin]);
   assert.equal(body.reply_to,send.answers.email);
-  assert.doesNotMatch(body.text,/Another line/);
+  assert.equal(body.subject,'New form submission | Dust Wave');
+  assert.equal(body.headers['Auto-Submitted'],'auto-generated');
+  assert.equal(body.text,['A new inquiry is available in Forms.','Reference '+receipt.id,origin+'/admin/community/#forms'].join('\n\n'));
+  assert.match(body.html,/Dust Wave/);
+  assert.ok(body.html.includes(receipt.id));
+  assert.ok(body.html.includes('href="'+origin+'/admin/community/#forms"'));
+  assert.doesNotMatch(body.html,/Another line|visitor@example|admin@example/);
   assert.equal((await jobs())[0].status,'accepted');
   await ok(path+'/entries/'+receipt.id,{status:'read'});
   await purgeForms(db,now+91*86400000);
@@ -222,6 +228,35 @@ test('the client budget rejects abuse before verification and leaves no messages
 });
 
 import templates from '../../../src/_data/formStarters.js';
+
+test('branded notifications use only the approved fields and localized answers for every placement',async t=>{
+  const {ok,draft,path,send,submit,jobs}=await fixture(t);
+  draft.include=['message'];
+  await ok(path,{action:'publish',revision:2,draft});
+  await ok(submit,{...send,version:3});
+  for(const [name,template] of Object.entries(templates)){
+    const business=name==='branded-content';
+    const draft={...template,recipients:[admin],include:[business?'location':'tech']};
+    const {id}=await ok('/admin/forms',{draft});
+    await ok('/admin/forms/'+id,{action:'publish',draft,revision:1,slot:name,slotRevision:0});
+    const answers=business?{name:'Private name',business:'Cafe',email:'a@example.test',location:'nm',budget:'sweet',story:'My story',creative_trust:'yes'}:
+      {name:'Private name',tech:['tech-writing'],'budget-guess':'$230k'};
+    await ok('/forms/slots/'+name+'/submissions',{id,version:2,submissionKey:crypto.randomUUID(),language:'es',token:'local',answers});
+  }
+  const messages=(await jobs()).map(row=>JSON.parse(row.payload));
+  assert.equal(messages.length,3);
+  const contact=messages.find(m=>m.text.includes('Another line'));
+  assert.match(contact.html,/&lt;b&gt;Hello&lt;\/b&gt;<br>Another line/);
+  for(const [name,template] of Object.entries(templates)){
+    const message=messages.find(m=>m.text.includes('· '+name));
+    const field=template.fields.find(f=>f.id===(name==='survey'?'tech':'location'));
+    const option=field.options.find(o=>o.id===(name==='survey'?'tech-writing':'nm'));
+    assert.ok(message.html.includes(option.label.es));
+    assert.ok(message.text.includes(option.label.es));
+    assert.match(message.html,/Dust Wave/);
+    assert.doesNotMatch(message.html,/Private name|My story|230k|a@example|<script/i);
+  }
+});
 
 test('a page move checks both revisions and cannot leave two active pages',async t=>{
   const {ok,call,draft,path}=await fixture(t);

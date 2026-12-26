@@ -103,15 +103,20 @@ origin, limits requests by hashed client address and slot, validates fields, and
 checks the challenge's hostname and form-specific action. A batch saves the entry
 and one frozen job per published address together. Mail uses a fixed subject,
 a private dashboard link, reference and only explicitly included answers.
+The Community Worker renders both the Dust Wave HTML notice and plain text
+from that same selection before queueing. Field values are text. Only the
+configured dashboard link becomes an action. Existing jobs keep their saved
+payload even after a template change.
 Contact uses the validated email field as Reply-To. No visitor acknowledgment is sent.
 The existing scheduler retries with one provider key per job. Investigate uncertain
 sends before any manual action. Provider acceptance alone cannot confirm receipt.
 
 ## Recipient release and rollback
 
-1. Publish and verify the local Platform candidate `de2b17a2b212e8c503f0267d2a913ce5fd7e1379`
-   (Form Core 0.2.0 and Admin Shell 0.27.0) before pushing the consumer pin.
-   The previous consumer pin is `2e9d35d7bf12cec64160eada9e291b3090ddb4f1`.
+1. Publish and verify the Platform revision in the [pin test](../tests/platform-pin.test.mjs)
+   before pushing the consumer pin. Branded notices require Worker Core 0.25.0.
+   To roll back only the layout, restore the previous Worker code and pins
+   together. Leave the database, published lists and queued messages intact.
 2. Record a D1 backup point, update the Community Worker and dashboard together,
    and apply `0007_survey_notifications.sql`. It publishes version 3 only for
    the original inbox-only version 2 with unchanged answers, draft and placement
@@ -135,10 +140,8 @@ FORMS_BUILD_DIR=.artifacts/community/site node --test --test-concurrency=1 tests
 ## Original Contact release and rollback
 
 - Confirm the pinned Platform release is available to consumers.
-  The previous site pin was `5009d9deea1d9d3a958d00e6ccbc2786f9fdd2e1`.
-  The new pin is `86d39adc62b39368cf8cb0ae4ecfc46a256d6600` with Worker Core
-  `0.24.0`, Admin Shell `0.26.0` and Site Shell `0.11.0`. The site pin test,
-  Worker lockfile and versioned admin imports must move together.
+  The site pin test, both Worker lockfiles and versioned admin imports
+  must move together.
 - Review recipients, reply routing, included fields, sender authentication, tracking
   settings and the proposed 90-day retention period. Expired entries disappear
   from the inbox and the scheduled purge deletes stored answers and mail jobs.

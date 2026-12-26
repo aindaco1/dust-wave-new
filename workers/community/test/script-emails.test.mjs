@@ -57,6 +57,9 @@ test('public receipt, all admin notices and first approval commit atomically and
   assert.equal(writer.subject, 'Recibimos tu guion | Dust Wave');
   assert.equal(writer.reply_to, 'reply@example.test');
   assert.equal(writer.headers['Auto-Submitted'], 'auto-generated');
+  assert.match(writer.html,/<html lang="es"/);
+  assert.ok(writer.html.includes('Dust Wave'));
+  assert.match(JSON.parse(jobs.find(j => j.kind === 'admin').payload).html, /href="[^"]+\/admin\/community\/"/);
   assert(!jobs.some(j => j.payload.includes(body.uploadToken) || j.payload.includes('private/fixture.pdf')));
   assert.equal((await f.state()).scripts[0].source, 'public', 'the caller cannot impersonate an admin-created script');
   await f.action(receipt.id, 'approve', { preview: true });
@@ -68,6 +71,7 @@ test('public receipt, all admin notices and first approval commit atomically and
   await f.action(receipt.id, 'requeue');
   jobs = await f.jobs();
   assert.equal(jobs.length, 4, 'repeat approval, stale retries and requeue do not email again');
+  assert.match(JSON.parse(jobs.find(j => j.kind === 'approved').payload).html, /href="[^"]+\/es\/writers-group.html#readings"/);
   assert.match(JSON.parse(jobs.find(j => j.kind === 'approved').payload).text, /\/es\/writers-group.html#readings/);
   assert(!JSON.stringify(await f.ok('/meetings')).includes('writer@example.test'));
 
