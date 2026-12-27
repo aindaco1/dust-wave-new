@@ -88,6 +88,11 @@ test('access email failures preserve saved users; retries do not send duplicate 
  const f=await fixture(t),{ok,login}=f,owner=await login(superUser.email);
  const one=await ok('/admin/users',{user:owner,mode:'production',body:{revision:0,users:[superUser,limited],preferredLanguage:'es'}});
  assert.deepEqual(one.notifications.sent,[limited.email]);assert.equal(f.messages.length,1);assert(f.messages[0].text.includes('/es/admin/community/#magic-link='));
+ const {text,html}=f.messages[0];
+ assert.match(html,/<html lang="es"/);
+ assert.match(html,/dust-wave-square.png/);
+ assert.match(html,/Abrir el panel/);
+ assert.ok(html.includes('href="'+text.split('\n\n')[1]+'"'));
  const two=await ok('/admin/users',{user:owner,mode:'production',body:{revision:one.revision,users:one.users}});assert.equal(f.messages.length,1);
  f.setEmailFailure(true);
  const three=await ok('/admin/users',{user:owner,mode:'production',body:{revision:two.revision,users:[...two.users,{...limited,email:'failed@example.test'}]}});
@@ -104,4 +109,16 @@ test('Community ignores legacy allowlists and other applications; migration seed
  assert.equal(owner.user.role,'super_admin');
  assert.equal((await call('/admin/users',{headers:{Cookie:owner.cookie.replace('dw_community_session','store_admin_session')}})).status,401);
  assert.deepEqual((await ok('/admin/users',{user:owner})).users,[{name:'',email:'alonso@dustwave.xyz',role:'super_admin'}]);
+});
+
+test('English sign-in delivers the Community theme with one unchanged direct URL',async t=>{
+ const f=await fixture(t);
+ const {sendLogin}=await import('../src/security.js');
+ await sendLogin({...f.env,APP_MODE:'production'},superUser.email,'en');
+ const {text,html}=f.messages[0];
+ assert.match(html,/<html lang="en"/);
+ assert.match(html,/Open dashboard/);
+ assert.equal(html.match(/href=/g).length,1);
+ assert.ok(html.includes('href="'+text.split('\n\n')[1]+'"'));
+ assert.match(text,/expires in 15 minutes/);
 });
