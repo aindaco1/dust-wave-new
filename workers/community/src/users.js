@@ -35,7 +35,7 @@ export async function saveUsers(db,data,actor) {
   const revoked=before.users.filter(old=>!users.some(user=>user.email===old.email&&user.role===old.role)).map(user=>user.email);
   const guard='EXISTS (SELECT 1 FROM community_admin_directory WHERE id=1 AND revision=? AND mutation_id=?)';
   const statements=[db.prepare('UPDATE community_admin_directory SET users=?,revision=?,mutation_id=? WHERE id=1 AND revision=?').bind(JSON.stringify(users),revision,mutation,before.revision)];
-  for(const address of revoked)for(const table of ['community_sessions','community_auth_tokens']) {
+  for(const address of revoked)for(const table of ['community_sessions','community_auth_tokens','community_dashboard_subjects']) {
     statements.push(db.prepare(`DELETE FROM ${table} WHERE email=? AND ${guard}`).bind(address,revision,mutation));
   }
   statements.push(db.prepare(`INSERT INTO community_audit(id,actor,action,revision,created_at) SELECT ?,?,'users:update',?,? WHERE ${guard}`).bind(id(),actor.email,revision,Date.now(),revision,mutation));

@@ -125,3 +125,51 @@ test('English sign-in delivers the Community theme with one unchanged direct URL
  assert.ok(html.includes('href="'+text.split('\n\n')[1]+'"'));
  assert.match(text,/expires in 15 minutes/);
 });
+
+test('dashboard proofs require owner, CSRF, purpose and a live original session',async t=>{
+ const {env,login,call,ok,db}=await fixture(t);
+ const user=await login(superUser.email);
+ const body={challenge:'a'.repeat(64),purpose:'link'};
+ const issue=()=>call('/admin/podcast-ticket',{user,body});
+ assert.equal((await issue()).status,404);
+ env.DASHBOARD_PRIMARY=superUser.email;
+ const {redeem,active}=await import('../src/dashboard.js');
+ assert.equal((await call('/admin/podcast-ticket',{user,body,headers:{'x-dustwave-csrf':'bad'}})).status,403);
+ await ok('/admin/users',{user,body:{revision:0,users:[superUser,limited]}});
+ const other=await login(limited.email);
+ assert.equal((await call('/admin/podcast-ticket',{user:other,body})).status,403);
+ const code=async()=>{const r=await issue();assert.equal(r.status,200);return (await r.json()).ticket;};
+ const ticket=await code();
+ assert.equal(await redeem(env,ticket,'b'.repeat(64),'link'),null);
+ assert.equal(await redeem(env,ticket,body.challenge,'login'),null);
+ const proof=await redeem(env,ticket,body.challenge,'link');
+ assert.equal(await redeem(env,ticket,body.challenge,'link'),null);
+ assert.ok(proof.subject&&proof.reference);assert.ok(!JSON.stringify(proof).includes(user.email));
+ assert.ok(await active(env,proof.subject,proof.reference));
+ const expired=await code();
+ await db.prepare('UPDATE community_tickets SET expires_at=0').run();
+ assert.equal(await redeem(env,expired,body.challenge,'link'),null);
+ await ok('/admin/logout',{user,body:{}});
+ assert.equal(await active(env,proof.subject,proof.reference),false);
+});
+
+test('removing and adding a Community account cannot transfer its previous link',async t=>{
+  const {env,db,login,ok}=await fixture(t);
+  env.DASHBOARD_PRIMARY=superUser.email;
+  const backup={...limited,role:'super_admin'};
+  const owner=await login(superUser.email);
+  await ok('/admin/users',{user:owner,body:{revision:0,users:[superUser,backup]}});
+  const actor=await login(backup.email);
+  const {redeem,active}=await import('../src/dashboard.js');
+  const body={challenge:'a'.repeat(64),purpose:'login'};
+  const proof=async user=>{
+    const {ticket}=await ok('/admin/podcast-ticket',{user,body});
+    return redeem(env,ticket,body.challenge,body.purpose);
+  };
+  const old=await proof(owner);
+  await saveUsers(db,{revision:1,users:[backup]},backup);
+  await saveUsers(db,{revision:2,users:[superUser,backup]},backup);
+  const current=await proof(await login(superUser.email));
+  assert.notEqual(current.subject,old.subject);
+  assert.equal(await active(env,old.subject,old.reference),false);
+});
