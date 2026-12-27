@@ -266,7 +266,9 @@ It builds the local preview and checks protected metadata, byte-preserving
 no-op edits, isolated drafts, stale writes, paired projects, staged artwork,
 phone widths and permission revocation. The film checks save and reopen
 a partial bilingual draft, preview both pages, then test local discard and
-hosted approval separately. Run `node --test tests/project-taxonomy.test.mjs`
+hosted approval separately. The editor tests also check document references
+across embeds, relative URLs, chip sizing, credit ordering and the round trip
+through each bilingual credit section. Run `node --test tests/project-taxonomy.test.mjs`
 to check the project index, translated links and archive labels. Use `npm run test:content-fields` for field coverage.
 Hosted-mode tests run locally with disposable D1 and blocked outbound calls. Run `npm run test:community`, `npm run test:forms`,
 `npm run check:podcasts` and `npm run build` before release. Run builds

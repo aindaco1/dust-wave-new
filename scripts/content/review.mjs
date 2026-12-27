@@ -2,7 +2,9 @@ import { contentSlug } from '../../workers/community/src/content-name.js';
 import { videoMatches } from '../../workers/community/src/content-media.js';
 import { resolveVideoLink } from '../../shared/dust-wave-platform/packages/admin-shell/src/video-field.js';
 import { filmPages } from '../../workers/community/src/film.js';
-import { checkBlock, checkProse } from '../../workers/community/src/blocks.js';
+import { readCredits } from './credits.mjs';
+import { applyBodyEdits } from '../../workers/community/src/content-credits.js';
+import { checkBlock, checkProse, markdown } from '../../workers/community/src/blocks.js';
 import { digestId } from '../../workers/community/src/import-digest.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
@@ -60,7 +62,11 @@ export function record(id,allowNew=false) {
     if (!doc.body.trim()) regions.push({start:0,end:0,text:''});
     values.body=regions.map(r=>r.text);
   }
-  return {id,kind,slug,path,sha:present?hash(source):null,source,values,doc,regions};
+  const credits=['posts','es'].includes(kind)?readCredits(doc.body,regions):undefined;
+  const env={};
+  if(/^ {0,3}\[[^\]]+\]:/m.test(doc.body))markdown.parse(doc.body,env);
+  const references=env.references&&Object.fromEntries(Object.entries(env.references).map(([key,ref])=>[key,ref.href]));
+  return {id,kind,slug,path,credits,references,sha:present?hash(source):null,source,values,doc,regions};
 }
 
 function validate(field,value,old,staged) {
@@ -110,6 +116,10 @@ export function revise(row,values,staged=new Set(),partial=false) {
   check(values && typeof values==='object' && !Array.isArray(values));
   const changes={};
   for (const [key,value] of Object.entries(values)) {
+    if (key==='credits') {
+      check(kind==='posts'||kind==='es','Credits belong to project pages.');
+      continue;
+    }
     if (['body','issue','blocks','assets'].includes(key)) continue;
     const field=fields[kind].find(f=>f.name===key);
     check(field && (key!=='slug'||value===row.slug),'Protected metadata.');
@@ -129,14 +139,16 @@ export function revise(row,values,staged=new Set(),partial=false) {
     check(kind==='digests' && digestId(values.title)===row.id && !('body' in values),'Check the Digest issue number.');
     checkBlock(values.issue,assets);
     body=values.issue;
-  } else if ('body' in values) {
+  } else if ('body' in values || 'credits' in values) {
+    const edits=[];
     check(Array.isArray(values.body)&&values.body.length===regions.length,'Keep protected sections in place.');
     for(let n=regions.length-1;n>=0;n--) {
       const {start,end,text,inline}=regions[n],value=values.body[n];
       if(value===text)continue;
       checkProse(value);
-      body=body.slice(0,start)+(inline?renderEditorInlineMarkdown(value):value)+body.slice(end);
+      edits.push([start,end,inline?renderEditorInlineMarkdown(value):value]);
     }
+    body=applyBodyEdits(body,edits,row.credits,values.credits,kind);
   }
   if ('blocks' in values) {
     check(kind!=='members' && Array.isArray(values.blocks) && values.blocks.length<=20);
@@ -213,6 +225,7 @@ export function store(directory,staged=new Set()) {
     const {kind,slug,path,sha,values}=row;
     if (create) check(!sha && !saved.values,'This filename is already in use.',409);
     return {id,kind,slug,path,sha,values:saved.values??values,base:values,revision:saved.revision??null,stage:saved.values?'draft':null,
+      credits:row.credits,references:row.references,
       captions:row.regions.map(r=>{
         if(kind!=='digests')return '';
         const caption=row.doc.body.slice(0,r.start).split('<div class="caption">').at(-1);

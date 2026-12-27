@@ -16,6 +16,20 @@ function film(){
     imgAlt:'The sky',directors:['Alex Example'],tags:['drama','released'],body:['English **story**.'],
     es:{title:'El cielo de mañana',summary:'Un cortometraje',imgAlt:'El cielo',body:['Historia en español.']}}};
 }
+test('new film credits follow each localized description and never become frontmatter',()=>{
+  const job=film();
+  job.values.credits={crew:[{role:'Directed by',name:'Fran'}],cast:[{role:'Sky',name:'Luz'}]};
+  job.values.es.credits={crew:[{role:'Dirección',name:'Fran'}],thanks:[{role:'',name:'Ana'}]};
+  const {files,source}=prepare(job);
+  const en=matter(source),es=matter(files.get('src/es/project/manana-s-sky.md'));
+  assert.equal(en.data.credits,undefined);
+  assert.equal(es.data.credits,undefined);
+  assert.match(en.content,/English .*story[\s\S]*<h3>Crew<\/h3>[\s\S]*Directed by<\/span> <span>Fran[\s\S]*<h3>Cast<\/h3>/);
+  assert.match(es.content,/Historia en español[\s\S]*<h3>Equipo<\/h3>[\s\S]*Dirección[\s\S]*<h3>Agradecimientos<\/h3>/);
+  assert.doesNotMatch(es.content,/Luz/);
+  assert.doesNotMatch(en.content,/Dirección/);
+});
+
 test('one film revision produces both linked pages and one new taxonomy entry',()=>{
   const job=film();
   assert.equal(job.id,'posts/manana-s-sky');

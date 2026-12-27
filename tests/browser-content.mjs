@@ -51,6 +51,14 @@ test('private Community content, real previews, reload, staged media and access 
   assert.ok(await page.$eval('[data-key=date]',e=>e.getBoundingClientRect().top)>author);
   await fit(1360);
   const paragraph='[data-prose="0"] [contenteditable]';
+  const links='.paper a[href^="/project/"]';
+  const verifyLinks=async()=>{
+    const result=await page.$$eval(links,anchors=>anchors.map(a=>a.getAttribute('href')));
+    assert.equal(result.filter(h=>h==='/project/dead-ballerina.html').length,3);
+    assert.equal(result.filter(h=>h==='/project/red-razor-on-soft-skin.html').length,3);
+    assert.doesNotMatch(await page.$eval('.paper',e=>e.innerText),/\[ballerina\]|\[razor\]/i);
+  };
+  await verifyLinks();
   await page.focus(paragraph);
   await page.keyboard.press('Home');
   await page.keyboard.type('Local review. ');
@@ -59,6 +67,7 @@ test('private Community content, real previews, reload, staged media and access 
   await page.reload();
   await click('entry:'+news);
   await wait('.paper');
+  await verifyLinks();
   assert.match(await page.$eval(paragraph,e=>e.innerText),/Local review/);
   await click('preview');
   const frame=await (await wait('iframe')).contentFrame();
@@ -84,6 +93,33 @@ test('private Community content, real previews, reload, staged media and access 
   await editFilm({page,click,wait,fit});
   await click('close');
   await click('discard');
+  await click('entry:posts/red-razor-on-soft-skin');
+  const chip=await wait('[data-directors] .admin-items__item button');
+  for(const width of [320,1360]){
+    await fit(width);
+    const button=await chip.evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      return [rect.width,rect.height,el.parentElement.getBoundingClientRect().right-rect.right,getComputedStyle(el).borderWidth];
+    });
+    assert.ok(button[0]>=44&&button[1]>=44&&button[2]>=4&&button[3]==='0px');
+  }
+  await click('back');
+  await click('entry:posts/dead-ballerina');
+  const crew='[data-credits=crew]';
+  await (await wait(crew+' summary')).click();
+  await wait(crew+' [data-credit="2"]');
+  for(const width of [320,390,768,1360])await fit(width);
+  await click('credit-add:crew');
+  await page.keyboard.type('Assistant director');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Élodie Example');
+  await click('credit-up:crew:3');
+  const moved=crew+' [data-credit="2"] [data-part=name]';
+  assert.equal(await page.$eval(moved,el=>el.value),'Élodie Example');
+  await click('credit-down:crew:2');
+  await click('credit-remove:crew:3');
+  assert.ok(await page.$eval(action('save'),el=>el.disabled));
+  await click('back');
   await click('entry:posts/fronteras');
   await click('entry:es/fronteras-micro-film-festival');
   await wait('[data-do="entry:posts/fronteras"]');
