@@ -45,12 +45,15 @@ test("builds the POST body without publish or premium switches", () => {
   assert.equal("freeMiniEpisodeEnabled" in payload, false);
 });
 
-test("exposes show creation only to Super-admin identities", () => {
+test("exposes show creation only to global administrators", () => {
   assert.equal(canCreatePodcastShow({
     roles: [{ role: "super_admin", showId: null }]
   }), true);
   assert.equal(canCreatePodcastShow({
     roles: [{ role: "admin", showId: null }]
+  }), true);
+  assert.equal(canCreatePodcastShow({
+    roles: [{ role: "admin", showId: "other" }]
   }), false);
   assert.equal(canCreatePodcastShow(null), false);
 });

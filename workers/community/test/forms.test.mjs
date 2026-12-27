@@ -93,7 +93,21 @@ test('receipt race commits one entry and one notification, failures roll back an
   assert.equal((await ok(path+'/entries')).entries.length,1);
   assert.doesNotMatch(JSON.stringify(await ok('/admin/state')),/visitor@example|Another line/);
   await db.prepare('UPDATE community_admin_directory SET users=?').bind(JSON.stringify([{email:admin,role:'limited_admin'}])).run();
-  for (const route of ['/admin/forms',path,path+'/entries',path+'/entries/'+receipts[0].id]) assert.equal((await call(route)).status,403);
+  for (const route of ['/admin/forms',path,path+'/entries',path+'/entries/'+receipts[0].id]) assert.equal((await call(route)).status,200);
+  assert.equal((await ok('/admin/state')).formsEnabled,true);
+  assert.equal((await call('/admin/users')).status,403);
+});
+
+test('an admin can publish and internal notifications stop when the account is revoked',async t=>{
+  const {ok,db,path,draft,submit,send,env,jobs}=await fixture(t);
+  await db.prepare('UPDATE community_admin_directory SET users=?').bind(JSON.stringify([
+    {email:admin,role:'limited_admin'},{email:'owner@example.test',role:'super_admin'}])).run();
+  await ok(path,{action:'publish',revision:2,draft});
+  await ok(submit,{...send,version:3});
+  assert.deepEqual((await jobs()).map(job=>job.recipient),[admin]);
+  await db.prepare('UPDATE community_admin_directory SET users=?').bind('[]').run();
+  await drainFormEmails({...env,APP_MODE:'production'},{fetcher:()=>assert.fail('revoked admin')});
+  assert.equal((await jobs())[0].status,'cancelled');
 });
 
 test('local delivery is inert, retries freeze body and key, retention removes mail and answers', async t=>{

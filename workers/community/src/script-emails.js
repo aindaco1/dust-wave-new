@@ -2,7 +2,7 @@ import { createOutboxJobId } from '@dustwave/worker-core/outbox';
 import { prepareResendEmail } from '@dustwave/worker-core/email';
 import { drainEmails } from './delivery.js';
 import { locale } from './domain.js';
-import { loadUsers, findAdmin } from './users.js';
+import { loadUsers, findAdmin, isAdmin } from './users.js';
 import { communityNotice } from './notice.js';
 import { siteOrigin } from './security.js';
 
@@ -69,7 +69,7 @@ export function scriptEmail(env, kind, script, recipient) {
 export async function scriptEmailStatements(env, kind, script, now = Date.now()) {
   if (env.SCRIPT_EMAILS_ENABLED !== 'true' || script.source === 'admin') return [];
   const recipients = kind === 'admin'
-    ? (await loadUsers(env.COMMUNITY_DB)).users.filter(user => ['super_admin', 'limited_admin'].includes(user.role)).map(user => user.email)
+    ? (await loadUsers(env.COMMUNITY_DB)).users.filter(isAdmin).map(user => user.email)
     : [script.email].filter(Boolean);
   return Promise.all([...new Set(recipients)].map(async recipient => {
     const key = await createOutboxJobId({ kind: `community-script-${kind}`, dedupeKey: `${script.id}/${recipient}` });

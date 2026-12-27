@@ -1,5 +1,11 @@
+export function canAdministerPodcastShow(identity, selectedShowId = null) {
+  return (identity?.roles || []).some(({ role, showId }) =>
+    role === "super_admin" || (role === "admin" && (showId === null || showId === selectedShowId))
+  );
+}
+
 export function canCreatePodcastShow(identity) {
-  return (identity?.roles || []).some(({ role }) => role === "super_admin");
+  return canAdministerPodcastShow(identity);
 }
 
 export function showSlugFromTitle(value) {

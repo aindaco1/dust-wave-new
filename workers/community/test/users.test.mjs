@@ -138,6 +138,9 @@ test('dashboard proofs require owner, CSRF, purpose and a live original session'
  await ok('/admin/users',{user,body:{revision:0,users:[superUser,limited]}});
  const other=await login(limited.email);
  assert.equal((await call('/admin/podcast-ticket',{user:other,body})).status,403);
+ env.DASHBOARD_PRIMARY=limited.email;
+ assert.equal((await call('/admin/podcast-ticket',{user:other,body})).status,200);
+ env.DASHBOARD_PRIMARY=superUser.email;
  const code=async()=>{const r=await issue();assert.equal(r.status,200);return (await r.json()).ticket;};
  const ticket=await code();
  assert.equal(await redeem(env,ticket,'b'.repeat(64),'link'),null);

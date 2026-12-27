@@ -7,8 +7,7 @@ Source paths below are relative to the repository root. Use the
 ## Community admin review
 
 Open [Community admin](https://dustwave.xyz/admin/community/#content) and
-choose **Content**. Website editing requires a super admin. Writers Group
-access alone does not grant publishing rights. The built-in editor replaces
+choose **Content**. Community admins and super-admins can publish. Only super-admins can manage users. The built-in editor replaces
 the former Pages CMS integration. GitHub Pages continues to host the site.
 
 1. Choose News, Film projects, Members or DIY Digests. Start with **New story**,
@@ -96,8 +95,7 @@ Renames and deletion require source review.
 
 1. Choose **Film projects → New film**. Check the English title before
    continuing. It sets both web addresses, even when the Spanish title differs.
-2. Under **Both pages**, enter the release date, directors (separated by
-   commas), at least one archive tag and a featured image. Tags already
+2. Under **Both pages**, enter the release date, directors, at least one archive tag and a featured image. Press Enter after each director or paste a comma-separated list. Tags already
    have English and Spanish labels. Released and Coming soon are statuses
    and do not appear as public filters.
 3. Under **English** and **Español**, enter each short description, image
@@ -107,6 +105,10 @@ Renames and deletion require source review.
    save again, open **Preview** and use the language menu to check both pages.
    **Queue both pages** submits the saved pair for a single publication.
    Local review has no queue button.
+
+When editing an existing project, choose a translated archive tag or add a custom tag. Changing tags keeps the project type and existing address. The dashboard language controls the field labels. The page language controls which copy is being edited.
+
+Use the WebM and MP4 pickers for the matching preview files. Sharing video accepts either format. Upload images separately. For an embedded video, select YouTube, Vimeo or Instagram and paste its public link or code. Use the preview link to check it. Only the identifier is saved.
 
 The publisher creates the English page in `src/posts/`, the Spanish page in
 `src/es/project/` and the Film entry in `src/_data/projectTaxonomy.json`

@@ -1,7 +1,7 @@
 import { normalizeRecipients } from '../../../shared/dust-wave-platform/packages/form-core/src/contract.js';
 import { fail, id } from './domain.js';
 import { bodyJson, json, localMode, requestLimit, requireAdmin } from './security.js';
-import { loadUsers, requireSuperAdmin } from './users.js';
+import { loadUsers, isAdmin } from './users.js';
 import { placements, surveyReport } from '../../../src/js/community/placements.js';
 import { definitionIssues, localizeForm } from '../../../src/js/community/form-model.js';
 
@@ -9,7 +9,7 @@ const states = ['new','read','archived','spam'];
 const uuid = /^[a-f0-9-]{36}$/;
 export const defaultRecipients = ['alonso@dustwave.xyz'];
 async function adminAddresses(db) {
-  return (await loadUsers(db)).users.filter(user=>user.role==='super_admin').map(user=>user.email);
+  return (await loadUsers(db)).users.filter(isAdmin).map(user=>user.email);
 }
 function audit(db,actor,action,revision,guard='',params=[]) {
   return db.prepare(`INSERT INTO community_audit(id,actor,action,revision,created_at) SELECT ?,?,?,?,? ${guard}`)
@@ -164,7 +164,6 @@ async function entry(db,formId,key,request,actor,local) {
 
 export async function formAdmin(request,env,route) {
   const session=await requireAdmin(request,env);
-  requireSuperAdmin(session);
   const db=env.COMMUNITY_DB, post=request.method==='POST';
   if (!post && request.method!=='GET') fail('method_not_allowed',405);
   if (post) await requestLimit(request,env,'form-admin',120,300);

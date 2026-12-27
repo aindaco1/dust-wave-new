@@ -7,10 +7,11 @@ export async function loadUsers(db) {
   if(!row)fail('storage_unavailable',503);
   return {revision:row.revision,users:JSON.parse(row.users)};
 }
+export const isAdmin=user=>['super_admin','limited_admin'].includes(user?.role);
 export async function findAdmin(db,address) {
   const directory=await loadUsers(db);
   const user=directory.users.find(user=>user.email===address);
-  return user&&['super_admin','limited_admin'].includes(user.role)?{...publicAdmin(user),usersRevision:directory.revision}:null;
+  return isAdmin(user)?{...publicAdmin(user),usersRevision:directory.revision}:null;
 }
 export function normalizeUsers(users,currentEmail) {
   if(!Array.isArray(users)||users.length>100)fail('invalid_users',422);

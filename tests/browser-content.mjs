@@ -92,12 +92,11 @@ test('private Community content, real previews, reload, staged media and access 
   await db.prepare('UPDATE community_admin_directory SET users=? WHERE id=1').bind(JSON.stringify([
     {name:'Test owner',email:'owner@example.test',role:'super_admin'},
     {name:'Test admin',email:'admin@example.test',role:'limited_admin'}])).run();
-  assert.equal(await page.evaluate(async url=>(await fetch(url)).status,api+'content/library'),404);
-  assert.equal(await page.evaluate(async url=>{
-    const session=await (await fetch(url+'session')).json();
-    return (await fetch(url+'content/save',{method:'POST',headers:{'Content-Type':'application/json','X-Dustwave-CSRF':session.csrfToken},
-      body:JSON.stringify({id:'posts/permission-check',sha:null,revision:null,values:{}})})).status;
-  },api),404);
+  const status=route=>page.evaluate(async url=>(await fetch(url)).status,api+route);
+  assert.equal(await status('content/library'),200);
+  assert.equal(await status('users'),403);
+  await db.prepare("UPDATE community_admin_directory SET users='[]' WHERE id=1").run();
+  assert.equal(await status('content/library'),401);
   assert.deepEqual(errors,[]);
 });
 

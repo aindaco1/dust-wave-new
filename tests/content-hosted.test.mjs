@@ -1,3 +1,4 @@
+import {prepare} from '../scripts/content/release.mjs';
 import {editFilm} from './film-editor.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,6 +12,9 @@ test('hosted importer, block, preview, revision conflicts and explicit approval 
   const api=origin+'/api/community/v1/admin/';
   assert.equal((await fetch(api+'content/drafts')).status,401);
   assert.equal((await fetch(origin+'/api/community/v1/content/publications')).status,401);
+  await db.prepare('UPDATE community_admin_directory SET users=? WHERE id=1').bind(JSON.stringify([
+    {name:'Owner',email:'owner@example.test',role:'super_admin'},
+    {name:'Editor',email:'admin@example.test',role:'limited_admin'}])).run();
   const login=await fetch(api+'auth/start',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},
     body:JSON.stringify({email:'admin@example.test'})});
   const browser=await puppeteer.launch({headless:true,args:process.env.CI?['--no-sandbox']:[]});
@@ -24,6 +28,8 @@ test('hosted importer, block, preview, revision conflicts and explicit approval 
   const click=async op=>(await wait('[data-do="'+op+'"]')).click();
   await page.goto((await login.json()).localLoginUrl);
   await page.waitForSelector('#community-tab-content',{timeout:10000});
+  assert.equal(await page.$('#community-tab-users'),null);
+  assert.equal(await page.evaluate(async url=>(await fetch(url)).status,api+'users'),403);
   await page.click('#community-tab-content');
   await click('tab:digests');
   await click('import');
@@ -68,4 +74,44 @@ test('hosted importer, block, preview, revision conflicts and explicit approval 
   assert.ok(!(await (await fetch(origin+'/admin/community/content.json')).text()).includes('El cielo de mañana'));
   assert.deepEqual(errors,[]);
   assert.ok(!(await (await fetch(origin+'/admin/community/content.json')).text()).includes('Editorial note'));
+  // Drive the same authenticated endpoints with no publisher or external dispatch.
+  for(const job of [
+    {id:'news/test-sky',values:{title:'Test sky',date:'2026-12-05',summary:'Description',img:'/img/stills/big-sword.jpg',body:['First paragraph']}},
+    {id:'members/test-editor',values:{slug:'test-editor',name:'Test Editor',img:'/img/about/ben.jpg',column:'left',order:1}}
+  ]){
+    const statuses=await page.evaluate(async({api,job})=>{
+      const {csrfToken}=await (await fetch(api+'session')).json();
+      const post=(op,body)=>fetch(api+'content/record',{method:'POST',headers:{'Content-Type':'application/json','X-Dustwave-CSRF':csrfToken},
+        body:JSON.stringify({id:job.id,sha:null,op,...body})});
+      const invalid=await post('save',{revision:null,data:{...job.values,og_video:'/img/bad.mov'}});
+      const save=await post('save',{revision:null,data:job.values});
+      const {revision}=await save.json();
+      const preview=await post('preview',{revision});
+      const {key}=await preview.json();
+      const publish=await post('publish',{revision,key});
+      return [invalid.status,save.status,preview.status,publish.status];
+    },{api,job});
+    assert.deepEqual(statuses,[422,200,200,200]);
+    const queued=await db.prepare("SELECT * FROM content_drafts WHERE id=?").bind(job.id).first();
+    assert.equal(queued.state,'queued');
+    const release=prepare({...job,sha:null,values:JSON.parse(queued.data)});
+    assert.ok(release.files.has('src/'+job.id+'.md'));
+  }
+  await page.goto(origin+'/es/admin/community/');
+  await wait('[data-do="tab:posts"]');
+  await click('tab:posts');
+  await click('entry:posts/accessory-to-murder');
+  assert.equal(await page.$eval('[data-directors] label',e=>e.textContent),'Dirección');
+  await (await wait('details.box summary')).click();
+  await click('pick:hoverVideoWebm:file');
+  await wait('dialog .library button');
+  assert.ok(await page.$$eval('dialog .library button',buttons=>buttons.every(b=>b.textContent.endsWith('.webm'))));
+  await click('close');
+  await click('back');
+  await click('tab:members');
+  await click('entry:members/ben-arndt');
+  await wait('[data-key=website]');
+  assert.equal(await page.$eval('[data-key=website]',el=>el.type),'url');
+  assert.deepEqual(await page.$eval('[data-key=order]',el=>[el.min,el.max,el.step]),['1','100000','1']);
+  assert.deepEqual(errors,[]);
 });

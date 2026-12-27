@@ -184,11 +184,13 @@ token. Tokens and private upload grants must never be logged or committed.
 
 ### Users and roles
 
-- **Super-admin** (`super_admin`) can manage meetings, scripts and users.
-- **Limited-admin** (`limited_admin`) has the same meeting and script
-  access, including private PDFs, but cannot see or call the Users API.
+- **Admin** (`limited_admin` in storage) can publish content, manage forms and
+  their recipients, read submissions and manage scripts, private PDFs and meetings.
+- **Super-admin** (`super_admin`) can additionally manage Community users.
+  Both roles respect feature flags. Podcast access requires a separate grant.
+  Only explicitly selected recipients receive form mail.
 
-**Users → Add user** starts with Limited-admin selected. Name is optional
+**Users → Add user** starts with Admin selected. Name is optional
 (100 characters); a valid, unique sign-in email and role are required. Email
 addresses are stored lowercase. The directory allows at most 100 users and
 must retain at least one Super-admin. As in Store, a signed-in user can edit
@@ -305,7 +307,7 @@ Resend sends three transactional messages, using the existing Platform email,
 outbox identity/retry, and provider error helpers:
 
 - A new **public** script submission queues a receipt for its contact email and
-  one separate review notice for each current Super-admin and Limited-admin.
+  one separate review notice for each current Super-admin and Admin.
   Recipients come from Community's Users directory, never a newsletter audience.
 - The first explicit approval queues a writer confirmation with a link to the
   current reading schedule. It does not promise a fixed date: future queue and
@@ -422,7 +424,7 @@ inbox-delivery check; never claim it from a synthetic local login.
 
 [Editor guide](../../documentation/content-publishing.md#community-admin-review).
 The local launcher binds `CONTENT_REVIEW` on loopback. Production uses
-`CONTENT_ENABLED` and the existing session, super admin and CSRF protections.
+`CONTENT_ENABLED` and the existing admin session and CSRF protections.
 D1 migration `0009_content.sql` adds separate draft and audit tables.
 R2 `content/` holds staged media. Keep both private. The site build produces
 `admin/community/content.json` from checked-out public sources only. Never

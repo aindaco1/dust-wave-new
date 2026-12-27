@@ -1,5 +1,5 @@
-import { AdminApiClient } from './dust-wave-admin-shell/api-client.js?v=0.32.0';
-import { PasswordlessAdminSession } from './dust-wave-admin-shell/passwordless-session.js?v=0.32.0';
+import { AdminApiClient } from './dust-wave-admin-shell/api-client.js?v=0.33.0';
+import { PasswordlessAdminSession } from './dust-wave-admin-shell/passwordless-session.js?v=0.33.0';
 
 // A workspace restores only its own session. Contact the other service on an
 // explicit switch, pairing or sign-out. In particular, a Podcast restore rotates CSRF.

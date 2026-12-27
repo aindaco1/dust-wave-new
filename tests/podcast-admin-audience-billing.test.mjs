@@ -107,7 +107,7 @@ function controllerFixture({ superAdmin, showId = "" }) {
     escapeHtml: (value) => String(value ?? ""),
     humanizeCode: (value) => String(value || "").replaceAll("_", " "),
     getSelectedShowId: () => showId,
-    isSuperAdmin: () => superAdmin,
+    isGlobalAdmin: () => superAdmin,
     ApiError: Error,
     requestCredentialedBlob: async () => ({ blob: new Blob() }),
     triggerBlobDownload: () => "fixture.csv",

@@ -701,7 +701,7 @@ const audioMasterPayload = {
     }
   ],
   safeguards: {
-    sourceApprovalRole: "super_admin",
+    sourceApprovalRoles: ["super_admin", "admin"],
     enhancementPreviewIsMaster: false,
     replacementInvalidatesDerivedApprovals: true
   },
@@ -890,7 +890,7 @@ function boundedInteger(value, {
     : fallback;
 }
 
-export function responseFor(request) {
+export function responseFor(request, role = adminRole) {
   const url = new URL(request.url, `http://${request.headers.host}`);
   const requestedPath = url.pathname;
   const path = multiShow
@@ -987,13 +987,13 @@ export function responseFor(request) {
       identity: {
         id: "admin_browser_qa",
         email: "browser-qa@example.invalid",
-        roles: [{ role: adminRole }]
+        roles: [{ role, showId: null }]
       },
       csrfToken: "browser-qa-csrf"
     });
   }
   if (request.method === "GET" && path === "/v1/admin/launch-lab") {
-    if (adminRole !== "super_admin") return json({ error: "forbidden" }, 403);
+    if (!["super_admin", "admin"].includes(role)) return json({ error: "forbidden" }, 403);
     const latest = {
       schemaVersion: "dust-wave-launch-lab-run-v1",
       runId: "launch_browser_fixture_0001",

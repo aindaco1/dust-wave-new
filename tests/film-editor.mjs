@@ -42,6 +42,10 @@ export async function editFilm({page,click,wait,fit}){
   await click('entry:posts/manana-s-sky');
   await wait('[data-film-tags]');
   await fill('directors','Alex Example, Sam Example');
+  assert.equal(await page.$$eval('[data-directors] .admin-items__item',items=>items.length),2);
+  await page.click('[data-directors] button[aria-label$="Sam Example"]');
+  await (await wait('[data-key=directors]')).type('Sam Example');
+  await page.keyboard.press('Enter');
   await fill('date','2026-03-18');
   await page.select('[data-film-tags]','drama');
   await page.select('[data-film-tags]','animation');

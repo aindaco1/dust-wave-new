@@ -108,6 +108,7 @@ async function exercisePodcastLayout(page){
 
   await page.click('#podcast-tab-settings');
   await page.waitForSelector('#podcast-show-title',{visible:true});
+  await page.waitForSelector('#podcast-show-create-toggle',{visible:true,timeout:5000});
   const descriptionsShareRow=()=>page.evaluate(()=>
     document.querySelector('#podcast-show-description').getBoundingClientRect().top===
     document.querySelector('#podcast-show-description-en').getBoundingClientRect().top);
@@ -136,7 +137,7 @@ async function exercisePodcastReview(browser,origin){
       if(path.startsWith('/v1/admin/')){
         calls.push(path);
         const route=path==='/v1/admin/auth/exchange'?'/v1/admin/session':path;
-        return r.respond(responseFor({url:route+url.search,headers:{host:url.host},method:'GET'}));
+        return r.respond(responseFor({url:route+url.search,headers:{host:url.host},method:'GET'},'admin'));
       }
       return r.continue();
     });

@@ -123,3 +123,22 @@
   [data-issue-error] { color: #ffc59c; overflow-wrap: anywhere; }
   dialog .community-form { display: grid; gap: 1rem; }
 }
+
+#community-content {
+  [data-directors] {
+    margin-block: 1rem;
+    label { margin-bottom: .5rem; }
+    .admin-items, .admin-items__list { display:flex; flex-wrap:wrap; gap:.45rem; min-width:0; }
+    .admin-items__list:empty { display:none; }
+    .admin-items__item { display:flex; align-items:center; gap:.4rem; padding-left:.75rem; border:1px solid var(--edge); border-radius:8px; }
+    .admin-items__input { margin:0; flex:1 1 10rem; min-width:0; }
+    small { line-height:1.4; }
+  }
+  .nested, fieldset, .asset { min-width:0; }
+  .asset button, .nested button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  [data-video] a { color:inherit; display:inline-block; margin-bottom:1rem; }
+  [data-video] a[hidden] { display:none; }
+  .library.video-files { grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+  .video-files button { text-align:left; justify-content:flex-start; min-height:44px; }
+  [data-directors] .admin-items__item button { min-width:2.65rem; min-height:2.65rem; }
+}

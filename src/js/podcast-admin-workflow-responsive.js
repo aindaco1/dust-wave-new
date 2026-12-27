@@ -1,6 +1,6 @@
 import {
   mountResponsiveTabSelect
-} from "./dust-wave-admin-shell/tabs.js?v=0.32.0";
+} from "./dust-wave-admin-shell/tabs.js?v=0.33.0";
 import {
   workflowOptionLabel
 } from "./podcast-admin-workflow-option-label.js";

@@ -7,7 +7,7 @@ export function createRssImportReconciliationController({
   client,
   text,
   formatInteger,
-  isSuperAdmin,
+  canAdministerSelectedShow,
   friendlyError,
   setStatus,
   statusRoot
@@ -17,7 +17,7 @@ export function createRssImportReconciliationController({
     client,
     text,
     formatInteger,
-    isSuperAdmin,
+    canAdministerSelectedShow,
     friendlyError,
     setStatus,
     statusRoot,
@@ -65,7 +65,7 @@ export function createRssImportReconciliationController({
     boundary.append(renderReadiness(state.readiness));
     if (state.approval) {
       boundary.append(renderApproval(state.approval));
-    } else if (state.readiness?.readyForApproval && isSuperAdmin()) {
+    } else if (state.readiness?.readyForApproval && canAdministerSelectedShow()) {
       boundary.append(renderApprovalForm(plan, boundary, state));
     }
     boundary.append(renderRedirectChecklist(
@@ -311,7 +311,7 @@ export function createRssImportReconciliationController({
     if (
       checklist.attestationAvailable
       && !checklist.attestation?.fresh
-      && isSuperAdmin()
+      && canAdministerSelectedShow()
     ) {
       root.append(renderRedirectAttestationForm(
         plan,

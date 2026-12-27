@@ -8,7 +8,7 @@ export function mountPodcastAudienceBilling({
   escapeHtml,
   humanizeCode,
   getSelectedShowId,
-  isSuperAdmin,
+  isGlobalAdmin,
   ApiError,
   requestCredentialedBlob,
   triggerBlobDownload,
@@ -62,7 +62,7 @@ export function mountPodcastAudienceBilling({
 
   async function loadSubscribers({ reset = false } = {}) {
     if (!subscribersRoot || subscriberLoading) return;
-    if (!isSuperAdmin()) {
+    if (!isGlobalAdmin()) {
       subscribersExport?.setAttribute("disabled", "");
       if (subscribersMore) subscribersMore.hidden = true;
       subscribersRoot.innerHTML = `
@@ -129,7 +129,7 @@ export function mountPodcastAudienceBilling({
         subscriberLoading = false;
         subscribersRefresh?.removeAttribute("disabled");
         subscribersMore?.removeAttribute("disabled");
-        if (isSuperAdmin()) subscribersExport?.removeAttribute("disabled");
+        if (isGlobalAdmin()) subscribersExport?.removeAttribute("disabled");
       }
     }
   }
@@ -275,7 +275,7 @@ export function mountPodcastAudienceBilling({
   }
 
   async function exportSubscribers() {
-    if (!isSuperAdmin() || subscribersExport?.disabled) return;
+    if (!isGlobalAdmin() || subscribersExport?.disabled) return;
     subscribersExport.disabled = true;
     setStatus(
       subscribersStatus,
@@ -322,7 +322,7 @@ export function mountPodcastAudienceBilling({
 
   async function loadBilling() {
     if (!billingRoot) return;
-    if (!isSuperAdmin()) {
+    if (!isGlobalAdmin()) {
       billingExport?.setAttribute("disabled", "");
       billingRoot.innerHTML = `
         <div class="podcast-admin__callout">
@@ -372,7 +372,7 @@ export function mountPodcastAudienceBilling({
     } finally {
       if (requestId === billingRequestId) {
         billingRefresh?.removeAttribute("disabled");
-        if (isSuperAdmin()) billingExport?.removeAttribute("disabled");
+        if (isGlobalAdmin()) billingExport?.removeAttribute("disabled");
       }
     }
   }
@@ -563,7 +563,7 @@ export function mountPodcastAudienceBilling({
   }
 
   async function exportBillingEvidence() {
-    if (!isSuperAdmin() || billingExport?.disabled) return;
+    if (!isGlobalAdmin() || billingExport?.disabled) return;
     billingExport.disabled = true;
     setStatus(
       billingStatus,

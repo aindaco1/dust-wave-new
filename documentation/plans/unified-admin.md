@@ -22,9 +22,9 @@ in the same browser and confirm the link once. See
 
 | Workspace | Sections | Access |
 |---|---|---|
-| Community | Script queue, Meetings | Limited admins and super-admins |
-| Community | Forms, Content, Users | Super-admins only. Respect the independent Forms and Content flags. |
-| Podcasts | Shows, Episodes, Distribution, Marketing, Audience, Monetization | Existing global and show-specific permissions for super-admins, admins, producers and analysts |
+| Community | Script queue, Meetings, Forms, Content | Both admin roles. Respect the independent Forms and Content flags. |
+| Community | Users | Super-admins only |
+| Podcasts | Shows, Episodes, Distribution, Marketing, Audience, Monetization | Global admins can operate across shows. Show admins can work on assigned shows. Producer and analyst access stays scoped |
 
 Label the user directory **Community users**. A Community role conveys no
 Podcast privileges, even when the two role names match. Keep Microcinema as
@@ -158,7 +158,7 @@ before any authorized live pilot.
    Deploy the Podcast Worker with its production binding. Staging has no
    route to that binding. Verify direct sign-in on both products.
 4. Set the Community Worker secret `DASHBOARD_PRIMARY` to the approved
-   Community super-admin address and the Podcast Worker secret
+   Community admin address and the Podcast Worker secret
    `DASHBOARD_PODCAST_EMAIL` to that person's existing Podcast address.
    Keep those values out of site data, Git and logs. Enable `DASHBOARD_PILOT`
    in the website build and publish the reviewed pages.
