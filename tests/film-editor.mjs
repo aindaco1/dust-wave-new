@@ -58,15 +58,21 @@ export async function editFilm({page,click,wait,fit}){
   await fill('imgAlt','The open sky');
   await page.type('.dw-editor__surface','English story.');
   const active='.paper .admin-content-block.is-active ';
-  await page.click('.paper [data-content-action="insert-block"][data-content-index="1"]');
-  await page.keyboard.type('Screenings');
+  // Wait for the small insertion control to settle after the browser scrolls
+  // the editor into view. Never type into the previous paragraph on a missed click.
+  const insert=async (index,text)=>{
+    await page.locator('.paper [data-content-action="insert-block"][data-content-index="'+index+'"]').click();
+    await page.waitForSelector(active+'[contenteditable][data-content-index="'+index+'"]:focus',{timeout:4000});
+    await page.keyboard.type(text);
+  };
+  await insert(1,'Screenings');
+  assert.deepEqual(await page.$$eval('.paper [contenteditable]',els=>els.map(el=>el.textContent)),['English story.','Screenings']);
   await page.select(active+'[data-content-action="format-block"]','h3');
   assert.equal(await page.$eval('.paper h3',el=>el.textContent),'Screenings');
-  await page.click(active+'[data-content-action="up"]');
+  await page.locator(active+'[data-content-action="up"]').click();
   assert.equal(await page.$eval('.paper [contenteditable]',el=>el.textContent),'Screenings');
-  await page.click(active+'[data-content-action="down"]');
-  await page.click('.paper [data-content-action="insert-block"][data-content-index="2"]');
-  await page.keyboard.type('A new screening');
+  await page.locator(active+'[data-content-action="down"]').click();
+  await insert(2,'A new screening');
   await page.select(active+'[data-content-action="format-block"]','quote');
   assert.equal(await page.$eval('.paper blockquote [contenteditable]',el=>el.textContent),'A new screening');
   await (await wait('[data-credits=crew] summary')).click();
