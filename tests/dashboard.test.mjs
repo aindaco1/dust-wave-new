@@ -174,3 +174,13 @@ async function exercisePodcastReview(browser,origin){
   assert.equal(await page.$eval('[data-podcast-episode-form] [name=title]',el=>el.value),'Unsaved');
   await page.close();
 }
+
+test('both dashboard entry languages keep the site icons before navigation',async()=>{
+  const icons=async path=>{
+    const html=await readFile('dev/'+path+'index.html','utf8');
+    return html.match(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/g);
+  };
+  const site=await icons('');
+  assert.ok(site?.length);
+  for(const path of ['admin/','es/admin/'])assert.deepEqual(await icons(path),site,path);
+});
