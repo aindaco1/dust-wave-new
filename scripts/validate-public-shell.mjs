@@ -21,7 +21,9 @@ const [
   postLayout,
   entryNavigation,
   languageSwitcher,
-  brandedContent
+  brandedContent,
+  survey,
+  legacyVerification
 ] = await Promise.all([
   readFile(new URL("../src/_includes/snippets/footer1.njk", import.meta.url), "utf8"),
   readFile(new URL("../src/_includes/snippets/site-footer.njk", import.meta.url), "utf8"),
@@ -42,7 +44,9 @@ const [
   readFile(new URL("../src/_includes/layouts/post.njk", import.meta.url), "utf8"),
   readFile(new URL("../src/_includes/snippets/entryprevnext.njk", import.meta.url), "utf8"),
   readFile(new URL("../src/_includes/snippets/language-switcher.njk", import.meta.url), "utf8"),
-  readFile(new URL("../src/branded-content.njk", import.meta.url), "utf8")
+  readFile(new URL("../src/branded-content.njk", import.meta.url), "utf8"),
+  readFile(new URL("../src/survey.njk", import.meta.url), "utf8"),
+  readFile(new URL("../src/_includes/snippets/legacy-verification.njk", import.meta.url), "utf8")
 ]);
 const { default: socialPages } = await import("../src/_data/socialPages.js");
 const i18nConfig = JSON.parse(i18nConfigRaw);
@@ -134,12 +138,13 @@ assert.match(
   styles,
   /\.branded-content-form__row\s*\{[\s\S]*min-width:\s*0;/
 );
-assert.match(brandedContent, /window\.matchMedia\('\(max-width: 575\.98px\)'\)/);
-assert.match(brandedContent, /turnstileWidget\.dataset\.size = 'compact';/);
-assert.ok(
-  brandedContent.indexOf("turnstileWidget.dataset.size = 'compact'") <
-    brandedContent.indexOf("https://challenges.cloudflare.com/turnstile/v0/api.js"),
-  "The mobile Turnstile size must be selected before the external widget script loads."
+for (const page of [brandedContent, survey]) {
+  assert.match(page, /include 'snippets\/legacy-verification\.njk'/);
+}
+assert.match(
+  legacyVerification,
+  /Object\.assign\(host\.dataset, turnstileOptions\(host\)\)[\s\S]+challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/,
+  "Select shared verification options before loading the legacy widget."
 );
 
 assert.match(sticky, /<a[\s\S]*id="sticky-button"/);

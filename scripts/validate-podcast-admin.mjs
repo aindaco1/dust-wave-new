@@ -1461,13 +1461,12 @@ assert.match(
   /\.podcast-admin__status\[data-podcast-global-status\]:empty[\s\S]+display: block/,
   'Admin must reserve the session-status row to prevent authentication CLS'
 );
-assert.match(
+assert.match(adminScript, /\.\.\.turnstileOptions\(turnstileContainer\)/);
+assert.match(adminStyles, /\.podcast-auth-turnstile\s*\{[^}]*width: min\(100%, 300px\)/);
+assert.doesNotMatch(
   adminStyles,
-  /@media \(max-width: 22\.8125rem\)[\s\S]+\.podcast-admin__turnstile[\s\S]+min-height: 8\.75rem/
-);
-assert.match(
-  adminStyles,
-  /@media \(max-width: 24\.5625rem\)[\s\S]+\.podcast-member__turnstile[\s\S]+min-height: 8\.75rem/
+  /\.podcast-(?:auth-turnstile|admin__turnstile|member__turnstile)\s*\{[^}]*min-height:/,
+  'Background verification should not reserve space for a challenge'
 );
 assert.match(
   adminStyles,

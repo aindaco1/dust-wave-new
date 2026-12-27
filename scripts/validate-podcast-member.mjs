@@ -61,7 +61,7 @@ assert.match(script, sharedAdminShellImportPattern("turnstile"));
 assert.match(script, /loadPodcastTurnstile/);
 assert.match(
   script,
-  /size: responsiveTurnstileSize\(turnstileContainer\)/
+  /\.\.\.turnstileOptions\(turnstileContainer\)/
 );
 assert.match(script, /\/v1\/member\/auth\/start/);
 assert.match(script, /\/v1\/member\/auth\/exchange/);
