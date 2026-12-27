@@ -1,3 +1,5 @@
+import { renderSignInEmail } from '@dustwave/worker-core/email-notice';
+import { brand } from './notice.js';
 import { randomToken, sha256Hex, timingSafeEqual, getCookie } from '@dustwave/worker-core/crypto';
 import { SECURITY_HEADERS, normalizeOrigin } from '@dustwave/worker-core/http';
 import { verifyTurnstile } from '@dustwave/worker-core/turnstile';
@@ -82,13 +84,16 @@ export async function sendLogin(env,address,lang,{invitation=false}={}) {
   const url=`${siteOrigin(env)}${lang==='es'?'/es':''}/admin/community/#magic-link=${token}`;
   if(localMode(env))return {localLoginUrl:url};
   try{
-    const intro=invitation
-      ?lang==='es'?'Ya tienes acceso a Community admin de Dust Wave.':'You now have access to Dust Wave Community admin.'
-      :lang==='es'?'Accede a Community admin.':'Sign in to Community admin.';
+    const spanish=lang==='es';
+    const heading=invitation
+      ?spanish?'Ya tienes acceso a Community admin de Dust Wave.':'You now have access to Dust Wave Community admin.'
+      :spanish?'Accede a Community admin':'Sign in to Community admin';
+    const note=spanish?'El enlace caduca en 15 minutos. Si no lo esperabas, ignora este mensaje.':
+      'This link expires in 15 minutes. If you weren’t expecting this, ignore this message.';
     const sent=await env.EMAIL.send({
       from:{email:env.LOGIN_FROM,name:'Dust Wave Community'},to:address,
-      subject:invitation?(lang==='es'?'Tu acceso a Dust Wave Community':'Your Dust Wave Community access'):(lang==='es'?'Tu enlace de acceso a Dust Wave':'Your Dust Wave Community sign-in link'),
-      text:`${intro} ${lang==='es'?'El enlace caduca en 15 minutos.':'This link expires in 15 minutes.'}\n\n${url}\n\n${lang==='es'?'Si no lo esperabas, ignora este mensaje.':'If you weren’t expecting this, ignore this message.'}`
+      subject:invitation?(spanish?'Tu acceso a Dust Wave Community':'Your Dust Wave Community access'):(spanish?'Tu enlace de acceso a Dust Wave':'Your Dust Wave Community sign-in link'),
+      ...renderSignInEmail(brand,{heading,href:url,label:spanish?'Abrir el panel':'Open dashboard',note,language:lang})
     });
     if(!sent?.messageId)throw new Error('email_not_accepted');
     return {sent:true};

@@ -437,3 +437,8 @@ To roll back, pause the publishing workflow, restore the previous Worker
 version and redeploy the matching prior site commit. Keep the additive
 tables, media and review logs. Revert individual content commits through
 normal source review. Leave the legacy CMS disconnected.
+
+Sign-in links and initial access emails use the same Dust Wave theme as the
+other Community notices. Both English and Spanish messages include one direct
+link in HTML and plain text. The link expires after 15 minutes. Keep the
+fragment intact and disable click tracking on authentication messages.
