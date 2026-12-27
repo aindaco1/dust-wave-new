@@ -1,3 +1,4 @@
+import {rowButton} from './content-row.js';
 import { creditTitles } from './content-credits.js';
 import { escapeEditorAttribute as esc, sanitizeClipboardHtml } from '../dust-wave-admin-shell/editor-codec.js';
 
@@ -19,17 +20,13 @@ export function creditFields(row,page,language,t,open){
       ${rows.map((item,i)=>{
         if('note' in item)return `<p class="credit-note">${sanitizeClipboardHtml(group?.notes[item.note]||'')}</p>`;
         const number=i+1;
-        const button=(op,label,path,disabled=false)=>{
-          const desc=esc(`${label} · ${title} ${number}`);
-          return `<button type="button" data-do="credit-${op}:${key}:${i}" aria-label="${desc}" title="${desc}" ${disabled?'disabled':''}>
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="${path}"/></svg></button>`;
-        };
+        const button=(op,label,disabled)=>rowButton(op,`credit-${op}:${key}:${i}`,`${label} · ${title} ${number}`,disabled);
         return `<div class="credit-row" role="group" aria-label="${esc(title)} ${number}" data-credit="${i}">
           <label>${label}<input data-part="role" maxlength="2000" value="${esc(item.role)}"></label>
           <label>${name}<input data-part="name" required pattern=".*\\S.*" maxlength="2000" value="${esc(item.name)}"></label>
-          <div>${button('up',t('Move up','Subir'),'M5 15l7-7 7 7',!i)}
-          ${button('down',t('Move down','Bajar'),'M5 9l7 7 7-7',number===rows.length)}
-          ${button('remove',t('Remove','Quitar'),'M6 6l12 12M18 6L6 18')}</div></div>`;
+          <div>${button('up',t('Move up','Subir'),!i)}
+          ${button('down',t('Move down','Bajar'),number===rows.length)}
+          ${button('remove',t('Remove','Quitar'))}</div></div>`;
       }).join('')}
       <button type="button" data-do="credit-add:${key}" aria-label="${add} · ${esc(title)}">+ ${add}</button>
     </details>`;

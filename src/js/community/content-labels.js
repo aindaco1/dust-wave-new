@@ -29,6 +29,14 @@ export function choiceLabel(item,spanish){
 }
 
 const messages={
+  'Could not preview the image.':'No se pudo mostrar la imagen en la vista previa.',
+  'This festival is already listed. Add another result to that entry.':'Este festival ya figura en la página. Agrega otro resultado a esa entrada.',
+  'Check the festival and its results.':'Revisa el festival y sus resultados.',
+  'Enter a four-digit festival year.':'Escribe el año del festival con cuatro dígitos.',
+  'Use an HTTPS festival link.':'Usa un enlace HTTPS del festival.',
+  'Describe the award image.':'Describe la imagen del premio.',
+  'Check the festival section in Body.':'Revisa la sección de festivales en el texto.',
+  'Choose a festival on this page.':'Elige un festival de esta página.',
   'Check the credit names and roles.':'Revisa los nombres y las funciones de los créditos.',
   'Choose a shorter title or name with letters or numbers.':'Elige un nombre o título más corto que contenga letras o números.',
   'That filename is already in use.':'Ya existe un archivo con ese nombre.',

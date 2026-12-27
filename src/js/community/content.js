@@ -1,3 +1,4 @@
+import { awardFields } from './content-award-fields.js';
 import { creditFields, editCredit } from './content-credit-fields.js';
 import { mountBody } from './content-body.js';
 import '../dust-wave-admin-shell/multi-item-input-browser.js';
@@ -27,7 +28,7 @@ const magnify=icon('M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6');
 export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
   const $=s=>panel.querySelector(s);
   const request=(path,data)=>client.request(endpoint+path,data?{method:'POST',body:data}:{});
-  const api=hosted?hostedContent(request):request;
+  const api=hosted?hostedContent(request,thumb):request;
   const mode=hosted?t('Website','Sitio web'):t('Local review','Revisión local');
   const tabs=Object.keys(names);
   const labels={posts:t('New film','Nueva película'),news:t('New story','Nueva noticia'),members:t('Add member','Agregar integrante')};
@@ -167,9 +168,10 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
         ${action((f.type==='object'?'add:':'append:')+key,t('Add','Agregar')+' · '+label)}</fieldset>`;
     }
     if(['image','file'].includes(f.type)){
-      return `<div class="asset"><span>${label}</span>${f.type==='image'?image(val):''}<small>${esc(val?.split('/').at(-1))}</small>
-        <div>${action('pick:'+key+':'+f.type,(val?t('Replace','Cambiar'):t('Choose','Elegir'))+' · '+label)}
-        ${val&&!f.required && !/^\d+$/.test(parts(path).at(-1))?action('clear:'+key,t('Clear','Quitar')+' · '+label):''}</div></div>`;
+      const suffix=f.compact?'':' · '+label;
+      return `<div class="asset" role="group" aria-label="${label}"><span>${label}</span>${f.type==='image'?image(val):''}<small>${esc(val?.split('/').at(-1))}</small>
+        <div>${action('pick:'+key+':'+f.type,(val?t('Replace','Cambiar'):t('Choose','Elegir'))+suffix)}
+        ${val&&!f.required && !/^\d+$/.test(parts(path).at(-1))?action('clear:'+key,t('Clear','Quitar')+suffix):''}</div></div>`;
     }
     if(f.type==='boolean')return `<label class="tick"><input type="checkbox" ${attr} ${val?'checked':''}> ${label}</label>`;
     const text=Array.isArray(val)?val.join(', '):val;
@@ -231,6 +233,7 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
         <textarea class="source" spellcheck="false" aria-label="HTML / Markdown ${i+1}" data-key="${prefix}blocks.${i}.text">${esc(text)}</textarea>
         ${action('remove:'+prefix+'blocks:'+i,t('Remove block','Quitar bloque')+' '+(i+1))}</fieldset>`).join('')}</section>`:''}
       ${credits?.html||''}
+      ${credits?awardFields(row,copy,prefix,{field,action,select,t}):''}
       ${extra.length?`<details class="box" ${expanded?'open':''}><summary>${t('Media, sharing and feeds','Medios, enlaces y canales')}</summary>${extra.map(f=>field(f,prefix+f.name)).join('')}</details>`:''}</div>
       <aside><section class="box">${film?`<h2>${t('Both pages','Ambas páginas')}</h2>
         <p class="hint">${t('The date, directors, tags and image apply to both pages. They publish together under Film.','La fecha, la dirección, las etiquetas y la imagen se comparten. Ambas páginas se publican juntas como Película.')}</p>
@@ -324,14 +327,8 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     const policy=`default-src 'none'; img-src ${location.origin} data:; style-src ${location.origin} 'unsafe-inline'; font-src ${location.origin}; form-action 'none'; base-uri 'none'`;
     // Use a sandbox with no script or same-origin access, including for unsaved source.
     function show(page){
-      let html=page.html;
+      const html=page.html;
       $('[data-preview-path]').textContent=result.es?page.url:url;
-      if(hosted){
-        // The private preview has no Eleventy. Use the original for literal site image paths.
-        html=html.replace(/src="\{\{\s*'(\/img\/[\w./-]+\.(?:jpe?g|png))'\s*\|\s*toWebp\s*\}\}"/g,'src="$1"');
-        for(const [path,asset] of Object.entries(values.assets||{}))html=html.replaceAll(path,thumb(asset));
-        html=html.replace(/\/img\/content\/[a-f0-9]{64}\.(jpeg|png|webp)/g,thumb);
-      }
       $('iframe').srcdoc=html.replace(/<(a|button|form|iframe)\b/gi,'<$1 inert').replace(/<head[^>]*>/i,m=>m+`<meta http-equiv="Content-Security-Policy" content="${policy}"><style>a,button,form,iframe{pointer-events:none!important}</style>`);
     }
     if(result.es)$('[data-preview-language]').onchange=e=>show(e.target.value==='es'?result.es:result);
@@ -467,17 +464,21 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
       (section.querySelector('[data-credit="'+at+'"] input')||section.querySelector('[data-do="credit-add:'+key+'"]')).focus();
     }
     if(op==='add'){
-      const list=[...(read(key)||[]),{}];
+      const awards=key==='awards'||key==='es.awards';
+      const target=$('[data-festival]')?.value||'';
+      const result={type:'award'};
+      const item=awards?{target,results:[result]}:key.endsWith('.results')?result:{};
+      const list=[...(read(key)||[]),item];
       set(key,list);editor();
-      $('[data-row="'+key+'.'+(list.length-1)+'"] :is(input,textarea,button)')?.focus();
+      $('[data-row="'+key+'.'+(list.length-1)+'"] :is(input,textarea,select,button)')?.focus();
     }
     if(op==='up'||op==='remove'){
       const list=read(key),n=Number(index);
       if(op==='up')[list[n-1],list[n]]=[list[n],list[n-1]];else list.splice(n,1);
-      if((key==='blocks'||key==='es.blocks')&&!list.length)delete currentPage().blocks;
+      if(['blocks','awards'].includes(parts(key).at(-1))&&!list.length)delete currentPage()[parts(key).at(-1)];
       editor();
       const at=op==='up'?n-1:Math.min(n,list.length-1);
-      ($('[data-row="'+key+'.'+at+'"] :is(input,textarea,button)')||$('[data-do="add:'+key+'"]')||
+      ($('[data-row="'+key+'.'+at+'"] :is(input,textarea,select,button)')||$('[data-do="add:'+key+'"]')||
         $('[data-do="append:'+key+'"]')||$('[data-do=save]'))?.focus();
     }
   }
@@ -500,6 +501,13 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     if(el.dataset.part){
       editCredit(row,currentPage(),el.closest('[data-credits]').dataset.credits,el.closest('[data-credit]').dataset.credit,el.dataset.part,el.value);
       status();return;
+    }
+    if(el.hasAttribute('data-result')){
+      const group=el.closest('.award-result'),optional=el.value==='selection';
+      const input=group.querySelector('input');
+      input.required=!optional;
+      input.pattern=optional?'.*':'.*\\S.*';
+      group.querySelector('span').hidden=!optional;
     }
     const key=el.dataset.key;
     if(key&&key!=='directors')set(key,el.type==='date'&&el.value?el.value+el.dataset.time:el.type==='checkbox'?el.checked:el.type==='number'?(el.value?el.valueAsNumber:null):el.hasAttribute('data-list')?el.value.split(',').map(s=>s.trim()).filter(Boolean):el.value);

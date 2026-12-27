@@ -122,17 +122,26 @@ Older crew entries labeled “Special Thanks” or “Agradecimientos especiales
 appear under thanks automatically. Add new acknowledgments in **Special
 Thanks** to avoid listing anyone twice.
 
-For festival results, edit the linked festival heading and its list or
-paragraphs in **Body** in both languages. Distinguish a selection, a
-nomination and a win. The image stays with that festival. Check the
-desktop and phone previews before publishing.
+#### Awards and festival selections
 
-When adding a festival or changing artwork in source, follow
-`src/posts/long-night.md` and its Spanish counterpart. Use one
-`section` per event inside `.film-awards`, with an H4 and the results.
-Keep blank lines around Markdown. For optional artwork, wrap the copy
-in a div and follow it with a figure. Link each image to the original
-and supply its dimensions and translated alt text. Omit empty sections.
+1. Under **Awards & selections**, choose an existing festival in **Add to** or
+   start a new one. Choose **+ Add result**. For a new festival, enter the
+   event name and year separately. The HTTPS link is optional.
+2. Choose **Award**, **Official selection** or **Nomination**. Enter the
+   category for an award or nomination. Use **+ Another result** when the
+   same festival recognizes the film in more than one category.
+3. To include a laurel or photo, choose an image from the media library or
+   upload one. Describe the image in the language of the page.
+4. Save and preview the draft. Check the results under the correct festival
+   on desktop and mobile. Repeat for the other language. Existing pages
+   publish separately and new films publish as a pair.
+
+The controls show additions in this draft. Once published, edit the
+festival heading, link and result text in **Body**. Existing artwork stays
+in place. Removing a draft entry leaves published results untouched.
+Replacing an already published laurel still requires a source edit.
+
+#### Editing existing credits and project details
 
 In the editor, existing credits appear under their original headings. Editing a section
 updates it in place in the page body. Other sections keep their original

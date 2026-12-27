@@ -53,7 +53,7 @@ function copyJs() {
 }
 async function buildContentModules() {
   await require('esbuild').build({
-    entryPoints: ['workers/community/src/content-name.js','workers/community/src/content-media.js','workers/community/src/content-credits.js'],
+    entryPoints: ['workers/community/src/content-name.js','workers/community/src/content-media.js','workers/community/src/content-credits.js','workers/community/src/content-awards.js'],
     outdir: `${DIR.dev}/js/community`,
     bundle: true,
     format: 'esm',

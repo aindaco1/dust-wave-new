@@ -1,4 +1,5 @@
 import { projectCredits } from '../../../lib/project-credits.mjs';
+import { checkAwards } from './content-awards.js';
 import { checkCredits } from './content-credits.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { sha256BytesHex } from '@dustwave/worker-core/crypto';
@@ -147,6 +148,10 @@ async function editor(request,env,url,actor) {
       filmPages(id,data,false);
     }else if(!discard){
       require(!('es' in data) && !(sha===null && id.startsWith('es/')),'Start a new film from Film projects.',422);
+      if('awards' in data){
+        require(/^(posts|es)\//.test(id),'invalid_fields',422);
+        checkAwards(data.awards);
+      }
       if('credits' in data){
         require(/^(posts|es)\//.test(id),'invalid_fields',422);
         checkCredits(data.credits);

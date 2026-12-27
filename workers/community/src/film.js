@@ -1,3 +1,4 @@
+import { checkAwards } from './content-awards.js';
 import { checkCredits } from './content-credits.js';
 import { startEntry } from './content-name.js';
 import { checkBlock, checkProse } from './blocks.js';
@@ -21,6 +22,8 @@ export function filmPages(id,values,ready=true){
     check(Array.isArray(page.body)&&page.body.length===1,'Check the '+language+' body.');
     checkProse(page.body[0]);
     checkCredits(page.credits);
+    checkAwards(page.awards);
+    check(!page.awards?.some(a=>a.target),'Choose a festival on this page.');
     check(!('issue' in page || 'assets' in page),'Unexpected film fields.');
     if(page.blocks){
       check(Array.isArray(page.blocks)&&page.blocks.length<=20,'Check the content blocks.');
