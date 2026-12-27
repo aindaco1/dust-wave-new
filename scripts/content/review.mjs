@@ -5,6 +5,7 @@ import { filmPages } from '../../workers/community/src/film.js';
 import { renderRegion } from '../../src/js/community/content-prose.js';
 import { bodySections } from './sections.mjs';
 import { readCredits } from './credits.mjs';
+import { applyAwards, festivals } from '../../workers/community/src/content-awards.js';
 import { applyBodyEdits } from '../../workers/community/src/content-credits.js';
 import { checkBlock, checkProse, markdown } from '../../workers/community/src/blocks.js';
 import { digestId } from '../../workers/community/src/import-digest.js';
@@ -119,6 +120,10 @@ export function revise(row,values,staged=new Set(),partial=false) {
   check(values && typeof values==='object' && !Array.isArray(values));
   const changes={};
   for (const [key,value] of Object.entries(values)) {
+    if (key==='awards') {
+      check(kind==='posts'||kind==='es','Festival results belong to project pages.');
+      continue;
+    }
     if (key==='credits') {
       check(kind==='posts'||kind==='es','Credits belong to project pages.');
       continue;
@@ -153,6 +158,7 @@ export function revise(row,values,staged=new Set(),partial=false) {
     }
     body=applyBodyEdits(body,edits,row.credits,values.credits,kind);
   }
+  body=applyAwards(body,values.awards,kind,assets);
   if ('blocks' in values) {
     check(kind!=='members' && Array.isArray(values.blocks) && values.blocks.length<=20);
     const at={start:[],end:[]};
@@ -228,7 +234,7 @@ export function store(directory,staged=new Set()) {
     const {kind,slug,path,sha,values}=row;
     if (create) check(!sha && !saved.values,'This filename is already in use.',409);
     return {id,kind,slug,path,sha,values:saved.values??values,base:values,revision:saved.revision??null,stage:saved.values?'draft':null,
-      credits:row.credits,references:row.references,layout:row.layout,
+      credits:row.credits,festivals:row.credits?festivals(row.doc.body):undefined,references:row.references,layout:row.layout,
       captions:row.regions.map(r=>{
         if(kind!=='digests')return '';
         const caption=row.doc.body.slice(0,r.start).split('<div class="caption">').at(-1);

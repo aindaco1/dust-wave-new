@@ -107,3 +107,16 @@ test('new preview media respects its format and share links must match the provi
     assert.throws(()=>prepare({...job,values:{...job.values,...change}}));
   }
 });
+
+test('festival results on a new bilingual film use the page language and stay in the body',()=>{
+  const job=film();
+  const festival={festival:'Spring',year:'2027',results:[{type:'selection'}]};
+  job.values.awards=[festival];
+  job.values.es.awards=[{...festival,results:[{type:'nomination',detail:'Mejor sonido'}]}];
+  const {source,files}=prepare(job);
+  const en=matter(source),es=matter(files.get('src/es/project/manana-s-sky.md'));
+  assert.equal(en.data.awards,undefined);
+  assert.match(en.content,/### Festival Selections[\s\S]+Official Selection/);
+  assert.match(es.content,/### Nominaciones[\s\S]+Nominación a Mejor sonido/);
+  assert.doesNotMatch(en.content,/Nominación/);
+});

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Film pages group results and laurels by festival. Community editors can add awards, selections and nominations to new or existing projects in either language.
+
 - Corrected Alonso Indacochea’s executive producer credit on both versions of *Long Night*.
 
 - Film pages and Community previews pair characters with actors and roles with crew members. Special Thanks gets its own section, including acknowledgments in older crew lists.
