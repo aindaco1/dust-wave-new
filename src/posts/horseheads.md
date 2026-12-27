@@ -94,16 +94,24 @@ EMT #2 -- Jake Tucker</br>
 Lucky Boy Worker -- Ben Arndt</br>
 Extras -- Alan De Lira-Richards, Alexis Padilla-Perez, Brian Tucker, Collin Luther, Danielle Bateman, Dannely Verduzco, James Rodriguez, Jonah Cipolla, Lainee Humberson, Jeff Humberson, Matthew Atkins, Sam Barber
 
-</br>
-</br>
+<section class="film-awards">
 
-### Awards
+### Festival Selections
 
-[2025 Amarillo Film Festival](https://www.amarillofilmfestival.com/selections)
+<section>
+
+#### [2025 Amarillo Film Festival](https://www.amarillofilmfestival.com/selections)
+
 * Selection, Student Short
 
-[2025 Mindfield Film Festival](https://mindfieldff.com)
+</section>
+
+<section>
+
+#### [2025 Mindfield Film Festival](https://mindfieldff.com)
+
 * Selection, Best New Mexico Short
 
-</br>
-</br>
+</section>
+
+</section>

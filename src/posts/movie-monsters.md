@@ -82,15 +82,30 @@ Not Nancy -- Jacklyn Le</br>
 Director Whatshisname -- Dusty Deen
 
 Extras -- JP Mark, Ginny Leise, Jay Renteria, Gary Shaw, Jordyn Bernicke, Nico Bernicke & Adrian Lopez
-</br>
-</br>
 
-### Awards
+<section class="film-awards">
 
-[2024 Dark Red Film Festival](https://www.darkredhorror.com/drff-2024)
-* Best Production Design -- [Laura Morris](https://www.instagram.com/kissmeimwelsh/)
+### Awards & Festival Selections
 
-[2024 Dive-In Movies Film Fiesta](https://diveinmovies.xyz)
+<section>
+<div>
+
+#### [2024 Dark Red Film Festival](https://www.darkredhorror.com/drff-2024)
+
+* Best Production Design — [Laura Morris](https://www.instagram.com/kissmeimwelsh/)
+
+</div>
+<figure>
+  <a href="/img/stills/darkred2still.png"><img src="{{ '/img/stills/darkred2still.png' | toWebp }}" width="1000" height="667" alt="Dark Red Film Festival laurel" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2024 Dive-In Movies Film Fiesta](https://diveinmovies.xyz)
+
 * Official Selection
-</br>
-</br>
+
+</section>
+
+</section>

@@ -78,12 +78,17 @@ Paul -- John Dewar</br>
 Gerald -- JP
 
 Extras -- Jazzy Zama, Shea Jarjusey, Bailey Grady, Elizabeth Malone, Chelsea Ambrose, Michael Madrigal, Taryn Bernicke
-</br>
-</br>
+
+<section class="film-awards">
 
 ### Awards
 
-[2024 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/albuquerque)
-* Audience Favorite Trailer -- Group C
-</br>
-</br>
+<section>
+
+#### [2024 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/albuquerque)
+
+* Audience Favorite Trailer — Group C
+
+</section>
+
+</section>

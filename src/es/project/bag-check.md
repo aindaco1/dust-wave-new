@@ -73,12 +73,32 @@ Guardia #1 -- James Rodriguez
 Guardia #2 -- Taryn Bernicke
 
 </p>
-<h3>Premios</h3>
-<ul>
-<li>Selección Oficial -- <a href="https://www.peoriafilmfest.com/schedule">2023 Peoria Film Fest</a></li>
-<li>Selección Oficial -- <a href="https://www.sisfafest.com/">2023 SISFA Film Festival</a>
 
-</li>
-</ul>
+<section class="film-awards">
+
+### Selecciones en festivales
+
+<section>
+
+#### [2023 Peoria Film Fest](https://www.peoriafilmfest.com/schedule)
+
+* Selección Oficial
+
+</section>
+
+<section>
+<div>
+
+#### [2023 SISFA Film Festival](https://www.sisfafest.com/)
+
+* Selección Oficial
+
+</div>
+<figure>
+  <a href="/img/bag_check/sisfa.jpg"><img src="{{ '/img/bag_check/sisfa.jpg' | toWebp }}" width="1080" height="1342" alt="Frente al mural del SISFA Film Festival" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>
 
 </div>

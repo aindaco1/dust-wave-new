@@ -63,16 +63,34 @@ Cameraman - Taryn Bernicke</br>
 Sally Sanders - Jacklyn Le</br>
 Jeff Jenkins - Ryan Lewis</br>
 RV Enthusiast - Jay Renteria
-</br>
 
-### Awards
+<section class="film-awards">
 
-[2021 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/en/albuquerque-nm/48hfp/2021)
+### Awards & Festival Selections
+
+<section>
+<div>
+
+#### [2021 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/en/albuquerque-nm/48hfp/2021)
+
 * Best Performance in Comedic Supporting Role - James Rodriguez
 * Audience Award
 * Best Editing
 * Best Directing
 * Best Film
 
-[2022 Albuquerque 48 Hour Film Project Horror Extravaganza](https://www.youtube.com/watch?v=uJXB8tw_jpA) -- Selected for Screening
-</br>
+</div>
+<figure>
+  <a href="/img/mike_mysteries/awards_1.jpg"><img src="{{ '/img/mike_mysteries/awards_1.jpg' | toWebp }}" width="1617" height="1136" alt="The Mike Mysteries team holding their award certificates" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2022 Albuquerque 48 Hour Film Project Horror Extravaganza](https://www.youtube.com/watch?v=uJXB8tw_jpA)
+
+* Selected for Screening
+
+</section>
+
+</section>

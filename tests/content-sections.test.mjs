@@ -70,3 +70,17 @@ test('numbered and legacy HTML lists reopen as one editable block per list',()=>
   bodySections('1. First\n2. Second\n\n<ol><li>One</li><li>Two</li></ol>\n<ul>\n<li>A\n\n</li>\n</ul>',regions);
   assert.deepEqual(regions.map(x=>x.text),['1. First\n2. Second','1. One\n2. Two','- A']);
 });
+
+test('festival details stay editable without changing artwork or the adjacent credits',()=>{
+  for(const kind of ['posts','es']){
+    const row=record(kind+'/long-night'),values=structuredClone(row.values);
+    const events=values.body.filter(s=>s.startsWith('#### '));
+    assert.equal(events.length,2);
+    assert.match(events[1],/alpineiff\.com/);
+    const index=values.body.findIndex(s=>s.includes('LGBTQ+'));
+    assert.ok(index>=0);
+    assert.equal(values.body[index].split('\n').length,2);
+    values.body[index]=values.body[index].replace('LGBTQ+','Updated');
+    assert.equal(revise(row,values),row.source.replace('LGBTQ+','Updated'));
+  }
+});

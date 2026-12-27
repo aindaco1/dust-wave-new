@@ -74,7 +74,8 @@ test('prose and credits can change together, with no HTML, template or protected
   values.credits={cast:[{role:'Lead',name:'A & B'}]};
   const source=revise(row,values);
   assert.ok(source.includes('Revised intro.') && source.includes('A &amp; B'));
-  assert.ok(!source.includes('Benny Lazar') && source.includes('### Crew') && source.includes('### Awards'));
+  assert.ok(!source.includes('Benny Lazar') && source.includes('### Crew') && source.includes('### Festival Selections'));
+  assert.ok(source.endsWith(row.source.slice(row.source.indexOf('<section class="film-awards">'))));
   for(const name of ['','<b>x</b>','{{unsafe}}','x\n### Crew','{% include "x" %}']){
     assert.throws(()=>revise(row,{...values,credits:{cast:[{role:'Role',name}]}}));
   }

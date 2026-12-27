@@ -36,6 +36,12 @@
     "skipToContent": "Skip to main content",
     "languageSwitcher": "Language switcher"
   },
+  "lightbox": {
+    "viewer": "Image viewer",
+    "close": "Close image viewer",
+    "previous": "Previous image",
+    "next": "Next image"
+  },
   "footer": {
     "newsletter": "Newsletter",
     "instagram": "Dust Wave on Instagram",

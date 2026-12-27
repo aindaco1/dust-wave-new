@@ -67,15 +67,20 @@ Rick Greenshock -- JP</br>
 Michelle -- Haraz Divine</br>
 Mike -- Adrian Lopez</br>
 Extras -- James Rodriguez, Jacklyn Le, Taryn Bernicke, Josh Omandam, Matthew Atkins, Owen Kominiak
-</br>
-</br>
+
+<section class="film-awards">
 
 ### Awards
 
-[2025 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/albuquerque)
-* Best Editing -- Jay Renteria
-* Best Cinematography -- Cherrita Thao
-* Best Writing -- James Rodriguez, Matthew Atkins, Taryn Bernicke, Josh Omandam, Jacklyn Le, Adrian Lopez
+<section>
+
+#### [2025 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/albuquerque)
+
+* Best Editing — Jay Renteria
+* Best Cinematography — Cherrita Thao
+* Best Writing — James Rodriguez, Matthew Atkins, Taryn Bernicke, Josh Omandam, Jacklyn Le, Adrian Lopez
 * **Best Film**
-</br>
-</br>
+
+</section>
+
+</section>

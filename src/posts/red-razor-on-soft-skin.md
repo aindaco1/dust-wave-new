@@ -100,30 +100,75 @@ Special Thanks -- Gerri, Michael, and Austin Tumblin, Gung-Gung and Por-Por, She
 
 Benny Lazar -- Jeffrey M. Williams<br>
 Moira Lazar -- Shelley Holt<br>
-Walt McComb -- John Dewar  
+Walt McComb -- John Dewar
 
-### Awards
+<section class="film-awards">
 
-* Official Selection — [Las Cruces International Film Festival (2027)](https://lascrucesfilmfest.com/)
-* Official Selection — [Santa Fe International Film Festival (2026)](https://sfiff.eventive.org/films/6aaadeead5c4f683fead2ad0)
-* Official Selection — Altered Images - Experimental Film and Music Fest (2026)
-* Official Selection — Way OUT West Film Fest (2026)
-* Official Selection — [Anomaly - The Rochester Genre Film Festival (2026)](https://filmfreeway.com/AnomalyFilmFest)
+### Festival Selections
 
-<div class="row row-cols-1 row-cols-md-2 row-cols-xl-5 g-4 align-items-center justify-content-center">
-  <div class="col">
-    <img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" class="img-fluid w-100" width="1080" height="1080" alt="2027 Las Cruces International Film Festival Official Selection laurel" loading="lazy" decoding="async">
-  </div>
-  <div class="col">
-    <img src="{{ '/img/red_razor_on_soft_skin/sfiff-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="2400" height="1800" alt="Santa Fe International Film Festival 2026 Official Selection laurel" loading="lazy" decoding="async">
-  </div>
-  <div class="col">
-    <img src="{{ '/img/red_razor_on_soft_skin/altered-images-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="4958" height="3292" alt="Altered Images - Experimental Film and Music Fest 2026 Official Selection laurel" loading="lazy" decoding="async">
-  </div>
-  <div class="col">
-    <img src="{{ '/img/red_razor_on_soft_skin/way-out-west-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="1735" height="1152" alt="Way OUT West Film Fest 2026 Official Selection laurel" loading="lazy" decoding="async">
-  </div>
-  <div class="col">
-    <img src="{{ '/img/red_razor_on_soft_skin/anomaly-official-selection-2026.png' | toWebp }}" class="img-fluid w-100" width="1735" height="1152" alt="Anomaly - The Rochester Genre Film Festival 2026 Official Selection laurel" loading="lazy" decoding="async">
-  </div>
+<section>
+<div>
+
+#### [Las Cruces International Film Festival (2027)](https://lascrucesfilmfest.com/)
+
+* Official Selection
+
 </div>
+<figure>
+  <a href="/img/news/las-cruces-official-selection-2027.png"><img src="{{ '/img/news/las-cruces-official-selection-2027.png' | toWebp }}" width="1080" height="1080" alt="2027 Las Cruces International Film Festival Official Selection laurel" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+<div>
+
+#### [Santa Fe International Film Festival (2026)](https://sfiff.eventive.org/films/6aaadeead5c4f683fead2ad0)
+
+* Official Selection
+
+</div>
+<figure>
+  <a href="/img/red_razor_on_soft_skin/sfiff-official-selection-2026.png"><img src="{{ '/img/red_razor_on_soft_skin/sfiff-official-selection-2026.png' | toWebp }}" width="2400" height="1800" alt="Santa Fe International Film Festival 2026 Official Selection laurel" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+<div>
+
+#### Altered Images - Experimental Film and Music Fest (2026)
+
+* Official Selection
+
+</div>
+<figure>
+  <a href="/img/red_razor_on_soft_skin/altered-images-official-selection-2026.png"><img src="{{ '/img/red_razor_on_soft_skin/altered-images-official-selection-2026.png' | toWebp }}" width="4958" height="3292" alt="Altered Images - Experimental Film and Music Fest 2026 Official Selection laurel" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+<div>
+
+#### Way OUT West Film Fest (2026)
+
+* Official Selection
+
+</div>
+<figure>
+  <a href="/img/red_razor_on_soft_skin/way-out-west-official-selection-2026.png"><img src="{{ '/img/red_razor_on_soft_skin/way-out-west-official-selection-2026.png' | toWebp }}" width="1735" height="1152" alt="Way OUT West Film Fest 2026 Official Selection laurel" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+<div>
+
+#### [Anomaly - The Rochester Genre Film Festival (2026)](https://filmfreeway.com/AnomalyFilmFest)
+
+* Official Selection
+
+</div>
+<figure>
+  <a href="/img/red_razor_on_soft_skin/anomaly-official-selection-2026.png"><img src="{{ '/img/red_razor_on_soft_skin/anomaly-official-selection-2026.png' | toWebp }}" width="1735" height="1152" alt="Anomaly - The Rochester Genre Film Festival 2026 Official Selection laurel" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>

@@ -97,18 +97,38 @@ Jeanette Aguilar-Harris as Dr. Evelyn Green</br>
 James Clare as Sam</br>
 Kaidin Jarjusey as The Plant</br>
 John Dewar as The Narrator
-</br>
-</br>
 
-### Awards
+<section class="film-awards">
 
-[2025 Santa Fe International Film Festival](https://sfiff.eventive.org/schedule/68cd9c475612c91a57361d7a)
+### Festival Selections
+
+<section>
+<div>
+
+#### [2025 Santa Fe International Film Festival](https://sfiff.eventive.org/schedule/68cd9c475612c91a57361d7a)
+
 * Official Selection
 
-[2025 Horrorigins Film Fest](https://horrorigins.com/index.html)
+</div>
+<figure>
+  <a href="/img/pandoras_greenhouse/sfiff-2025.png"><img src="{{ '/img/pandoras_greenhouse/sfiff-2025.png' | toWebp }}" width="500" height="375" alt="Santa Fe International Film Festival 2025 official selection laurel" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2025 Horrorigins Film Fest](https://horrorigins.com/index.html)
+
 * Official Selection
 
-[2026 West Virginia Mountaineer Short Film Festival](https://www.wvmsff.com/schedule2026/#block-bd87807f26fec3d3d811)
+</section>
+
+<section>
+
+#### [2026 West Virginia Mountaineer Short Film Festival](https://www.wvmsff.com/schedule2026/#block-bd87807f26fec3d3d811)
+
 * Official Selection
-</br>
-</br>
+
+</section>
+
+</section>

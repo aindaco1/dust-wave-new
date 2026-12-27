@@ -66,14 +66,35 @@ el socio de jorge — Jordyn Bernicke
 el hijo de jorge - Jo Indacochea
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://www.youtube.com/watch?v=AwuGuXriOOs">2022 All Hallows' Eve Halloween Short Film Contest</a>
+
+<section class="film-awards">
+
+### Premios
+
+<section>
+<div>
+
+#### [2022 All Hallows' Eve Halloween Short Film Contest](https://www.youtube.com/watch?v=AwuGuXriOOs)
+
 * Mejor muerte
 * Mejor Dirección
-* 1er Lugar</p>
-<p><a href="https://www.youtube.com/watch?v=-WYlCyUylXw">2022 QTCinderella Spooky Halloween Film Festival</a> -- Finalist
+* 1er Lugar
+
+</div>
+<figure>
+  <a href="/img/stills/redpillowwonstill.jpg"><img src="{{ '/img/stills/redpillowwonstill.jpg' | toWebp }}" width="1320" height="1321" alt="Anuncio de los premios de Red Pillow y foto de la ceremonia" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2022 QTCinderella Spooky Halloween Film Festival](https://www.youtube.com/watch?v=-WYlCyUylXw)
+
+* Finalista
 * 10mo lugar
 
-</p>
+</section>
+
+</section>
 
 </div>

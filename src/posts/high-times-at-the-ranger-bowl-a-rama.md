@@ -58,5 +58,22 @@ Behind the Scenes — <a href="https://cherritathaosphotography.pic-time.com/por
 </br>
 
 Special Thanks - <a href="https://allthingsmood.com" target="_blank">MOOD</a> & Allen Hrynick
-</br>
-</br>
+
+<section class="film-awards">
+
+### Nominations
+
+<section>
+<div>
+
+#### [A Night of Misfit Films 2023](https://wefilmfestivals.com/a-night-of-misfit-films-2023)
+
+* Nominated for Best Animated Short
+
+</div>
+<figure>
+  <a href="/img/stills/misfitstill.jpg"><img src="{{ '/img/stills/misfitstill.jpg' | toWebp }}" width="1735" height="1152" alt="A Night of Misfit Films 2023 official selection laurel" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>

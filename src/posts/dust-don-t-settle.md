@@ -38,20 +38,25 @@ Tina Timelord - Producer</br>
 Chelsea Swisher - Associate Producer</br>
 Jeanette Aguilar-Harris - Associate Producer</br>
 Alonso Indacochea - Executive Producer
-</br>
-</br>
+
+<section class="film-awards">
 
 ### Festival Selections
 
+<section>
+<div>
+
 #### [2026 Sovereign Lens Film Festival](https://filmfreeway.com/SOVEREIGNLENS2026)
 
-The **extended teaser version** of _Dust Don't Settle_ is an **Official Selection** of the festival's inaugural edition.
+The **extended teaser version** of *Dust Don't Settle* is an **Official Selection** of the festival's inaugural edition.
 
-<div class="row g-2">
-  <div class="col-12 col-md-6">
-    <img src="{{ '/img/dust_dont_settle/sovereign-lens-official-selection-2026.png' | toWebp }}" class="img-fluid" width="2000" height="2000" alt="2026 Sovereign Lens Film Festival Official Selection laurel for the extended teaser version of Dust Don't Settle" loading="lazy" decoding="async">
-  </div>
 </div>
+<figure>
+  <a href="/img/dust_dont_settle/sovereign-lens-official-selection-2026.png"><img src="{{ '/img/dust_dont_settle/sovereign-lens-official-selection-2026.png' | toWebp }}" width="2000" height="2000" alt="2026 Sovereign Lens Film Festival Official Selection laurel for the extended teaser version of Dust Don't Settle" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>
 
 ## Social Media
 

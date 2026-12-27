@@ -99,14 +99,40 @@ Kaidin Jarjusey como La planta
 John Dewar como El narrador
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://sfiff.eventive.org/schedule/68cd9c475612c91a57361d7a">2025 Santa Fe International Film Festival</a>
-* Selección Oficial</p>
-<p><a href="https://horrorigins.com/index.html">2025 Horrorigins Film Fest</a>
-* Selección Oficial</p>
-<p><a href="https://www.wvmsff.com/schedule2026/#block-bd87807f26fec3d3d811">2026 West Virginia Mountaineer Short Film Festival</a>
+
+<section class="film-awards">
+
+### Selecciones en festivales
+
+<section>
+<div>
+
+#### [2025 Santa Fe International Film Festival](https://sfiff.eventive.org/schedule/68cd9c475612c91a57361d7a)
+
 * Selección Oficial
 
-</p>
+</div>
+<figure>
+  <a href="/img/pandoras_greenhouse/sfiff-2025.png"><img src="{{ '/img/pandoras_greenhouse/sfiff-2025.png' | toWebp }}" width="500" height="375" alt="Laurel de selección oficial de Santa Fe International Film Festival 2025" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2025 Horrorigins Film Fest](https://horrorigins.com/index.html)
+
+* Selección Oficial
+
+</section>
+
+<section>
+
+#### [2026 West Virginia Mountaineer Short Film Festival](https://www.wvmsff.com/schedule2026/#block-bd87807f26fec3d3d811)
+
+* Selección Oficial
+
+</section>
+
+</section>
 
 </div>

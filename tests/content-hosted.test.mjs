@@ -107,6 +107,11 @@ test('hosted importer, block, preview, revision conflicts and explicit approval 
   await wait('dialog .library button');
   assert.ok(await page.$$eval('dialog .library button',buttons=>buttons.every(b=>b.textContent.endsWith('.webm'))));
   await click('close');
+  await click('preview');
+  const preview=await (await wait('iframe')).contentFrame();
+  const laurel=await preview.waitForSelector('.film-awards img',{timeout:6000});
+  assert.equal(await laurel.evaluate(img=>img.getAttribute('src')),'/img/stills/darkredstill.jpg');
+  await click('close');
   await click('back');
   await wait('.tiles.posts');
   await click('entry:posts/tecolote');

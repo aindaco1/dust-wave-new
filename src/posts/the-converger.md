@@ -90,20 +90,25 @@ Gee -- Gary Shaw</br>
 Hands -- JP</br>
 Julius -- John Dewar</br>
 Gee's Doppelgänger -- Gary Shaw
-</br>
-</br>
+
+<section class="film-awards">
 
 ### Awards
 
-[2023 Albuquerque Horror/Sci-Fi 48 Hour Film Project](https://www.48hourfilm.com/albuquerque/scifi_horror)
-* Best Directing -- Phillip Torres
-* Best Cinematography -- Austin Madrid
-* Best Actress -- Liv Sim
+<section>
+
+#### [2023 Albuquerque Horror/Sci-Fi 48 Hour Film Project](https://www.48hourfilm.com/albuquerque/scifi_horror)
+
+* Best Directing — Phillip Torres
+* Best Cinematography — Austin Madrid
+* Best Actress — Liv Sim
 * Best Acting Ensemble
-* Best Special Effects -- Kaidin Jarjusey
+* Best Special Effects — Kaidin Jarjusey
 * Best Set Design
-* Best Makeup -- Chelsea Swisher
+* Best Makeup — Chelsea Swisher
 * Best Use of Genre
 * **Best Film**
-</br>
-</br>
+
+</section>
+
+</section>

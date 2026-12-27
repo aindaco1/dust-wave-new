@@ -91,14 +91,27 @@ paramédico n.º 1 -- Jake Blatchford
 paramédico n.º 2 -- Jake Tucker
 Trabajador afortunado -- Ben Arndt
 Extras: Alan De Lira-Richards, Alexis Padilla-Pérez, Brian Tucker, Collin Luther, Danielle Bateman, Dannely Verduzco, James Rodriguez, Jonás Cipolla, Lainee Humberson, Jeff Humberson, Matthew Atkins, Sam Barbero</p>
-<p>
-</p>
-<h3>Premios</h3>
-<p><a href="https://www.amarillofilmfestival.com/selections">2025 Amarillo Film Festival</a>
-* Selección, Corto Estudiantil</p>
-<p><a href="https://mindfieldff.com">2025 Mindfield Film Festival</a>
-* Selección, Mejor Cortometraje de Nuevo México</p>
-<p>
-</p>
+
+<section class="film-awards">
+
+### Selecciones en festivales
+
+<section>
+
+#### [2025 Amarillo Film Festival](https://www.amarillofilmfestival.com/selections)
+
+* Selección, Corto Estudiantil
+
+</section>
+
+<section>
+
+#### [2025 Mindfield Film Festival](https://mindfieldff.com)
+
+* Selección, Mejor Cortometraje de Nuevo México
+
+</section>
+
+</section>
 
 </div>

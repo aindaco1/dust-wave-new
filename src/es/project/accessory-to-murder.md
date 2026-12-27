@@ -72,11 +72,24 @@ Mel — Camille Carlson
 Voz del feto — Kaidin Jarjusey
 
 </p>
-<h3>Premios</h3>
-<ul>
-<li>Selección Oficial -- <a href="https://www.darkredhorror.com">2023 Dark Red Horror Film Festival</a>
 
-</li>
-</ul>
+<section class="film-awards">
+
+### Selecciones en festivales
+
+<section>
+<div>
+
+#### [2023 Dark Red Horror Film Festival](https://www.darkredhorror.com)
+
+* Selección Oficial
+
+</div>
+<figure>
+  <a href="/img/stills/darkredstill.jpg"><img src="{{ '/img/stills/darkredstill.jpg' | toWebp }}" width="600" height="400" alt="Laurel de selección oficial de Dark Red Film Festival" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>
 
 </div>

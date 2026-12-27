@@ -79,14 +79,27 @@ Trituradora de zanahorias -- James Rodriguez
 Anciana -- Connie Barrow
 Viejo -- Justin Peach
 Asistentes de Shivá -- Shea Jarjusey, Laura Siân Morris, Alonso Indacochea, Jade Stokes, Josephine Indacochea, Francisco Holscher</p>
-<p>
-</p>
-<h3>Premios</h3>
-<p><a href="https://www.afmxnm.com/afmx-2025-film-selections#comp-md3z6gxv">2025 Albuquerque Film &amp; Music Experience</a>
-* Selección, Corto Narrativo</p>
-<p><a href="https://mindfieldff.com">2025 Mindfield Film Festival</a>
-* Mejor Cortometraje de Nuevo México, Diamante</p>
-<p>
-</p>
+
+<section class="film-awards">
+
+### Premios y selecciones en festivales
+
+<section>
+
+#### [2025 Albuquerque Film & Music Experience](https://www.afmxnm.com/afmx-2025-film-selections#comp-md3z6gxv)
+
+* Selección, Corto Narrativo
+
+</section>
+
+<section>
+
+#### [2025 Mindfield Film Festival](https://mindfieldff.com)
+
+* Mejor Cortometraje de Nuevo México, Diamante
+
+</section>
+
+</section>
 
 </div>
