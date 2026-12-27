@@ -82,16 +82,24 @@ Old Woman -- Connie Barrow</br>
 Old Man -- Justin Peach</br>
 Shiva Attendees -- Shea Jarjusey, Laura Siân Morris, Alonso Indacochea, Jade Stokes, Josephine Indacochea, Francisco Holscher
 
-</br>
-</br>
+<section class="film-awards">
 
-### Awards
+### Awards & Festival Selections
 
-[2025 Albuquerque Film & Music Experience](https://www.afmxnm.com/afmx-2025-film-selections#comp-md3z6gxv)
+<section>
+
+#### [2025 Albuquerque Film & Music Experience](https://www.afmxnm.com/afmx-2025-film-selections#comp-md3z6gxv)
+
 * Selection, Narrative Short
 
-[2025 Mindfield Film Festival](https://mindfieldff.com)
+</section>
+
+<section>
+
+#### [2025 Mindfield Film Festival](https://mindfieldff.com)
+
 * Best New Mexico Short, Diamond
 
-</br>
-</br>
+</section>
+
+</section>

@@ -87,31 +87,66 @@ Snarky Guard — Sarina Alvarez</br>
 Stomping Guard — Adrian Lopez</br>
 Brawler in Line #1 — Taryn Bernicke</br>
 Brawler in Line #2 — James Rodriguez
-</br>
-</br>
 
-### Awards
+<section class="film-awards">
 
-[2022 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/en/albuquerque-nm)
+### Awards & Festival Selections
+
+<section>
+<div>
+
+#### [2022 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/en/albuquerque-nm)
+
 * Audience Award Group C
 * Best Cinematography & Sound
 * Best Performer (John Dewar)
 * 2nd Best Film
 
-[2022 International Manhattan Film Awards](https://www.manhattanfilmawards.art/3rd)
+</div>
+<figure>
+  <a href="/img/la_grima/awards_2.jpg"><img src="{{ '/img/la_grima/awards_2.jpg' | toWebp }}" width="1520" height="1084" alt="The La Grima team with their awards" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2022 International Manhattan Film Awards](https://www.manhattanfilmawards.art/3rd)
+
 * Best U.S. Narrative Short
 
-[2022 Cannes International Shorts](https://www.cannesfestshort.com/2nd)
+</section>
+
+<section>
+
+#### [2022 Cannes International Shorts](https://www.cannesfestshort.com/2nd)
+
 * Best Science Fiction
 
-[November 2022 IndieFest Awards](https://theindiefest.com/)
+</section>
+
+<section>
+
+#### [November 2022 IndieFest Awards](https://theindiefest.com/)
+
 * Best Nature / Environment / Wildlife Film
 * Best Concept
 
-[2023 Colorado Environmental Film Festival](https://ceff.net/)
+</section>
+
+<section>
+
+#### [2023 Colorado Environmental Film Festival](https://ceff.net/)
+
 * Selected for Screening
 
-[2023 Toronto Short Film Festival](https://filmfreeway.com/TorontoShortFilmFestival)
+</section>
+
+<section>
+
+#### [2023 Toronto Short Film Festival](https://filmfreeway.com/TorontoShortFilmFestival)
+
 * Selected for Screening
-</br>
-</br>
+
+</section>
+
+</section>

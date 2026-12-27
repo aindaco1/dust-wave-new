@@ -1,0 +1,83 @@
+// Each festival owns its results and optional artwork. Match the credits program.
+.film-awards {
+  margin-block: var(--heading-space-before);
+  padding-top: var(--heading-space-compact);
+  border-top: 2px solid currentColor;
+  overflow-wrap: anywhere;
+
+  &:last-child { margin-bottom: 0; }
+
+  h3, h4 { text-wrap: balance; }
+  h3 { margin-bottom: var(--heading-space-compact); }
+
+  section {
+    display: grid;
+    align-items: center;
+    gap: 1rem clamp(2rem, 4vw, 4rem);
+    padding-block: clamp(1.25rem, 2.5vw, 2rem);
+    border-bottom: 1px dotted rgba($white, .35);
+  }
+
+  h4 {
+    font-size: clamp(1.2rem, 2.2vw, 1.375rem);
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  h4 a {
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba($white, .6);
+    text-underline-offset: .2em;
+  }
+
+  ul, p {
+    font-size: 1rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  div {
+    display: grid;
+    gap: .7rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  li { margin-left: 0 !important; } // Override the site-wide list indent.
+  li + li { margin-top: .3rem; }
+
+  figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(.5rem, 1.5vw, 1.25rem);
+    margin: 0;
+    min-width: 0;
+  }
+
+  figure a {
+    min-width: 0;
+    max-width: 11rem;
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 8rem;
+    object-fit: contain;
+  }
+
+  @include media-breakpoint-up(md) {
+    section { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    figure { justify-content: flex-end; }
+  }
+}

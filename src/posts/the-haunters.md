@@ -73,15 +73,30 @@ Dr. Rickman -- Ryan Lewis</br>
 Elliot -- Keith Allen</br>
 Gentle Ghost -- Johnny Hoeft</br>
 Lady Ghost -- Jade Stokes</br>
-</br>
-</br>
+
+<section class="film-awards">
 
 ### Awards
 
-[2024 Albuquerque Film Festival](https://albuquerquefilmfestival.com/winners-2024/)
+<section>
+<div>
+
+#### [2024 Albuquerque Film Festival](https://albuquerquefilmfestival.com/winners-2024/)
+
 * **Best Short Film**
 
-[2024 Mindfield Film Festival](https://mindfieldff.com/index.html)
+</div>
+<figure>
+  <a href="/img/news/haunters_abq_film_festival.jpg"><img src="{{ '/img/news/haunters_abq_film_festival.jpg' | toWebp }}" width="1080" height="926" alt="Best Short laurel over a still from The Haunters" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2024 Mindfield Film Festival](https://mindfieldff.com/index.html)
+
 * **[Best Short Film, Platinum Award](https://mindfieldff.com/winnerslive2024.html)**
-</br>
-</br>
+
+</section>
+
+</section>

@@ -86,18 +86,27 @@ julio -- John Dewar
 El doble de Gee -- Gary Shaw
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://www.48hourfilm.com/albuquerque/scifi_horror">2023 Albuquerque Horror/Sci-Fi 48 Hour Film Project</a>
-* Mejor dirección -- Phillip Torres
-* Mejor fotografía -- Austin Madrid
-* Mejor Actriz -- Liv Sim
-* Mejor reparto de actuación
-* Mejores efectos especiales -- Kaidin Jarjusey
-* Mejor escenografía
-* Mejor maquillaje -- Chelsea Swisher
-* Mejor uso del género
-* <strong>Mejor Película</strong>
 
-</p>
+<section class="film-awards">
+
+### Premios
+
+<section>
+
+#### [2023 Albuquerque Horror/Sci-Fi 48 Hour Film Project](https://www.48hourfilm.com/albuquerque/scifi_horror)
+
+* Mejor dirección — Phillip Torres
+* Mejor fotografía — Austin Madrid
+* Mejor Actriz — Liv Sim
+* Mejor reparto de actuación
+* Mejores efectos especiales — Kaidin Jarjusey
+* Mejor escenografía
+* Mejor maquillaje — Chelsea Swisher
+* Mejor uso del género
+* **Mejor Película**
+
+</section>
+
+</section>
 
 </div>

@@ -55,14 +55,28 @@ Bagel pagano -- Adrian Lopez
 Mesero -- Taryn Bernicke
 
 </p>
-<h3>Premios</h3>
-<p><a href="http://abq.mindfieldfilmfest.com">2022 Mindfield Film Festival</a>
-* <a href="http://abq.mindfieldfilmfest.com/winnerslive2022.html">Best New Mexico Short, Bronze Award</a>. Proyectado el 26 de agosto de 2022 en The Guild Cinema en Albuquerque, Nuevo México.
-* Mejor producción de Nuevo México - <a href="http://abq.mindfieldfilmfest.com/winners.html">May/June 2022.</a>
-<br/></p>
-<p><a href="https://www.facebook.com/events/962621354453918">2022 High Desert Screening</a>
+
+<section class="film-awards">
+
+### Premios y selecciones en festivales
+
+<section>
+
+#### [2022 Mindfield Film Festival](http://abq.mindfieldfilmfest.com)
+
+* [Mejor cortometraje de Nuevo México, premio de bronce](http://abq.mindfieldfilmfest.com/winnerslive2022.html). Proyectado el 26 de agosto de 2022 en The Guild Cinema en Albuquerque, Nuevo México.
+* Mejor producción de Nuevo México - [Mayo/junio de 2022.](http://abq.mindfieldfilmfest.com/winners.html)
+
+</section>
+
+<section>
+
+#### [2022 High Desert Screening](https://www.facebook.com/events/962621354453918)
+
 * Selección Oficial. Proyectado el 13 de agosto de 2022 en el Centro Cultural South Broadway en Albuquerque, Nuevo México.
 
-</p>
+</section>
+
+</section>
 
 </div>

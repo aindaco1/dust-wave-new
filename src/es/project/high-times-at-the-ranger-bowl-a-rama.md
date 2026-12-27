@@ -62,4 +62,23 @@ Entre bastidores — <a href="https://cherritathaosphotography.pic-time.com/port
 
 </p>
 
+<section class="film-awards">
+
+### Nominaciones
+
+<section>
+<div>
+
+#### [A Night of Misfit Films 2023](https://wefilmfestivals.com/a-night-of-misfit-films-2023)
+
+* Nominación a mejor cortometraje de animación
+
+</div>
+<figure>
+  <a href="/img/stills/misfitstill.jpg"><img src="{{ '/img/stills/misfitstill.jpg' | toWebp }}" width="1735" height="1152" alt="Laurel de selección oficial de A Night of Misfit Films 2023" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>
+
 </div>

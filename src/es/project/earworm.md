@@ -76,10 +76,19 @@ gerald -- JP</p>
 <p>Extras -- Jazzy Zama, Shea Jarjusey, Bailey Grady, Elizabeth Malone, Chelsea Ambrose, Michael Madrigal, Taryn Bernicke
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://www.48hourfilm.com/albuquerque">2024 Albuquerque 48 Hour Film Project</a>
-* Tráiler favorito del público -- Group C
 
-</p>
+<section class="film-awards">
+
+### Premios
+
+<section>
+
+#### [2024 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/albuquerque)
+
+* Tráiler favorito del público — Grupo C
+
+</section>
+
+</section>
 
 </div>

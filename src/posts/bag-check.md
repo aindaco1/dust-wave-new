@@ -74,12 +74,30 @@ Dealer -- Isaiah Aragon</br>
 Customs Agent -- Alonso Indacochea</br>
 Guard #1 -- James Rodriguez</br>
 Guard #2 -- Taryn Bernicke
-</br>
-</br>
 
-### Awards
+<section class="film-awards">
 
-* Official Selection -- [2023 Peoria Film Fest](https://www.peoriafilmfest.com/schedule)
-* Official Selection -- [2023 SISFA Film Festival](https://www.sisfafest.com/)
-</br>
-</br>
+### Festival Selections
+
+<section>
+
+#### [2023 Peoria Film Fest](https://www.peoriafilmfest.com/schedule)
+
+* Official Selection
+
+</section>
+
+<section>
+<div>
+
+#### [2023 SISFA Film Festival](https://www.sisfafest.com/)
+
+* Official Selection
+
+</div>
+<figure>
+  <a href="/img/bag_check/sisfa.jpg"><img src="{{ '/img/bag_check/sisfa.jpg' | toWebp }}" width="1080" height="1342" alt="At the SISFA Film Festival photo wall" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>

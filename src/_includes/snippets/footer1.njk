@@ -463,7 +463,7 @@
 		========================================================================= */
 		(() => {
 		const triggerSelector = '.story-content img';
-		const gallerySelector = '.masonry-gallery, .story-content > .row.g-2:not([id])';
+		const gallerySelector = '.film-awards, .masonry-gallery, .story-content > .row.g-2:not([id])';
 		let lightbox = null;
 		let track = null;
 		let status = null;
@@ -484,7 +484,7 @@
 			lightbox.hidden = true;
 			lightbox.setAttribute('role', 'dialog');
 			lightbox.setAttribute('aria-modal', 'true');
-			lightbox.setAttribute('aria-label', 'Image viewer');
+			lightbox.setAttribute('aria-label', {{ i18n | t(language, 'lightbox.viewer') | safeJsonLd | safe }});
 
 			track = document.createElement('div');
 			track.className = 'image-lightbox__track';
@@ -494,21 +494,21 @@
 			closeButton.className = 'image-lightbox__button image-lightbox__close';
 			closeButton.type = 'button';
 			closeButton.textContent = 'x';
-			closeButton.setAttribute('aria-label', 'Close image viewer');
+			closeButton.setAttribute('aria-label', {{ i18n | t(language, 'lightbox.close') | safeJsonLd | safe }});
 			closeButton.dataset.lightboxClose = 'true';
 
 			prevButton = document.createElement('button');
 			prevButton.className = 'image-lightbox__button image-lightbox__prev';
 			prevButton.type = 'button';
 			prevButton.textContent = '<';
-			prevButton.setAttribute('aria-label', 'Previous image');
+			prevButton.setAttribute('aria-label', {{ i18n | t(language, 'lightbox.previous') | safeJsonLd | safe }});
 			prevButton.dataset.lightboxPrev = 'true';
 
 			nextButton = document.createElement('button');
 			nextButton.className = 'image-lightbox__button image-lightbox__next';
 			nextButton.type = 'button';
 			nextButton.textContent = '>';
-			nextButton.setAttribute('aria-label', 'Next image');
+			nextButton.setAttribute('aria-label', {{ i18n | t(language, 'lightbox.next') | safeJsonLd | safe }});
 			nextButton.dataset.lightboxNext = 'true';
 
 			status = document.createElement('div');
@@ -541,6 +541,16 @@
 
 			document.addEventListener('keydown', (event) => {
 			if (!lightbox || lightbox.hidden) return;
+			if (event.key === 'Tab') {
+				const last = nextButton.getClientRects().length ? nextButton : closeButton;
+				if (event.shiftKey && document.activeElement === track) {
+					event.preventDefault();
+					last.focus();
+				} else if (!event.shiftKey && document.activeElement === last) {
+					event.preventDefault();
+					track.focus();
+				}
+			}
 			if (event.key === 'Escape') closeLightbox();
 			if (event.key === 'ArrowLeft') showSlide(activeIndex - 1);
 			if (event.key === 'ArrowRight') showSlide(activeIndex + 1);
@@ -627,7 +637,7 @@
 			ensureLightbox();
 			const images = getGalleryImages(img);
 			activeIndex = Math.max(0, images.indexOf(img));
-			lastTrigger = img;
+			lastTrigger = img.closest('a') || img;
 
 			track.replaceChildren(...images.map(buildSlide));
 			slides = Array.from(track.children);
@@ -642,7 +652,7 @@
 		}
 
 		document.addEventListener('click', (event) => {
-			const img = event.target.closest(triggerSelector);
+			const img = event.target.closest(triggerSelector) || event.target.closest('.film-awards figure a')?.querySelector('img');
 			if (!img || img.closest('.image-lightbox')) return;
 
 			const link = img.closest('a[href]');

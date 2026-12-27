@@ -72,12 +72,32 @@ Fantasma gentil -- Johnny Hoeft
 dama fantasma -- Jade Stokes
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://albuquerquefilmfestival.com/winners-2024/">2024 Albuquerque Film Festival</a>
-* <strong>Mejor Cortometraje</strong></p>
-<p><a href="https://mindfieldff.com/index.html">2024 Mindfield Film Festival</a>
-* <strong><a href="https://mindfieldff.com/winnerslive2024.html">Best Short Film, Platinum Award</a></strong>
 
-</p>
+<section class="film-awards">
+
+### Premios
+
+<section>
+<div>
+
+#### [2024 Albuquerque Film Festival](https://albuquerquefilmfestival.com/winners-2024/)
+
+* **Mejor Cortometraje**
+
+</div>
+<figure>
+  <a href="/img/news/haunters_abq_film_festival.jpg"><img src="{{ '/img/news/haunters_abq_film_festival.jpg' | toWebp }}" width="1080" height="926" alt="Laurel al mejor cortometraje sobre un fotograma de The Haunters" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2024 Mindfield Film Festival](https://mindfieldff.com/index.html)
+
+* **[Mejor cortometraje, premio de platino](https://mindfieldff.com/winnerslive2024.html)**
+
+</section>
+
+</section>
 
 </div>

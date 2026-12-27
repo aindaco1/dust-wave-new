@@ -66,17 +66,33 @@ Annoyed partner — Ryan Lewis</br>
 George Barrio — Adrian Lopez</br>
 George's partner — Jordyn Bernicke</br>
 George's child - Jo Indacochea
-</br>
-</br>
+
+<section class="film-awards">
 
 ### Awards
 
-[2022 All Hallows' Eve Halloween Short Film Contest](https://www.youtube.com/watch?v=AwuGuXriOOs)
+<section>
+<div>
+
+#### [2022 All Hallows' Eve Halloween Short Film Contest](https://www.youtube.com/watch?v=AwuGuXriOOs)
+
 * Best Kill
 * Best Directing
 * 1st Place
 
-[2022 QTCinderella Spooky Halloween Film Festival](https://www.youtube.com/watch?v=-WYlCyUylXw) -- Finalist
+</div>
+<figure>
+  <a href="/img/stills/redpillowwonstill.jpg"><img src="{{ '/img/stills/redpillowwonstill.jpg' | toWebp }}" width="1320" height="1321" alt="Red Pillow award announcement and ceremony photo" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2022 QTCinderella Spooky Halloween Film Festival](https://www.youtube.com/watch?v=-WYlCyUylXw)
+
+* Finalist
 * 10th Place
-</br>
-</br>
+
+</section>
+
+</section>

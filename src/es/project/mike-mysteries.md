@@ -63,14 +63,36 @@ sally sanders - Jacklyn Le
 jeff jenkins - Ryan Lewis
 Entusiasta de vehículos recreativos - Jay Renteria
 </p>
-<h3>Premios</h3>
-<p><a href="https://www.48hourfilm.com/en/albuquerque-nm/48hfp/2021">2021 Albuquerque 48 Hour Film Project</a>
+
+<section class="film-awards">
+
+### Premios y selecciones en festivales
+
+<section>
+<div>
+
+#### [2021 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/en/albuquerque-nm/48hfp/2021)
+
 * Mejor actuación en papel secundario de comedia - James Rodriguez
 * Premio del Público
 * Mejor Edición
 * Mejor Dirección
-* Mejor Película</p>
-<p><a href="https://www.youtube.com/watch?v=uJXB8tw_jpA">2022 Albuquerque 48 Hour Film Project Horror Extravaganza</a> -- Selected for Screening
-</p>
+* Mejor Película
+
+</div>
+<figure>
+  <a href="/img/mike_mysteries/awards_1.jpg"><img src="{{ '/img/mike_mysteries/awards_1.jpg' | toWebp }}" width="1617" height="1136" alt="El equipo de Mike Mysteries con sus diplomas" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2022 Albuquerque 48 Hour Film Project Horror Extravaganza](https://www.youtube.com/watch?v=uJXB8tw_jpA)
+
+* Seleccionada para proyección
+
+</section>
+
+</section>
 
 </div>

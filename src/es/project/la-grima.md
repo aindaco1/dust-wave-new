@@ -84,24 +84,68 @@ Luchador en la línea n.° 1 — Taryn Bernicke
 Luchador en la línea n.° 2 — James Rodriguez
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://www.48hourfilm.com/en/albuquerque-nm">2022 Albuquerque 48 Hour Film Project</a>
-* Premio del Público Group C
-* Mejor fotografía &amp; sonido
-* Mejor intérprete (John Dewar)
-* 2da Mejor Película</p>
-<p><a href="https://www.manhattanfilmawards.art/3rd">2022 International Manhattan Film Awards</a>
-* Mejor corto narrativo de EE. UU.</p>
-<p><a href="https://www.cannesfestshort.com/2nd">2022 Cannes International Shorts</a>
-* Mejor ciencia ficción</p>
-<p><a href="https://theindiefest.com/">November 2022 IndieFest Awards</a>
-* Mejor película sobre naturaleza / medio ambiente / vida silvestre
-* Mejor concepto</p>
-<p><a href="https://ceff.net/">2023 Colorado Environmental Film Festival</a>
-* Selected for Screening</p>
-<p><a href="https://filmfreeway.com/TorontoShortFilmFestival">2023 Toronto Short Film Festival</a>
-* Selected for Screening
 
-</p>
+<section class="film-awards">
+
+### Premios y selecciones en festivales
+
+<section>
+<div>
+
+#### [2022 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/en/albuquerque-nm)
+
+* Premio del Público Grupo C
+* Mejor fotografía & sonido
+* Mejor intérprete (John Dewar)
+* 2da Mejor Película
+
+</div>
+<figure>
+  <a href="/img/la_grima/awards_2.jpg"><img src="{{ '/img/la_grima/awards_2.jpg' | toWebp }}" width="1520" height="1084" alt="El equipo de La Grima con sus premios" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2022 International Manhattan Film Awards](https://www.manhattanfilmawards.art/3rd)
+
+* Mejor corto narrativo de EE. UU.
+
+</section>
+
+<section>
+
+#### [2022 Cannes International Shorts](https://www.cannesfestshort.com/2nd)
+
+* Mejor ciencia ficción
+
+</section>
+
+<section>
+
+#### [November 2022 IndieFest Awards](https://theindiefest.com/)
+
+* Mejor película sobre naturaleza / medio ambiente / vida silvestre
+* Mejor concepto
+
+</section>
+
+<section>
+
+#### [2023 Colorado Environmental Film Festival](https://ceff.net/)
+
+* Seleccionada para proyección
+
+</section>
+
+<section>
+
+#### [2023 Toronto Short Film Festival](https://filmfreeway.com/TorontoShortFilmFestival)
+
+* Seleccionada para proyección
+
+</section>
+
+</section>
 
 </div>

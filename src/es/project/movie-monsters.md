@@ -83,12 +83,32 @@ Director Cómo se llama -- Dusty Deen</p>
 <p>Extras -- JP Marca, Ginny Leise, Jay Renteria, Gary Shaw, Jordyn Bernicke, Nico Bernicke &amp; Adrian Lopez
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://www.darkredhorror.com/drff-2024">2024 Dark Red Film Festival</a>
-* Mejor diseño de producción -- <a href="https://www.instagram.com/kissmeimwelsh/">Laura Morris</a></p>
-<p><a href="https://diveinmovies.xyz">2024 Dive-In Movies Film Fiesta</a>
+
+<section class="film-awards">
+
+### Premios y selecciones en festivales
+
+<section>
+<div>
+
+#### [2024 Dark Red Film Festival](https://www.darkredhorror.com/drff-2024)
+
+* Mejor diseño de producción — [Laura Morris](https://www.instagram.com/kissmeimwelsh/)
+
+</div>
+<figure>
+  <a href="/img/stills/darkred2still.png"><img src="{{ '/img/stills/darkred2still.png' | toWebp }}" width="1000" height="667" alt="Laurel de Dark Red Film Festival" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+
+#### [2024 Dive-In Movies Film Fiesta](https://diveinmovies.xyz)
+
 * Selección Oficial
 
-</p>
+</section>
+
+</section>
 
 </div>

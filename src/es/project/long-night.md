@@ -79,23 +79,39 @@ sofía - Tatiana O’Brien
 Cheryl - Kim S. Monti
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://wayoutwestfilmfest.com/wp-content/uploads/2025/09/2025-WOWFF-Program-WEB.pdf">2025 Way Out West Film Fest</a>
+
+<section class="film-awards">
+
+### Premios y selecciones en festivales
+
+<section>
+<div>
+
+#### [2025 Way Out West Film Fest](https://wayoutwestfilmfest.com/wp-content/uploads/2025/09/2025-WOWFF-Program-WEB.pdf)
+
 * Selección Oficial
-</p>
-<p><a href="https://alpineiff.com/">2025 Alpine International Film Festival</a>
+
+</div>
+<figure>
+  <a href="/img/long_night/way-out-west.png"><img src="{{ '/img/long_night/way-out-west.png' | toWebp }}" width="1735" height="1152" alt="Laurel de selección oficial de Way OUT West Film Fest 2025" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+<section>
+<div>
+
+#### [2025 Alpine International Film Festival](https://alpineiff.com/)
+
 * Mejor Cortometraje
 * Mejor Película LGBTQ+
-</p>
-<div class="row g-2">
-<div class="col-lg-6 col-md-12 mb-6 mb-lg-0">
-<img alt="Entre bastidores" class="w-100 shadow-1-strong rounded mb-2" src="/img/long_night/alpine-short.png"/>
-<img alt="Entre bastidores" class="w-100 shadow-1-strong rounded mb-2" src="/img/long_night/alpine-lgbtq.png"/>
+
 </div>
-<div class="col-lg-6 mb-6 mb-lg-0">
-<img alt="Entre bastidores" class="w-100 shadow-1-strong rounded mb-2" src="/img/long_night/way-out-west.png"/>
-</div>
-</div>
-<p></p>
+<figure>
+  <a href="/img/long_night/alpine-short.png"><img src="{{ '/img/long_night/alpine-short.png' | toWebp }}" width="1735" height="1152" alt="Laurel al mejor cortometraje de Alpine 2025" loading="lazy" decoding="async"></a>
+  <a href="/img/long_night/alpine-lgbtq.png"><img src="{{ '/img/long_night/alpine-lgbtq.png' | toWebp }}" width="1735" height="1152" alt="Laurel a la mejor película LGBTQ de Alpine 2025" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>
 
 </div>

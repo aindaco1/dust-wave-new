@@ -82,12 +82,26 @@ Polla fantasma -- James Rodriguez
 Extras -- Ryuichiro Morgan, Jordyn Bernicke, Kasha Sanderson &amp; Isaac Guereque
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://www.48hourfilm.com/en/albuquerque-nm">2023 Albuquerque 48 Hour Film Project</a>
+
+<section class="film-awards">
+
+### Premios
+
+<section>
+<div>
+
+#### [2023 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/en/albuquerque-nm)
+
 * Mejor cartel, grupo B
 * Mejor Tráiler, Grupo B
 * Mejor reparto de actuación
 
-</p>
+</div>
+<figure>
+  <a href="/img/gumshoe/awards.jpg"><img src="{{ '/img/gumshoe/awards.jpg' | toWebp }}" width="1080" height="1262" alt="Dos integrantes del equipo de Gumshoe con sus premios" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>
 
 </div>

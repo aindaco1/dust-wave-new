@@ -73,11 +73,22 @@ The Regular — Benjamin Fuller</br>
 Willa — Jade Stokes</br>
 Mel — Camille Carlson</br>
 Voice of the fetus — Kaidin Jarjusey
-</br>
-</br>
 
-### Awards
+<section class="film-awards">
 
-* Official Selection -- [2023 Dark Red Horror Film Festival](https://www.darkredhorror.com)
-</br>
-</br>
+### Festival Selections
+
+<section>
+<div>
+
+#### [2023 Dark Red Horror Film Festival](https://www.darkredhorror.com)
+
+* Official Selection
+
+</div>
+<figure>
+  <a href="/img/stills/darkredstill.jpg"><img src="{{ '/img/stills/darkredstill.jpg' | toWebp }}" width="600" height="400" alt="Dark Red Film Festival official selection laurel" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>

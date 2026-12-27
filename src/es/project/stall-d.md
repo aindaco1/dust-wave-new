@@ -65,13 +65,22 @@ Micro -- Adrian Lopez
 Extras -- James Rodriguez, Jacklyn Le, Taryn Bernicke, Josh Omandam, Matthew Atkins, Owen Kominiak
 
 </p>
-<h3>Premios</h3>
-<p><a href="https://www.48hourfilm.com/albuquerque">2025 Albuquerque 48 Hour Film Project</a>
-* Mejor edición -- Jay Renteria
-* Mejor fotografía -- Cherrita Thao
-* Mejor escritura -- James Rodriguez, Matthew Atkins, Taryn Bernicke, Josh Omandam, Jacklyn Le, Adrian Lopez
-* <strong>Mejor Película</strong>
 
-</p>
+<section class="film-awards">
+
+### Premios
+
+<section>
+
+#### [2025 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/albuquerque)
+
+* Mejor edición — Jay Renteria
+* Mejor fotografía — Cherrita Thao
+* Mejor escritura — James Rodriguez, Matthew Atkins, Taryn Bernicke, Josh Omandam, Jacklyn Le, Adrian Lopez
+* **Mejor Película**
+
+</section>
+
+</section>
 
 </div>

@@ -327,6 +327,8 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
       let html=page.html;
       $('[data-preview-path]').textContent=result.es?page.url:url;
       if(hosted){
+        // The private preview has no Eleventy. Use the original for literal site image paths.
+        html=html.replace(/src="\{\{\s*'(\/img\/[\w./-]+\.(?:jpe?g|png))'\s*\|\s*toWebp\s*\}\}"/g,'src="$1"');
         for(const [path,asset] of Object.entries(values.assets||{}))html=html.replaceAll(path,thumb(asset));
         html=html.replace(/\/img\/content\/[a-f0-9]{64}\.(jpeg|png|webp)/g,thumb);
       }

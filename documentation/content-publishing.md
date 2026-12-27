@@ -122,6 +122,18 @@ Older crew entries labeled “Special Thanks” or “Agradecimientos especiales
 appear under thanks automatically. Add new acknowledgments in **Special
 Thanks** to avoid listing anyone twice.
 
+For festival results, edit the linked festival heading and its list or
+paragraphs in **Body** in both languages. Distinguish a selection, a
+nomination and a win. The image stays with that festival. Check the
+desktop and phone previews before publishing.
+
+When adding a festival or changing artwork in source, follow
+`src/posts/long-night.md` and its Spanish counterpart. Use one
+`section` per event inside `.film-awards`, with an H4 and the results.
+Keep blank lines around Markdown. For optional artwork, wrap the copy
+in a div and follow it with a figure. Link each image to the original
+and supply its dimensions and translated alt text. Omit empty sections.
+
 In the editor, existing credits appear under their original headings. Editing a section
 updates it in place in the page body. Other sections keep their original
 source. Linked credits, custom formatting and department headings stay

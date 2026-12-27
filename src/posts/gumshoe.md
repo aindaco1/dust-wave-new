@@ -84,14 +84,24 @@ One Eye -- Olivia Sim</br>
 Candice -- Sarina Alvarez</br>
 Ghost Dick -- James Rodriguez</br>
 Extras -- Ryuichiro Morgan, Jordyn Bernicke, Kasha Sanderson & Isaac Guereque
-</br>
-</br>
+
+<section class="film-awards">
 
 ### Awards
 
-[2023 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/en/albuquerque-nm)
+<section>
+<div>
+
+#### [2023 Albuquerque 48 Hour Film Project](https://www.48hourfilm.com/en/albuquerque-nm)
+
 * Best Poster, Group B
 * Best Trailer, Group B
 * Best Acting Ensemble
-</br>
-</br>
+
+</div>
+<figure>
+  <a href="/img/gumshoe/awards.jpg"><img src="{{ '/img/gumshoe/awards.jpg' | toWebp }}" width="1080" height="1262" alt="Two members of the Gumshoe team with their awards" loading="lazy" decoding="async"></a>
+</figure>
+</section>
+
+</section>
