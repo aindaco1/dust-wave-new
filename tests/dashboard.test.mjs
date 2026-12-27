@@ -87,6 +87,12 @@ test('shared dashboard keeps workspace boundaries and locale',{timeout:60000},as
   await page.waitForSelector('[data-admin-login]',{visible:true});
   await page.waitForFunction(()=>document.querySelector('[data-admin-status]').textContent.includes('Could not confirm'));
   assert.ok(!requests.some(path=>path.endsWith('/admin/users/save')));
+  const clockRoot=preview.origin+'/shared/dust-wave-platform/packages/worker-core/src/';
+  for(const file of ['date-time.js','timezones.js','index.js']){
+    const asset=await fetch(clockRoot+file);
+    assert.equal(asset.status,file==='index.js'?404:200,file);
+    await asset.body.cancel();
+  }
   await exercisePodcastReview(browser,preview.origin);
   const entry=await readFile('dev/admin/index.html','utf8');
   assert.match(entry,/noindex/);
