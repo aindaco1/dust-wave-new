@@ -1,0 +1,8 @@
+<script type="module">
+  import { turnstileOptions } from '/js/dust-wave-admin-shell/turnstile.js?v=0.34.0';
+  const host = document.querySelector('.cf-turnstile');
+  Object.assign(host.dataset, turnstileOptions(host));
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+  document.head.append(script);
+</script>

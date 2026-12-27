@@ -57,7 +57,9 @@ export async function editFilm({page,click,wait,fit}){
   await fill('summary','A short film');
   await fill('imgAlt','The open sky');
   await page.type('.dw-editor__surface','English story.');
-  await click('language:es');
+  await (await wait('[data-do="language:es"]')).press('Enter');
+  await wait('[data-do="language:es"][aria-pressed="true"]');
+  await wait('[data-key="es.title"]');
   await fill('es.title','El cielo de mañana');
   await fill('es.summary','Un cortometraje');
   await fill('es.imgAlt','El cielo abierto');

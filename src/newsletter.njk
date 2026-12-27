@@ -17,7 +17,7 @@ eleventyComputed:
 
 <div class="container newsletter-page">
   <div class="row justify-content-center">
-    <header class="site-page-heading newsletter-page__heading col-11 col-lg-10 col-xl-9 text-center">
+    <header class="site-page-heading newsletter-page__heading col-12 col-sm-11 col-lg-10 col-xl-9 text-center">
       <p class="newsletter-page__eyebrow">{{ i18n | t(language, "pages.newsletter.eyebrow") }}</p>
       <h1>{{ title }}</h1>
       <p class="lead">{{ i18n | t(language, "pages.newsletter.intro") }}</p>
@@ -32,7 +32,7 @@ eleventyComputed:
       { src: "/img/newsletter/meetup-06.jpg", width: 806, height: 538, alt: i18n | t(language, "pages.newsletter.meetupPhoto6Alt") },
       { src: "/img/newsletter/meetup-07.jpg", width: 805, height: 538, alt: i18n | t(language, "pages.newsletter.meetupPhoto7Alt") }
     ] %}
-    <figure class="newsletter-page__meetup col-11 col-lg-10 col-xl-9" aria-label="{{ i18n | t(language, 'pages.newsletter.meetupGalleryLabel') }}">
+    <figure class="newsletter-page__meetup col-12 col-sm-11 col-lg-10 col-xl-9" aria-label="{{ i18n | t(language, 'pages.newsletter.meetupGalleryLabel') }}">
       <div class="newsletter-page__meetup-grid">
         {% for photo in meetupPhotos %}
           <img
@@ -48,7 +48,7 @@ eleventyComputed:
       <figcaption class="newsletter-page__meetup-caption">{{ i18n | t(language, "pages.newsletter.meetupCaption") }}</figcaption>
     </figure>
 
-    <section class="newsletter-page__panel col-11 col-lg-10 col-xl-9" aria-labelledby="newsletter-form-heading">
+    <section class="newsletter-page__panel col-12 col-sm-11 col-lg-10 col-xl-9" aria-labelledby="newsletter-form-heading">
       <div class="newsletter-page__pitch">
         <p class="newsletter-page__eyebrow">{{ i18n | t(language, "pages.newsletter.highlightsEyebrow") }}</p>
         <h2>{{ i18n | t(language, "pages.newsletter.highlightsHeading") }}</h2>

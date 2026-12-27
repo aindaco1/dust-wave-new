@@ -1827,9 +1827,9 @@ li p { margin-bottom: 0; }
 }
 
 .podcast-checkout__turnstile {
-  min-height: 4rem;
+  width: min(100%, 300px);
+  line-height: 0;
   margin-top: 1.25rem;
-  overflow: auto hidden;
 }
 
 .podcast-checkout__submit {
@@ -2212,11 +2212,11 @@ a:has(button) { text-decoration: none; }
 :-moz-placeholder          { color: grey; }
 
 .contact-form__textarea { min-height: 200px; resize: none; }
-.contact-form__verification, .newsletter-verification [data-contact-challenge] {
+.contact-form__verification, .newsletter-verification [data-contact-challenge], .cf-turnstile {
   width: min(100%, 300px);
   min-width: 0;
 }
-.contact-form__verification { margin-top: 24px; }
+.contact-form__verification { margin-top: 24px; line-height: 0; }
 .contact-form__submit { margin-top: 24px; }
 .contact-form__status { margin-top: 16px; overflow-wrap: anywhere; }
 .contact-form__status:empty { display: none; }
@@ -2597,7 +2597,7 @@ article h2 { width: 60%; }
 
 .newsletter-page__pitch,
 .newsletter-page__signup {
-  padding: clamp(2rem, 4vw, 4rem);
+  padding: clamp(2rem, 4vw, 4rem) clamp(1.25rem, 2.4vw, 2.5rem);
 }
 
 .newsletter-page__pitch {
@@ -2730,7 +2730,8 @@ article h2 { width: 60%; }
 
 @media (max-width: 991.98px) {
   .newsletter-page__panel {
-    grid-template-columns: 1fr;
+    // Let a mounted challenge shrink with the form before its observer remeasures.
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .newsletter-page__signup {
@@ -2750,7 +2751,7 @@ article h2 { width: 60%; }
 
   .newsletter-page__pitch,
   .newsletter-page__signup {
-    padding: 1.75rem 1.35rem;
+    padding: 1.75rem 1rem;
   }
 
   .newsletter-page__pitch h2,
@@ -2767,6 +2768,20 @@ article h2 { width: 60%; }
   .newsletter-page__meetup-photo--7 {
     grid-column: span 1;
     grid-row: span 1;
+  }
+}
+
+// Give the 300px challenge a single row even on a 320px phone.
+@media (max-width: 374.98px) {
+  .newsletter-page__panel {
+    flex: 0 0 100vw;
+    max-width: 100vw;
+    border-inline: 0;
+  }
+
+  .newsletter-page__pitch,
+  .newsletter-page__signup {
+    padding-inline: clamp(.5rem, 50vw - 150px, 1rem);
   }
 }
 
@@ -3572,7 +3587,7 @@ article h2 { width: 60%; }
   margin-block: 1rem;
   min-width: 0;
 
-  [data-contact-challenge] { margin-inline: auto; min-height: 65px; text-align: center; }
+  [data-contact-challenge] { margin-inline: auto; line-height: 0; text-align: center; }
   [data-contact-challenge][hidden] { display: none; }
   [data-contact-retry] {
     min-height: 44px;

@@ -45,7 +45,7 @@ assert.match(
 );
 assert.match(
   script,
-  /size: responsiveTurnstileSize\(turnstileContainer\)/
+  /\.\.\.turnstileOptions\(turnstileContainer\)/
 );
 
 assert.match(script, /\/v1\/shows\/\$\{encodeURIComponent\(slug\)\}/);

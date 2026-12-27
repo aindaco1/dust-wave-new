@@ -1,10 +1,10 @@
 import {
   AdminApiClient as PodcastApiClient,
   AdminApiError as PodcastApiError
-} from "./dust-wave-admin-shell/api-client.js?v=0.33.0";
+} from "./dust-wave-admin-shell/api-client.js?v=0.34.0";
 import {
-  responsiveTurnstileSize
-} from "./dust-wave-admin-shell/turnstile.js?v=0.33.0";
+  turnstileOptions
+} from "./dust-wave-admin-shell/turnstile.js?v=0.34.0";
 import {
   loadPodcastTurnstile,
   resetPodcastTurnstile
@@ -329,7 +329,7 @@ function startPodcastCheckout(rootElement) {
           sitekey: siteKey,
           action: "podcast_subscription_checkout",
           language: pageLanguage,
-          size: responsiveTurnstileSize(turnstileContainer),
+          ...turnstileOptions(turnstileContainer),
           callback: (token) => {
             turnstileToken = token;
             setStatus(status, translate("checkout.verificationComplete"));
