@@ -24,7 +24,12 @@ test('shared dashboard keeps workspace boundaries and locale',{timeout:60000},as
     await page.goto(preview.origin+locale+'/admin/community/');
     await page.evaluate(()=>sessionStorage.setItem('dw:workspace','https://invalid.test/'));
     await page.goto(preview.origin+locale+'/admin/').catch(e=>{if(!e.message.includes('ERR_ABORTED'))throw e;});
-    await page.waitForSelector('[data-admin-login]');
+    await page.waitForSelector('[data-admin-login]',{visible:true});
+    // The production widget waits for a measurable host before adding its iframe.
+    // The local auth fixture leaves this container empty, just as it is at first render.
+    const hostWidth=await page.$eval('[data-admin-login] [data-community-challenge]',el=>el.getBoundingClientRect().width);
+    assert.ok(hostWidth>=150 && hostWidth<=300,'An empty Turnstile host must be measurable');
+    assert.equal(hostWidth===300,width===1440);
     assert.equal(new URL(page.url()).pathname,locale+'/admin/community/');
     assert.equal(await page.$$eval('.dw-bar nav a',els=>els.length),2);
     const colors=await page.$eval('.dw-bar [aria-current]',el=>{

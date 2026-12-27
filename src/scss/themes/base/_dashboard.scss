@@ -53,14 +53,17 @@ body:has(> .dw-bar) {
     max-width:30rem; min-width:0; background:#181818; border:1px solid #383838; border-radius:14px;
     h2 { font-size:1.55rem; letter-spacing:-.035em; margin:0; }
     p { color:#cfcdc8; font-size:1rem; margin:0; }
-    p:empty, [data-community-challenge]:empty { display:none; }
+    p:empty { display:none; }
     form,.podcast-admin__inline-form,label { display:grid; min-width:0; gap:.65rem; }
     label { margin:0; font-size:.9rem; font-weight:600; }
     input { font-size:1rem; min-height:48px; width:100%; padding:.7rem; color:white; border-radius:7px; border:1px solid #686868; background:#0d0d0d; }
     button { min-height:48px; width:100%; border-radius:7px; font:650 .95rem/1.4 Inter,sans-serif; }
     button[type=submit] { background:#f6f1e9; color:#151515; border:0; &:hover { background:white; } }
     .dw-continue { color:#f6f1e9; border:1px solid #888; background:transparent; }
-    [data-community-challenge], .podcast-admin__turnstile { margin-inline:auto; max-width:min(100%,300px); }
+    // Turnstile measures the empty host before rendering its iframe.
+    [data-community-challenge], .podcast-admin__turnstile {
+      width:min(100%,300px); margin-inline:auto; text-align:center;
+    }
   }
   main:has(:is(.community-login,.podcast-admin__auth):not([hidden])) {
     > header,.podcast-admin__header { max-width:30rem; margin:0 auto 1.75rem; }
