@@ -67,8 +67,11 @@ function copyAudioPlayerVendor() {
 function copyThirdPartyNotices() {
   return src('THIRD_PARTY_NOTICES.md').pipe(dest(DIR.dev));
 }
-function copyFormContract() {
-  return src('shared/dust-wave-platform/packages/form-core/src/contract.js', { base: '.' }).pipe(dest(DIR.dev));
+function copyPlatformModules() {
+  return src([
+    'shared/dust-wave-platform/packages/form-core/src/contract.js',
+    'shared/dust-wave-platform/packages/worker-core/src/{date-time,timezones}.js'
+  ], { base: '.' }).pipe(dest(DIR.dev));
 }
 function copySharedAdminShell() {
   return src(
@@ -91,7 +94,7 @@ gulp.task(
     copyAudioPlayerVendor,
     copyThirdPartyNotices,
     copySharedAdminShell,
-    copyFormContract,
+    copyPlatformModules,
     copyImg,
     copyPdf
   )

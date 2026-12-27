@@ -25,6 +25,12 @@ share a row where space allows and stack on phones. Keep touch controls at
 least 44 px tall and phone inputs at least 16 px. The dashboard browser
 test exercises these layouts alongside direct episode review links.
 
+Episode release dates, campaign dates and sponsor previews use the device’s
+time zone. Check the date and offset below the field. When clocks fall back,
+choose which occurrence you want. Pick a different time if the clock skips
+that hour. Leaving a saved time alone or reverting an edit preserves its exact
+instant, including seconds. The API continues to receive UTC timestamps.
+
 ## Ownership and sources of truth
 
 | Owner | Responsibility |

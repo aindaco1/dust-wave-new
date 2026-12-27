@@ -20,7 +20,8 @@ export async function startPreview(port=18796,directory='dev',content,podcasts=f
   async function assets(request) {
     const path=new URL(request.url).pathname;
     if(path==='/')return Response.redirect(origin+'/contact.html');
-    if(!/^\/(?:(?:es\/)?(?:(?:contact|survey|branded-content)\.html|index\.html|admin\/(?:(?:community|podcasts)\/)?(?:index\.html|content\.json))|(?:css|js|fonts|img|shared\/dust-wave-platform\/packages\/form-core\/src)\/[\w./-]+)$/.test(path)) return new Response('Outside the Forms preview',{status:404});
+    const clockAsset=/^\/shared\/dust-wave-platform\/packages\/worker-core\/src\/(?:date-time|timezones)\.js$/.test(path);
+    if(!clockAsset && !/^\/(?:(?:es\/)?(?:(?:contact|survey|branded-content)\.html|index\.html|admin\/(?:(?:community|podcasts)\/)?(?:index\.html|content\.json))|(?:css|js|fonts|img|shared\/dust-wave-platform\/packages\/form-core\/src)\/[\w./-]+)$/.test(path)) return new Response('Outside the Forms preview',{status:404});
     try {
       const body=await readFile(new URL(path.slice(1),root));
       return new Response(body,{headers:{'Content-Type':types[extname(path)]||'application/octet-stream','Cache-Control':'no-store',

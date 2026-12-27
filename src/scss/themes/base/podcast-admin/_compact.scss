@@ -200,3 +200,12 @@ body.podcast-admin-page:has(> .dw-bar) {
     .podcast-admin__clip-actions[data-podcast-show-actions] .btn { flex: 1 1 auto; width: auto; }
   }
 }
+
+.podcast-admin__schedule {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: .375rem;
+  small { font: 400 .8125rem/1.4 Inter, sans-serif; color: #c4bebb; overflow-wrap: anywhere; }
+  select[hidden] { display: none; }
+}
