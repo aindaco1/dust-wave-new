@@ -90,7 +90,8 @@ test('access email failures preserve saved users; retries do not send duplicate 
  assert.deepEqual(one.notifications.sent,[limited.email]);assert.equal(f.messages.length,1);assert(f.messages[0].text.includes('/es/admin/community/#magic-link='));
  const {text,html}=f.messages[0];
  assert.match(html,/<html lang="es"/);
- assert.match(html,/dust-wave-square.png/);
+ assert.match(html,/>Dust Wave<\/div>/);
+ assert.doesNotMatch(html,/<img\b|\bsrc\s*=|url\s*\(|@import/i);
  assert.match(html,/Abrir el panel/);
  assert.ok(html.includes('href="'+text.split('\n\n')[1]+'"'));
  const two=await ok('/admin/users',{user:owner,mode:'production',body:{revision:one.revision,users:one.users}});assert.equal(f.messages.length,1);
@@ -117,6 +118,8 @@ test('English sign-in delivers the Community theme with one unchanged direct URL
  await sendLogin({...f.env,APP_MODE:'production'},superUser.email,'en');
  const {text,html}=f.messages[0];
  assert.match(html,/<html lang="en"/);
+ assert.match(html,/>Dust Wave<\/div>/);
+ assert.doesNotMatch(html,/<img\b|\bsrc\s*=|url\s*\(|@import/i);
  assert.match(html,/Open dashboard/);
  assert.equal(html.match(/href=/g).length,1);
  assert.ok(html.includes('href="'+text.split('\n\n')[1]+'"'));
