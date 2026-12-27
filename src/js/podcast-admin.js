@@ -1,14 +1,14 @@
 import { mountSchedule, readSchedule } from "./podcast-admin-schedule.js";
-import { AdminApiClient, AdminApiError } from "./dust-wave-admin-shell/api-client.js?v=0.33.0";
-import { requestCredentialedBlob, triggerBlobDownload } from "./dust-wave-admin-shell/credentialed-download.js?v=0.33.0";
+import { AdminApiClient, AdminApiError } from "./dust-wave-admin-shell/api-client.js?v=0.34.0";
+import { requestCredentialedBlob, triggerBlobDownload } from "./dust-wave-admin-shell/credentialed-download.js?v=0.34.0";
 import {
   formatBytes,
   formatInteger
 } from "./podcast-admin-formatters.js";
 import { setElementStatus as setStatus } from "./podcast-admin-dom.js";
-import { mountConfirmationDialog } from "./dust-wave-admin-shell/confirmation-dialog.js?v=0.33.0";
-import { mountRichTextEditor } from "./dust-wave-admin-shell/editor.js?v=0.33.0";
-import { markdownToEditorHtml } from "./dust-wave-admin-shell/editor-codec.js?v=0.33.0";
+import { mountConfirmationDialog } from "./dust-wave-admin-shell/confirmation-dialog.js?v=0.34.0";
+import { mountRichTextEditor } from "./dust-wave-admin-shell/editor.js?v=0.34.0";
+import { markdownToEditorHtml } from "./dust-wave-admin-shell/editor-codec.js?v=0.34.0";
 import {
   clipCueSummary,
   emptyTranscript,
@@ -26,7 +26,7 @@ import {
   drawQrCanvas,
   qrSvgMarkup,
   safeMarketingFilename
-} from "./dust-wave-admin-shell/marketing-assets.js?v=0.33.0";
+} from "./dust-wave-admin-shell/marketing-assets.js?v=0.34.0";
 import { mountSavedMarketingLinks } from "./podcast-admin-marketing-links.js";
 import { renderEpisodeCatalog, renderShowCatalog } from "./podcast-admin-catalog.js";
 import { mountEpisodePublishWorkflow } from "./podcast-admin-publish-workflow.js";
@@ -108,9 +108,9 @@ import {
 import { createDirectorySubmissionPacketActions, createDistributionFeedActions } from "./podcast-admin-directory-packet.js";
 import { mountPodcastHelp } from "./podcast-admin-help.js";
 import { mountDashboard } from "./dashboard.js";
-import { PasswordlessAdminSession } from "./dust-wave-admin-shell/passwordless-session.js?v=0.33.0";
-import { mountAccessibleTabs } from "./dust-wave-admin-shell/tabs.js?v=0.33.0";
-import { responsiveTurnstileSize } from "./dust-wave-admin-shell/turnstile.js?v=0.33.0";
+import { PasswordlessAdminSession } from "./dust-wave-admin-shell/passwordless-session.js?v=0.34.0";
+import { mountAccessibleTabs } from "./dust-wave-admin-shell/tabs.js?v=0.34.0";
+import { turnstileOptions } from "./dust-wave-admin-shell/turnstile.js?v=0.34.0";
 import {
   loadPodcastTurnstile,
   resetPodcastTurnstile
@@ -8245,7 +8245,7 @@ function startPodcastAdmin(root) {
         turnstileWidgetId = globalThis.turnstile.render("#podcast-turnstile", {
           sitekey: siteKey,
           action: "podcast_admin_login",
-          size: responsiveTurnstileSize(turnstileContainer),
+          ...turnstileOptions(turnstileContainer),
           callback: (token) => { turnstileToken = token; },
           "expired-callback": () => { turnstileToken = ""; },
           "error-callback": () => { turnstileToken = ""; }

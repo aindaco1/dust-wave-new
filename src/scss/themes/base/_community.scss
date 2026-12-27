@@ -40,7 +40,7 @@
     display: flow-root;
     line-height: 0;
     min-width: 0;
-    max-width: 100%;
+    width: min(100%, 300px);
     margin-bottom: 1.5rem;
   }
 }

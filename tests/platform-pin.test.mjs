@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
-const PLATFORM_COMMIT = 'f8abbd5706e59a89e69d0cdc62f463d9da7ff975';
+const PLATFORM_COMMIT = 'd8fdb413a260dc63e1158dffd100caad18ecc63a';
 function readJson(path) {
   return JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 }
@@ -14,7 +14,7 @@ test('pins the reviewed Platform workspace and current site packages', () => {
   assertConsumerPin({
     root: REPO_ROOT,
     expectedCommit: PLATFORM_COMMIT,
-    packages: { 'design-core': '0.4.0', 'form-core': '0.2.0', 'admin-shell': '0.33.0', 'media-core': '0.7.1', 'site-shell': '0.11.0', 'test-core': '0.9.0', 'worker-core': '0.28.0' },
+    packages: { 'design-core': '0.4.0', 'form-core': '0.2.0', 'admin-shell': '0.34.0', 'media-core': '0.7.1', 'site-shell': '0.11.0', 'test-core': '0.9.0', 'worker-core': '0.28.0' },
     lockfiles: ['community', 'newsletter-subscribe'].map(worker => ({
       path: `workers/${worker}/package-lock.json`,
       packages: { '../../shared/dust-wave-platform/packages/worker-core': '0.28.0' }

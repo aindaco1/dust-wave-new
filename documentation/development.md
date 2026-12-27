@@ -20,8 +20,8 @@ npm ci
 
 Clone with `--recurse-submodules` when possible. Existing checkouts must initialize the recorded `shared/dust-wave-platform` commit before installing or testing; CI pins that gitlink and does not follow the shared repository's moving branch.
 
-The site pins Dust Wave Platform `0.95.0` at
-`f8abbd5706e59a89e69d0cdc62f463d9da7ff975`. An executable contract verifies
+The site pins Dust Wave Platform `0.96.0` at
+`d8fdb413a260dc63e1158dffd100caad18ecc63a`. An executable contract verifies
 that gitlink plus the exact Admin Shell, Media Core, Site Shell, Test Core and Community Worker Core
 versions. Dust Wave retains its content, templates, Podcast UI policy, Newsletter
 Worker credentials, Pages deployment, and independent one-commit rollback.
@@ -31,7 +31,7 @@ enhances them with responsive controls, native sharing and a Mastodon picker.
 The site owns local translations, typography, the clean public URL and the
 optional remembered server. Static destinations still work without JavaScript.
 
-The site consumes Admin Shell `0.33.0` for video links and filename previews in Community
+The site consumes Admin Shell `0.34.0` for video links and filename previews in Community
 and for Podcast admin browser assets and Media Core `0.7.1` as an exact package dependency for media
 contracts. The Community Worker uses Worker Core `0.28.0` for event-time
 classification and strict Turnstile checks on Contact. It does not inherit Pool, Store, or Podcast routes, data, sessions,
@@ -133,7 +133,13 @@ The secret belongs only in Formspree's provider settings, never in site source.
 See [Formspree's Turnstile guide](https://help.formspree.io/articles/form-and-project-settings/protecting-your-forms-with-cloudflare-turnstile).
 
 The form reuses `src/js/turnstile.js` (also exposed through the existing Podcast
-loader exports) and Platform's responsive widget sizing. Submission stays disabled
+loader exports) and Platform’s `turnstileOptions`. The newsletter, Community,
+Podcasts and the legacy form fallbacks use the same interaction-only setting.
+Verification runs in the background. Keep the host at most 300 CSS pixels wide
+with no reserved height. If the visitor needs to interact, Cloudflare displays
+its horizontal challenge where it fits and the narrow version below 300 pixels.
+The newsletter panel runs edge to edge below 375 pixels so the checkbox still fits
+at 320. Test a resize across 300, 320 and 375 pixels. Submission stays disabled
 until JavaScript and verification are ready. Failed requests preserve entered
 text; a lost response is reported as uncertain delivery and never automatically
 retried. Loading copy clears when the widget mounts, before visitor verification.

@@ -1,5 +1,5 @@
 import { loadTurnstile } from './turnstile.js';
-import { responsiveTurnstileSize } from './dust-wave-admin-shell/turnstile.js';
+import { turnstileOptions } from './dust-wave-admin-shell/turnstile.js';
 
 export function initVerifiedForm(form, { loadChallenge = loadTurnstile, adapter }) {
   const copy = adapter.copy;
@@ -22,18 +22,18 @@ export function initVerifiedForm(form, { loadChallenge = loadTurnstile, adapter 
 
   function render() {
     if (!api || busy || completed || challenge.getBoundingClientRect().width <= 0) return;
-    const nextSize = responsiveTurnstileSize(challenge);
-    if (widget !== undefined && nextSize === size) return;
+    const options = turnstileOptions(challenge);
+    if (widget !== undefined && options.size === size) return;
     token = '';
     updateButton();
     if (widget !== undefined) api.remove(widget);
-    size = nextSize;
+    size = options.size;
     widget = api.render(challenge, {
       sitekey: challenge.dataset.sitekey,
       action: adapter.action,
       theme: adapter.theme || 'dark',
       language: form.ownerDocument.documentElement.lang,
-      size,
+      ...options,
       callback(value) {
         if (completed) return;
         token = value;

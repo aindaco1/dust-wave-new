@@ -1,5 +1,5 @@
 import { AdminApiClient } from '../dust-wave-admin-shell/api-client.js';
-import { responsiveTurnstileSize } from '../dust-wave-admin-shell/turnstile.js';
+import { turnstileOptions } from '../dust-wave-admin-shell/turnstile.js';
 
 export const API='/api/community/v1';
 export const language=document.documentElement.lang==='es'?'es':'en';
@@ -28,14 +28,14 @@ export async function mountChallenge(root,config,action){
   let token='',widget,size,destroyed=false;
   const render=()=>{
     if(destroyed||root.getBoundingClientRect().width<=0)return;
-    const nextSize=responsiveTurnstileSize(root);
-    if(nextSize===size)return;
+    const options=turnstileOptions(root);
+    if(options.size===size)return;
     // Flexible widgets have a minimum width. Recreate only when crossing the
     // shared compact threshold, including after rotation or resizing a window.
     token='';
     if(widget!==undefined)globalThis.turnstile.remove(widget);
-    size=nextSize;
-    widget=globalThis.turnstile.render(root,{sitekey:config.siteKey,action,theme:'auto',size,language,
+    size=options.size;
+    widget=globalThis.turnstile.render(root,{sitekey:config.siteKey,action,theme:'auto',...options,language,
       callback:value=>{token=value;},'expired-callback':()=>{token='';},'error-callback':()=>{token='';}});
   };
   render();

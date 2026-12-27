@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import nunjucks from 'nunjucks';
 import puppeteer from 'puppeteer';
+import * as sass from 'sass';
 
 const root = new URL('../', import.meta.url);
 const renderer = new nunjucks.Environment(new nunjucks.FileSystemLoader(fileURLToPath(new URL('src/_includes', root))), { autoescape: true });
@@ -41,11 +42,27 @@ for (const language of ['en', 'es']) {
         });
         await page.goto('https://example.test/');
         await page.setViewport({ width:language==='es'?300:1100, height:800 });
-        await page.setContent(renderer.renderString(id.startsWith('popup') ? '<div id="popup">' + form + '</div>' : form, { language, es: language === 'es', i18n, projectSignup: id === 'big-sword-signup' ? 'big-sword' : '' }));
+        const checkLayout = id === 'newsletter-subscribe-form' && language === 'en';
+        const panel = checkLayout && source.match(/<section class="newsletter-page__panel [^"]+"/)[0];
+        const content = checkLayout
+          ? `<main class="container newsletter-page"><div class="row justify-content-center">${panel}><div></div><div class="newsletter-page__signup">${form}</div></section></div></main>`
+          : form;
+        await page.setContent(renderer.renderString(id.startsWith('popup') ? '<div id="popup">' + form + '</div>' : content, { language, es: language === 'es', i18n, projectSignup: id === 'big-sword-signup' ? 'big-sword' : '' }));
+        if (checkLayout) {
+          await page.addStyleTag({content: sass.compile(fileURLToPath(new URL('src/scss/theme.scss', root)), {logger: sass.Logger.silent}).css});
+          await page.setViewport({width: 1440, height: 900});
+        }
         await page.evaluate(() => {
           window.requests = [];
           window.turnstile = {
-            render(node, options) { window.widget = options; return 'challenge'; },
+            render(node, options) {
+              window.widget = options;
+              const frame = document.createElement('iframe');
+              frame.style.cssText = 'border:0;display:block;' + (options.size === 'compact'
+                ? 'width:150px;height:140px' : 'width:100%;min-width:300px;height:65px');
+              node.replaceChildren(frame);
+              return 'challenge';
+            },
             reset() { window.widget.callback('fresh'); }, remove() {}
           };
           window.fetch = (url, init) => {
@@ -61,8 +78,20 @@ for (const language of ['en', 'es']) {
         if (id !== 'big-sword-signup') {
           await page.waitForFunction(() => window.widget, { timeout:4000 });
           assert.equal(await page.$eval('[type="submit"]', el=>el.disabled),true);
-          assert.deepEqual(await page.evaluate(()=>[widget.action,widget.size,widget.theme]),
-            ['newsletter',language==='es'?'compact':'flexible',id.startsWith('popup')?'light':'dark']);
+          assert.deepEqual(await page.evaluate(()=>[widget.action,widget.size,widget.theme,widget.appearance]),
+            ['newsletter',language==='es'?'compact':'flexible',id.startsWith('popup')?'light':'dark','interaction-only']);
+          if (checkLayout) {
+            for (const width of [300, 320, 342, 360, 375, 390, 1440]) {
+              await page.setViewport({width, height: 844});
+              await page.waitForFunction(size => window.widget.size === size, {timeout: 3000}, width < 320 ? 'compact' : 'flexible');
+              assert.ok(await page.evaluate(() => {
+                const frame = document.querySelector('[data-contact-challenge] iframe').getBoundingClientRect();
+                const panel = document.querySelector('.newsletter-page__panel').getBoundingClientRect();
+                return frame.left >= panel.left && frame.right <= panel.right && frame.width <= 300
+                  && document.documentElement.scrollWidth <= innerWidth;
+              }));
+            }
+          }
           await page.evaluate(()=>{ widget.callback('old'); widget['expired-callback'](); });
           assert.equal(await page.$eval('[type="submit"]',el=>el.disabled),true);
           await page.evaluate(()=>widget.callback('ready'));
