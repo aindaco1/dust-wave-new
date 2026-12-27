@@ -104,6 +104,7 @@ import {
   orderDistributionDestinations
 } from "./podcast-admin-distribution-view.js";
 import { createDirectorySubmissionPacketActions, createDistributionFeedActions } from "./podcast-admin-directory-packet.js";
+import { mountPodcastHelp } from "./podcast-admin-help.js";
 import { mountDashboard } from "./dashboard.js";
 import { PasswordlessAdminSession } from "./dust-wave-admin-shell/passwordless-session.js?v=0.30.0";
 import { mountAccessibleTabs } from "./dust-wave-admin-shell/tabs.js?v=0.30.0";
@@ -1221,6 +1222,7 @@ function startPodcastAdmin(root) {
 
   initializeCampaignForm();
   updateAdPlanFields();
+  mountPodcastHelp(root, adminText);
   restoreOrExchange();
 
   async function restoreOrExchange(continueLogin = false) {
@@ -1340,7 +1342,7 @@ function startPodcastAdmin(root) {
     chapterDraftAssistant.setEditable(canEditChapters);
     clipDraftAssistant.setEditable(canEditTranscripts);
     root.querySelector("[data-podcast-session-summary]").textContent =
-      adminText("authenticated", { roles: roles ? ` — ${roles}` : "" });
+      roles || adminText("authenticated", { roles: "" });
     podcastLaunchLab.setAuthorized(isSuperAdmin());
     showCreator.setIdentity(adminIdentity);
     showDeletion.setIdentity(adminIdentity);

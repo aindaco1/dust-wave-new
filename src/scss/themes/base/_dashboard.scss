@@ -34,7 +34,8 @@ body:has(> .dw-bar) {
   .dw-external { margin-block:2rem 0; font-size:.91rem; }
   .dw-external a { color:#c1beb9; }
   .dw-continue-help { text-decoration:underline; }
-  :is([data-admin-logout],[data-podcast-logout],.dw-account button) {
+  // Keep the generated buttons separate so PurgeCSS retains the descendant selector.
+  .dw-account button, :is([data-admin-logout],[data-podcast-logout]) {
     border:1px solid #555; border-radius:8px; background:transparent; color:#ece9e3;
     font:600 .85rem/1.3 Inter,sans-serif; padding:.65rem 1rem; min-height:44px;
     &:hover { border-color:#f6f1e9; background:#252525; }

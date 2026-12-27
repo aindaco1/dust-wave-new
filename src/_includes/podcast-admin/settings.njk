@@ -2,7 +2,7 @@
           <div class="podcast-admin__panel-heading">
             <div>
               <h2>{{ workbench.overview.shows }}</h2>
-              <p>{{ workbench.overview.intro }}</p>
+              <p data-podcast-help>{{ workbench.overview.intro }}</p>
             </div>
             <div class="podcast-admin__heading-actions">
               <button
@@ -41,8 +41,11 @@
                   <label>{{ workbench.common.title }}
                     <input name="title" maxlength="200" autocomplete="off" required>
                   </label>
-                  <label>{{ workbench.overview.urlSlug }}
+                  <div class="podcast-admin__field">
+                    <label for="podcast-new-slug">{{ workbench.overview.urlSlug }}</label>
+                    <p id="podcast-show-create-slug-help" data-podcast-help="podcast-new-slug">{{ workbench.overview.urlSlugHelp }}</p>
                     <input
+                      id="podcast-new-slug"
                       name="slug"
                       maxlength="120"
                       pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -50,9 +53,8 @@
                       spellcheck="false"
                       aria-describedby="podcast-show-create-slug-help"
                       required>
-                  </label>
+                  </div>
                 </div>
-                <p id="podcast-show-create-slug-help" class="podcast-admin__help">{{ workbench.overview.urlSlugHelp }}</p>
                 <div class="podcast-admin__field-grid podcast-admin__field-grid--compact">
                   <label>{{ workbench.overview.primaryLanguage }}
                     <select name="language" required>
@@ -142,13 +144,13 @@
           <div class="podcast-admin__cards" data-podcast-show-cards></div>
           <form class="podcast-admin__form podcast-admin__form--settings" data-podcast-show-form hidden>
             <section
-              class="podcast-admin__field-group podcast-admin__field-group--compact"
+              class="podcast-admin__field-group"
               aria-labelledby="podcast-show-identity-heading">
               <h3 id="podcast-show-identity-heading">{{ workbench.overview.identityGroup }}</h3>
-              <label>{{ workbench.common.title }}
-                <input id="podcast-show-title" name="title" autocomplete="off" required>
-              </label>
-              <div class="podcast-admin__field-grid podcast-admin__field-grid--compact">
+              <div class="podcast-admin__field-grid podcast-admin__field-grid--three">
+                <label>{{ workbench.common.title }}
+                  <input id="podcast-show-title" name="title" autocomplete="off" required>
+                </label>
                 <label>{{ workbench.overview.primaryLanguage }}
                   <select name="language" required>
                     <option value="es">{{ workbench.common.spanish }}</option>
@@ -176,12 +178,14 @@
               class="podcast-admin__field-group"
               aria-labelledby="podcast-show-presentation-heading">
               <h3 id="podcast-show-presentation-heading">{{ workbench.overview.presentationGroup }}</h3>
-              <label>{{ workbench.overview.descriptionSpanish }}
-                <textarea id="podcast-show-description" name="description" rows="4"></textarea>
-              </label>
-              <label>{{ workbench.overview.descriptionEnglish }}
-                <textarea id="podcast-show-description-en" name="descriptionEn" rows="4"></textarea>
-              </label>
+              <div class="podcast-admin__field-grid">
+                <label>{{ workbench.overview.descriptionSpanish }}
+                  <textarea id="podcast-show-description" name="description" rows="3"></textarea>
+                </label>
+                <label>{{ workbench.overview.descriptionEnglish }}
+                  <textarea id="podcast-show-description-en" name="descriptionEn" rows="3"></textarea>
+                </label>
+              </div>
               <label>{{ workbench.overview.artworkUrl }}
                 <input
                   name="artworkUrl"
@@ -278,7 +282,7 @@
             data-podcast-show-prices
             hidden>
             <h3>{{ workbench.overview.priceSettingsHeading }}</h3>
-            <p>{{ workbench.overview.priceSettingsIntro }}</p>
+            <p class="podcast-admin__help">{{ workbench.overview.priceSettingsIntro }}</p>
             <dl
               class="podcast-admin__readiness-evidence"
               data-podcast-show-prices-summary></dl>
@@ -341,7 +345,7 @@
             data-podcast-site-projection
             hidden>
             <h3>{{ workbench.overview.siteProjectionHeading }}</h3>
-            <p>{{ workbench.overview.siteProjectionIntro }}</p>
+            <p class="podcast-admin__help">{{ workbench.overview.siteProjectionIntro }}</p>
             <div class="podcast-admin__billing-actions">
               <button
                 class="btn btn-outline-light"
@@ -425,7 +429,7 @@
             <summary>{{ workbench.overview.advancedTools }}</summary>
             <form class="podcast-admin__form podcast-admin__form--settings" data-podcast-rss-import-form hidden>
               <h3>{{ workbench.overview.importHeading }}</h3>
-              <p>{{ workbench.overview.importIntro }}</p>
+              <p data-podcast-help>{{ workbench.overview.importIntro }}</p>
               <label>{{ workbench.overview.importFeedUrl }}
                 <input name="feedUrl" type="url" inputmode="url" autocomplete="url" required>
               </label>

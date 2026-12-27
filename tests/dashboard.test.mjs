@@ -88,6 +88,35 @@ test('shared dashboard keeps workspace boundaries and locale',{timeout:60000},as
   assert.doesNotMatch(entry,/podcast-admin\.js|community\/admin\.js/);
 });
 
+async function exercisePodcastLayout(page){
+  const trigger='.podcast-admin__episode-context .podcast-help';
+  await page.focus(trigger);
+  await page.waitForSelector('.podcast-tip:not([hidden])',{visible:true});
+  assert.equal(await page.$eval('#podcast-selected-episode',control=>{
+    const help=document.querySelector('.podcast-tip:not([hidden])');
+    return control.getAttribute('aria-describedby').split(' ').includes(help.id);
+  }),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.$eval(trigger,button=>button.getAttribute('aria-expanded')),'false');
+  assert.equal(await page.$eval('#podcast-embed-code',el=>el.getAttribute('aria-describedby')),
+    'podcast-embed-help podcast-embed-status');
+
+  await page.click('#podcast-tab-settings');
+  await page.waitForSelector('#podcast-show-title',{visible:true});
+  const descriptionsShareRow=()=>page.evaluate(()=>
+    document.querySelector('#podcast-show-description').getBoundingClientRect().top===
+    document.querySelector('#podcast-show-description-en').getBoundingClientRect().top);
+  assert.equal(await descriptionsShareRow(),true);
+  await page.setViewport({width:390,height:844});
+  assert.equal(await descriptionsShareRow(),false);
+  assert.ok(await page.$eval('#podcast-show-title',el=>
+    el.offsetHeight>=44 && parseFloat(getComputedStyle(el).fontSize)>=16));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+  await page.setViewport({width:1440,height:900});
+  await page.click('#podcast-tab-episodes');
+  await page.waitForSelector('#podcast-panel-episodes [data-workflow-step="media"][aria-selected="true"]');
+}
+
 // Route both tabs to fixtures. Never submit a real login or probe a live API.
 async function exercisePodcastReview(browser,origin){
   const page=await browser.newPage(), calls=[];
@@ -118,6 +147,7 @@ async function exercisePodcastReview(browser,origin){
   assert.equal(page.url(),origin+'/admin/podcasts/');
   assert.equal(calls.filter(p=>p==='/v1/admin/auth/exchange').length,1);
   assert.ok(!calls.includes('/v1/admin/session'));
+  await exercisePodcastLayout(page);
   await page.evaluate(()=>{
     const title=document.querySelector('[data-podcast-episode-form] [name=title]');
     title.value='Unsaved';

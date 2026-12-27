@@ -37,6 +37,7 @@ export function mountEpisodePublishWorkflow({
   const title = document.createElement("h2");
   title.textContent = text("publishWorkflowHeading");
   const intro = document.createElement("p");
+  intro.dataset.podcastHelp = "";
   intro.textContent = text("publishWorkflowIntro");
   headingCopy.append(title, intro);
   heading.append(headingCopy);

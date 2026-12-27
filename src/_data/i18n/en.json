@@ -453,7 +453,7 @@
       "email": "Email",
       "sendLink": "Send link",
       "tabs": {
-        "label": "Podcast administration",
+        "label": "Section",
         "overview": "Overview",
         "episodes": "Episodes",
         "production": "Production",
@@ -992,6 +992,7 @@
           "breakdowns": "Qualified-download breakdowns",
           "sponsorReconciliation": "Sponsor delivery reconciliation",
           "refreshSponsors": "Refresh sponsors",
+          "methodologyLabel": "How these metrics are counted",
           "methodology": "Dust Wave analytics v1 is a provisional, first-party method and is not IAB-certified. Qualified downloads use a fixed UTC-day deduplication window and an estimated one-minute byte threshold; engaged plays require 60 seconds in the Dust Wave web player. Completion uses cumulative foreground playback time rather than playhead position.",
           "privacy": "Daily HMAC keys expire after 35 days. Raw IP addresses and user agents are never stored or returned; aggregate rollups are retained for 400 days.",
           "sponsorMethodology": "Qualified sponsor delivery counts only a completed decision slot after a trusted observer confirms delivery of the full snapshotted creative byte threshold."
@@ -1681,7 +1682,8 @@
       "reviewAndPublish": "Review & publish",
       "publishWorkflowHeading": "Publish this episode",
       "publishWorkflowIntro": "Follow one clear path from the episode details to a reviewed release. Technical evidence remains available inside each step.",
-      "publishWorkflowAria": "Episode publishing workflow",
+      "publishWorkflowAria": "Publishing step",
+      "helpFor": "Help for %{label}",
       "productionSectionsAria": "Production section",
       "episodeToolsAria": "Episode tool",
       "productionToolsAria": "Production tool",

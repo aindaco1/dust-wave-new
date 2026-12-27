@@ -453,7 +453,7 @@
       "email": "Correo electrónico",
       "sendLink": "Enviar enlace",
       "tabs": {
-        "label": "Administración de podcasts",
+        "label": "Sección",
         "overview": "Resumen",
         "episodes": "Episodios",
         "production": "Producción",
@@ -992,6 +992,7 @@
           "breakdowns": "Desgloses de descargas calificadas",
           "sponsorReconciliation": "Conciliación de entregas patrocinadas",
           "refreshSponsors": "Actualizar patrocinadores",
+          "methodologyLabel": "Cómo se calculan estas métricas",
           "methodology": "Analítica Dust Wave v1 es un método propio provisional y no cuenta con certificación IAB. Las descargas calificadas usan una ventana fija por día UTC y un umbral estimado de un minuto en bytes; las reproducciones con interacción requieren 60 segundos en el reproductor web de Dust Wave. La finalización usa tiempo acumulado de reproducción en primer plano, no la posición del cabezal.",
           "privacy": "Las claves HMAC diarias vencen después de 35 días. Las direcciones IP y los agentes de usuario sin procesar nunca se almacenan ni se devuelven; los agregados se conservan durante 400 días.",
           "sponsorMethodology": "Una entrega calificada de patrocinador solo cuenta una posición de decisión completada después de que un observador de confianza confirma la entrega del umbral completo de bytes del creativo capturado."
@@ -1681,7 +1682,8 @@
       "reviewAndPublish": "Revisar y publicar",
       "publishWorkflowHeading": "Publicar este episodio",
       "publishWorkflowIntro": "Sigue una ruta clara desde los detalles del episodio hasta un lanzamiento revisado. La evidencia técnica sigue disponible dentro de cada paso.",
-      "publishWorkflowAria": "Flujo de publicación del episodio",
+      "publishWorkflowAria": "Etapa de publicación",
+      "helpFor": "Ayuda para %{label}",
       "productionSectionsAria": "Sección de producción",
       "episodeToolsAria": "Herramienta del episodio",
       "productionToolsAria": "Herramienta de producción",

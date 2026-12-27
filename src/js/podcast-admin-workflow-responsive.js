@@ -16,6 +16,7 @@ export function mountWorkflowResponsiveSelect(root, {
     buttonSelector: "[data-workflow-step]",
     id: "podcast-publish-workflow-section",
     label,
+    labelClass: "visually-hidden",
     optionLabel: workflowOptionLabel,
     tabList,
     value: (button) => button.dataset.workflowStep,
