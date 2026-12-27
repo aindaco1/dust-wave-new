@@ -16,10 +16,13 @@ the former Pages CMS integration. GitHub Pages continues to host the site.
    name. Check the preview before choosing **Continue**. Existing filenames
    stay fixed. A news headline determines the public URL, so check with Alonso
    before changing a published headline.
-2. Edit paragraphs with the formatting toolbar. Existing custom markup,
-   comments, metadata and embeds stay in place. The editor resolves reference
-   links using the definitions in the same document. Relative links start from
-   the public page address. **Insert HTML / Markdown**
+2. In **Body**, select a block to show its toolbar. Use **+** to add
+   a block, the format menu for paragraphs, headings or quotes, and the
+   list buttons for bullets or numbers. The page title is heading 1.
+   Arrows move blocks within a section. The trash button removes a block.
+   Media, custom layouts and credits stay in place. Some HTML fields and
+   Digest captions allow only inline formatting. Linked headings and text
+   use the page’s own references and public address. **Insert HTML / Markdown**
    adds an editable source block before or after the body. Use ordinary
    markup, HTTPS links and privacy-enhanced YouTube or Vimeo embeds. Scripts,
    event handlers, templates and arbitrary styles are blocked. Once published,
@@ -113,7 +116,13 @@ Renames and deletion require source review.
    **Queue both pages** submits the saved pair for a single publication.
    Local review has no queue button.
 
-Existing credits appear under their original headings. Editing a section
+On the film page, Cast and Crew appear side by side on larger screens and
+stack on phones. Each character or role appears with the credited name.
+Older crew entries labeled “Special Thanks” or “Agradecimientos especiales”
+appear under thanks automatically. Add new acknowledgments in **Special
+Thanks** to avoid listing anyone twice.
+
+In the editor, existing credits appear under their original headings. Editing a section
 updates it in place in the page body. Other sections keep their original
 source. Linked credits, custom formatting and department headings stay
 protected. An older draft with changes to a credit paragraph keeps its

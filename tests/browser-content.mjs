@@ -77,6 +77,20 @@ test('private Community content, real previews, reload, staged media and access 
   assert.equal(await page.$eval('#community-content iframe',e=>e.offsetWidth),390);
   await click('close');
   await click('discard');
+  await click('entry:news/big-sword-fantastic-pitches-finalist');
+  await wait('.paper h3');
+  assert.equal(await page.$$eval('.paper h3',h=>h.length),4);
+  assert.equal(await page.$$eval('.paper blockquote',q=>q.length),2);
+  assert.equal(await page.$eval('.paper h3 em',e=>e.textContent),'Big Sword');
+  await page.click('.paper h3');
+  await page.keyboard.press('Home');
+  await page.keyboard.type('Updated. ');
+  await click('save');
+  await wait('[data-do=discard]');
+  await click('back');
+  await click('entry:news/big-sword-fantastic-pitches-finalist');
+  assert.match(await (await wait('.paper h3')).evaluate(h=>h.textContent),/^Updated\. /);
+  await click('discard');
   await click('tab:members');
   await click('entry:members/ben-arndt');
   await wait('[data-key=name]');
@@ -105,6 +119,11 @@ test('private Community content, real previews, reload, staged media and access 
   }
   await click('back');
   await click('entry:posts/dead-ballerina');
+  await wait('.paper h3');
+  assert.equal(await page.$eval('.paper h3',h=>h.textContent),'Awards & Festival Selections');
+  assert.equal(await page.$$eval('.paper h4 a',a=>a.length),4);
+  assert.equal(await page.$$eval('.paper ul li',li=>li.length),3);
+  assert.doesNotMatch(await page.$eval('.paper',e=>e.innerText),/Written by Alonso/);
   const crew='[data-credits=crew]';
   await (await wait(crew+' summary')).click();
   await wait(crew+' [data-credit="2"]');

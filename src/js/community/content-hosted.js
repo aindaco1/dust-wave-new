@@ -1,6 +1,7 @@
+import { renderRegion } from './content-prose.js';
 import { applyBodyEdits } from './content-credits.js';
 import { fieldLabel } from './content-labels.js';
-import { escapeEditorAttribute as esc, renderEditorInlineMarkdown } from '../dust-wave-admin-shell/editor-codec.js';
+import { escapeEditorAttribute as esc, markdownToEditorHtml, renderEditorInlineMarkdown } from '../dust-wave-admin-shell/editor-codec.js';
 
 // Public catalog contains only the immutable Git checkout. Overlay the authorized
 // user's private changes in memory. The publisher reopens Git and validates again.
@@ -56,23 +57,25 @@ export function hostedContent(request) {
     let source=values.issue??row?.source??values.body?.[0]??'';
     const edits=[];
     if(values.body&&row){
-      for(let i=row.regions.length-1;i>=0;i--){
+      for(let i=values.body.length-1;i>=0;i--){
         if(values.body[i]===row.values.body[i])continue;
         const [start,end]=row.regions[i];
-        const text=row.inline.includes(i)?renderEditorInlineMarkdown(values.body[i]):values.body[i];
-        edits.push([start,end,text]);
+        const region={inline:row.inline.includes(i),html:row.layout?.html.includes(i)};
+        edits.push([start,end,renderRegion(values.body[i],region,renderEditorInlineMarkdown,markdownToEditorHtml)]);
       }
     }
-    source=applyBodyEdits(source,edits,row?.credits,values.credits,id.split('/')[0]);
+    const isSpanish=id.startsWith('es/')||url?.startsWith('/es/project/');
+    const projectLanguage=isSpanish?'es':id.startsWith('posts/')?'en':undefined;
+    source=applyBodyEdits(source,edits,row?.credits,values.credits,projectLanguage);
     const at=where=>(values.blocks||[]).filter(b=>b.position===where).map(b=>b.text);
-    const {html}=await request('render',{source:[...at('start'),source,...at('end')].join('\n\n')});
+    const {html}=await request('render',{projectLanguage,source:[...at('start'),source,...at('end')].join('\n\n')});
     const cover=values.img?`<img style="width:100%" src="${esc(values.img)}" alt="">`:'';
     const title=esc(values.title||values.name||'');
     const lang=document.documentElement.lang==='es';
     const label=key=>fieldLabel(catalog.fields[id.split('/')[0]].find(f=>f.name===key)||{label:key},lang);
     const changes=Object.entries(values).filter(([k,v])=>!['issue','blocks','body','assets','credits'].includes(k)&&
       JSON.stringify(v)!==JSON.stringify(row?.values[k])).map(([key,v])=>`<p><strong>${esc(label(key))}</strong> · ${esc(String(typeof v==='object'?JSON.stringify(v):v))}</p>`).join('');
-    return {url:url||row?.url||id,feed:[],html:`<!doctype html><html><head><link rel="stylesheet" href="/css/theme.min.css"><style>main{max-width:52rem;margin:auto;padding:5%}img,iframe{max-width:100%}article{overflow-wrap:anywhere}</style></head><body><main><article><h1>${title}</h1>${cover}${changes}${html}</article></main></body></html>`};
+    return {url:url||row?.url||id,feed:[],html:`<!doctype html><html><head><link rel="stylesheet" href="/css/theme.min.css"><style>main{max-width:52rem;margin:auto;padding:5%}img,iframe{max-width:100%}article{overflow-wrap:anywhere}</style></head><body><main class="site-main"><article><h1>${title}</h1>${cover}${changes}${html}</article></main></body></html>`};
   }
   return async (path,input)=>{
     if(path==='library'){await refresh();return list();}

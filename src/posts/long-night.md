@@ -42,7 +42,7 @@ _Long Night_ is a horror romance short written and directed by the incomparable 
 ### Crew
 
 Written, Directed, and Produced by Bailey Grady</br>
-Executive Producer - Alonso Idacochea</br>
+Executive Producer - Alonso Indacochea</br>
 Producer - Virginia Root</br>
 Assistant Producer - Kaiden Jarjusey</br>
 Assistant Director - Jade Stokes</br>

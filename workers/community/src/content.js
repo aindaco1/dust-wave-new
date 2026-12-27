@@ -1,3 +1,4 @@
+import { projectCredits } from '../../../lib/project-credits.mjs';
 import { checkCredits } from './content-credits.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { sha256BytesHex } from '@dustwave/worker-core/crypto';
@@ -121,9 +122,10 @@ async function editor(request,env,url,actor) {
     return upload(request,env,url.searchParams.has('peaks'));
   }
   if(name==='render'){
-    const {source}=await body(request,384*1024);
+    const {source,projectLanguage}=await body(request,384*1024);
     require(typeof source==='string','invalid_fields',422);
-    return json({html:markdown.render(source)});
+    const html=markdown.render(source);
+    return json({html:projectLanguage==='es'||projectLanguage==='en'?projectCredits(html,projectLanguage):html});
   }
   require(name === 'record','not_found',404);
   const {id,op,revision,sha,data,key} = await body(request,384*1024);

@@ -44,7 +44,7 @@ movieHeading: "Película"
 </p>
 <h3>Equipo</h3>
 <p>Escrita, dirigida y producida por Bailey Grady
-Executive Producer - Alonso Idacochea
+Executive Producer - Alonso Indacochea
 Producer - Virginia Root
 Asistente Producer - Kaiden Jarjusey
 Asistente Director - Jade Stokes

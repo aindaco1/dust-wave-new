@@ -1,4 +1,4 @@
-// The shared editor sees one paragraph at a time, on the admin URL. Resolve
+// The shared editor sees one block at a time, on the admin URL. Resolve
 // document references and relative paths against the public page for display.
 export function editorProse(source,{references={},url},isSafeHref){
   const originals=new Map();
@@ -21,4 +21,12 @@ export function editorProse(source,{references={},url},isSafeHref){
     return link;
   });
   return {value,restore:markdown=>markdown.replace(/\[[^\]\n]+\]\([^)]+\)/g,link=>originals.get(link)??link)};
+}
+
+// Preview and publication share the source contract. Separate top-level HTML
+// blocks so they can be reopened independently after publication.
+export function renderRegion(value,region,inline,rich){
+  if(region.inline)return inline(value);
+  if(!region.html)return value;
+  return rich(value).replace(/(<\/(?:p|h[2-4]|[ou]l)>)(?=<)/g,'$1\n');
 }

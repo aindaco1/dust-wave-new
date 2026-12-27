@@ -1,0 +1,80 @@
+// Project credits inherit the article's type, color and content width.
+.film-credits {
+  display: grid;
+  gap: var(--subheading-space-before) clamp(2rem, 4vw, 4rem);
+  margin-block: var(--heading-space-before);
+  overflow-wrap: anywhere;
+
+  &:first-child { margin-top: 0; }
+  &:last-child { margin-bottom: 0; }
+
+  section {
+    min-width: 0;
+    border-top: 2px solid currentColor;
+    padding-top: var(--heading-space-compact);
+  }
+
+  h3 {
+    margin-bottom: var(--subheading-space-after);
+    text-wrap: balance;
+  }
+
+  dl {
+    margin: 0;
+    padding-block: .65rem;
+    border-bottom: 1px dotted rgba($white, .35);
+    line-height: 1.35;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .15rem .8rem;
+  }
+
+  dt {
+    color: rgba($white, .75);
+    font-size: .9rem;
+    font-weight: $font-weight-normal;
+  }
+
+  dd {
+    margin: 0 0 0 auto;
+    text-align: end;
+    text-wrap: balance;
+    font-size: 1rem;
+    font-weight: $font-weight-bold;
+  }
+
+  p {
+    margin: var(--heading-space-compact) 0 0;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  p:has(> strong:only-child) {
+    margin-top: var(--subheading-space-after);
+    text-transform: uppercase;
+    font-size: .8rem;
+    letter-spacing: .06em;
+  }
+
+  @include media-breakpoint-up(lg) {
+    &:has(> .film-credits__cast):has(> .film-credits__crew) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      align-items: start;
+
+      &:has(> .film-credits__thanks) {
+        grid-template-rows: auto 1fr;
+
+        .film-credits__crew { grid-area: 1 / 2 / 3; }
+      }
+
+      .film-credits__cast dl { display: block; }
+      .film-credits__cast dd {
+        margin-top: .2rem;
+        text-align: start;
+        font-size: $font-size-base;
+      }
+    }
+  }
+}
