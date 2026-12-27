@@ -42,6 +42,32 @@ test('edit, preview, publish, recover an uncertain submission and restore Contac
   }
   const sample='.form-sample';
   await click('Edit form');
+  await admin.waitForSelector('.form-field');
+  // Keep the editing controls in reach at phone widths and next to the preview on desktop.
+  for (const width of [320,390,768,1024,1280]) {
+    await admin.setViewport({width,height:844});
+    const layout=await admin.evaluate(()=>{
+      const box=s=>document.querySelector(s).getBoundingClientRect();
+      return {width:document.documentElement.scrollWidth,
+        top:box('.form-field').top-box('#community-forms').top,
+        columns:box('.form-preview').left>=box('.form-settings').right};
+    });
+    assert.equal(layout.width,width);
+    assert.ok(layout.top<=320,'First question at '+width+'px starts '+layout.top+'px into Forms');
+    assert.equal(layout.columns,width>=992);
+  }
+  await click('Settings');
+  const name='.form-settings input';
+  const title=await admin.$eval(name,n=>n.value);
+  await admin.type(name,'!');
+  await admin.click('#community-tab-meetings');
+  await admin.click('#community-tab-forms');
+  assert.equal(await admin.$eval(name,n=>n.value),title+'!');
+  await admin.focus(name);
+  await admin.keyboard.press('Backspace');
+  assert.equal(await admin.$eval(name,n=>n.value),title);
+  assert.ok(await admin.$$eval('#community-forms button',bs=>bs.find(b=>b.textContent==='Save draft').disabled));
+  await click('Fields');
   await click('+ Add field');
   const inputs=await admin.$$('.form-field[open] .form-pair:first-of-type input');
   assert.equal(inputs.length,2);

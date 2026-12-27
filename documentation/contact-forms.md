@@ -30,6 +30,11 @@ outside this preview.
 
 ## Try the workflow
 
+The editor keeps **Fields**, **Settings** and **Version history** together.
+On phones the **EN** and **ES** links open the public pages. The preview sits
+below the controls. Switching Community tabs keeps your edits. Save before
+reloading or leaving Community.
+
 1. Open **Contact → Edit form**. Expand a field or add an optional question in both languages. Check the English, Spanish and phone previews.
 2. Save a draft. The [English page](http://127.0.0.1:18796/contact.html) and [Spanish page](http://127.0.0.1:18796/es/contact.html) still show the current version. Choose **Publish**, confirm, then refresh the pages. Publication here only changes local D1.
 3. Send a synthetic inquiry. In **Forms → Inbox**, open the entry and expand the local notice. Check its language, original field labels, delivery status and reference. Mark it read, archive it or delete it.

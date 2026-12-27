@@ -103,8 +103,12 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
   }
 
   function pageLink(slot) {
-    return actions(...languages.map(lang=>el('a',ui.open+' · '+lang.toUpperCase()+' ↗',
-      {href:pagePath(slot,lang),target:'_blank',rel:'noopener'})));
+    return actions(...languages.map(lang=>{
+      const text=lang.toUpperCase()+' ↗';
+      const link=el('a','',{href:pagePath(slot,lang),target:'_blank',rel:'noopener','aria-label':ui.open+' · '+text});
+      link.append(el('span',ui.open+' · '),text);
+      return link;
+    }));
   }
 
   function editor(record) {
@@ -116,7 +120,10 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
     const original=available.find(s=>s.form_id===id);
     let slot=record.pending===undefined?original:available.find(s=>s.name===record.pending);
     let previewLanguage=language, expanded=null;
-    const status=el('span',live?ui.version+' '+live+' · '+ui[state]:ui.draft,{class:'form-revision'});
+    const revisionLabel=live?ui.version+' '+live+' · '+ui[state]:ui.draft;
+    const status=el('span',revisionLabel,{class:'form-revision'});
+    const snapshot=()=>JSON.stringify({...draft,include:[...draft.include].sort()});
+    const baseline=snapshot();
     const heading=el('h2',draft.name||ui.new);
     const left=group('form-settings community-form');
     const sample=group('form-sample');
@@ -134,8 +141,10 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
       sample.querySelectorAll('input,textarea').forEach(field=>field.readOnly=true);
     };
     function changed() {
-      dirty=true;save.disabled=false;discard.hidden=false;
-      status.textContent=ui.unsaved;
+      dirty=snapshot()!==baseline;
+      save.disabled=Boolean(id)&&!dirty;
+      discard.hidden=!dirty;
+      status.textContent=dirty?ui.unsaved:revisionLabel;
       heading.textContent=draft.name||ui.new;
       redraw();
     }
@@ -311,8 +320,8 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
       placement.append(labelled(ui.placement,picker),links);
     }
     discard.hidden=true;save.disabled=Boolean(id);
-    page.replaceChildren(toolbar(back(),status),toolbar(heading,header),toolbar(menu,placement),
-      group('form-columns',left,preview));
+    page.replaceChildren(group('form-heading',back(),heading,status,header),
+      group('form-options',menu,placement),group('form-columns',left,preview));
     panes[start]();redraw();
   }
   async function inbox(row,filter={},cursor='') {
