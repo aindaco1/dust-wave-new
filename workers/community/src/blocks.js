@@ -32,6 +32,11 @@ function inspect(node,assets,depth=0){
   for(const child of node.childNodes||[])inspect(child,assets,depth+1);
 }
 
+export function checkProse(value){
+  require(typeof value==='string' && value.length<=24000 &&
+    !/[<>\x00]|\{[%{#]|!\[|(?:javascript|vbscript|data)\s*:|^\s*---/im.test(value),'Use ordinary text and safe links.');
+}
+
 export function checkBlock(text,assets=new Set()){
   require(typeof text==='string'&&text.trim()&&text.length<=180000&&!/\0|\{[{%#]|(?:javascript|vbscript|data)\s*:|<\s*\/?\s*(?:script|style|head|html|body|base|meta|link|form|object|embed|template)\b/i.test(text));
   const html=markdown.render(text);

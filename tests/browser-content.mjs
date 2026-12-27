@@ -1,3 +1,4 @@
+import {editFilm} from './film-editor.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm,readFile} from 'node:fs/promises';
@@ -80,7 +81,9 @@ test('private Community content, real previews, reload, staged media and access 
   await member.waitForSelector('img[src^="data:image/webp"]');
   await click('close');
   await click('discard');
-  await click('tab:posts');
+  await editFilm({page,click,wait,fit});
+  await click('close');
+  await click('discard');
   await click('entry:posts/fronteras');
   await click('entry:es/fronteras-micro-film-festival');
   await wait('[data-do="entry:posts/fronteras"]');
@@ -90,6 +93,11 @@ test('private Community content, real previews, reload, staged media and access 
     {name:'Test owner',email:'owner@example.test',role:'super_admin'},
     {name:'Test admin',email:'admin@example.test',role:'limited_admin'}])).run();
   assert.equal(await page.evaluate(async url=>(await fetch(url)).status,api+'content/library'),404);
+  assert.equal(await page.evaluate(async url=>{
+    const session=await (await fetch(url+'session')).json();
+    return (await fetch(url+'content/save',{method:'POST',headers:{'Content-Type':'application/json','X-Dustwave-CSRF':session.csrfToken},
+      body:JSON.stringify({id:'posts/permission-check',sha:null,revision:null,values:{}})})).status;
+  },api),404);
   assert.deepEqual(errors,[]);
 });
 

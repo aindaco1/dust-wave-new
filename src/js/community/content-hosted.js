@@ -17,8 +17,8 @@ export function hostedContent(request) {
     const [kind,slug]=id.split('/');
     const fresh=!row;
     const pending=draft && draft.state!=='discarded' && !(draft.state==='committed'&&draft.digest===row?.sha);
-    if(create&&(row||pending))throw new Error('That filename is already in use.');
-    if(fresh&&(!/^(news|members)\/[a-z0-9][a-z0-9_-]{0,124}$|^digests\/diy-digest-[1-9]\d{0,5}$/.test(id)||(!create&&!pending)))throw new Error('Unknown entry.');
+    if(create&&(row||pending||(kind==='posts'&&catalog.rows['es/'+slug])))throw new Error('That filename is already in use.');
+    if(fresh&&(!/^(news|members|posts)\/[a-z0-9][a-z0-9_-]{0,124}$|^digests\/diy-digest-[1-9]\d{0,5}$/.test(id)||(!create&&!pending)))throw new Error('Unknown entry.');
     const base=row?.values??(kind==='members'?{slug,column:'left',order:1}:{title:'',body:['']});
     const sha=row?.sha??null;
     return {id,kind,slug,path:'src/'+catalog.roots[kind]+'/'+slug+'.md',inline:[],...row,
@@ -36,13 +36,20 @@ export function hostedContent(request) {
       }else items.set(id,{...items.get(id),id,slug,kind,draft:true,
         title:values.title||values.name||slug,img:values.img,date:values.date,column:values.column||'left',order:values.order});
     }
-    return {items:[...items.values()],media:catalog.media,peaks:catalog.peaks};
+    return {items:[...items.values()],media:catalog.media,peaks:catalog.peaks,filmTags:catalog.filmTags};
   }
   function openIfPresent(id){
     if(!catalog.rows[id]&&drafts.get(id)?.state==='discarded')return null;
     return open(id);
   }
-  async function preview({id,values}){
+  async function preview({id,values},url){
+    if(!url&&!catalog.rows[id]&&id.startsWith('posts/')){
+      const {es,...en}=values;
+      const path='/project/'+id.split('/')[1]+'.html';
+      const english=await preview({id,values:en},path);
+      const spanish=await preview({id,values:{...es,img:en.img,date:en.date}},'/es'+path);
+      return {...english,es:spanish};
+    }
     const row=catalog.rows[id];
     let source=values.issue??row?.source??values.body?.[0]??'';
     if(values.body&&row){
@@ -59,7 +66,7 @@ export function hostedContent(request) {
     const title=esc(values.title||values.name||'');
     const changes=Object.entries(values).filter(([k,v])=>!['issue','blocks','body','assets'].includes(k)&&
       JSON.stringify(v)!==JSON.stringify(row?.values[k])).map(([key,v])=>`<p><strong>${esc(key)}</strong> · ${esc(String(typeof v==='object'?JSON.stringify(v):v))}</p>`).join('');
-    return {url:row?.url||id,feed:[],html:`<!doctype html><html><head><link rel="stylesheet" href="/css/theme.min.css"><style>main{max-width:52rem;margin:auto;padding:5%}img,iframe{max-width:100%}article{overflow-wrap:anywhere}</style></head><body><main><article><h1>${title}</h1>${cover}${changes}${html}</article></main></body></html>`};
+    return {url:url||row?.url||id,feed:[],html:`<!doctype html><html><head><link rel="stylesheet" href="/css/theme.min.css"><style>main{max-width:52rem;margin:auto;padding:5%}img,iframe{max-width:100%}article{overflow-wrap:anywhere}</style></head><body><main><article><h1>${title}</h1>${cover}${changes}${html}</article></main></body></html>`};
   }
   return async (path,input)=>{
     if(path==='library'){await refresh();return list();}

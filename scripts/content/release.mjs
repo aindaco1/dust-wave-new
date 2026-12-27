@@ -5,7 +5,7 @@ import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
-import { check, record, revise, pageFor, library } from './review.mjs';
+import { check, record, documents, pageFor, library, taxonomyPath } from './review.mjs';
 import { checkBlock } from '../../workers/community/src/blocks.js';
 
 const hash=value=>createHash('sha256').update(value).digest('hex');
@@ -32,16 +32,17 @@ export function prepare({id,sha,values}){
   }
   for(const [key,v] of Object.entries(values))if(key!=='assets')visit(v);
   check(uploads.size<=80,'Too many uploads.');
-  const source=revise(row,values,uploads);
+  const files=documents(row,values,uploads);
+  const source=files.get(row.path);
   check(source!==row.source,'Nothing changed.');
-  for(const path of uploads.keys())check(source.includes(path),'Unreferenced media.');
+  for(const path of uploads.keys())check([...files.values()].some(text=>text.includes(path)),'Unreferenced media.');
   if(row.kind!=='members'){
     const url=pageFor({...row,values});
     check(/^\/[a-z0-9/-]+\.html$/.test(url),'Invalid URL.');
     if(row.sha)check(url===pageFor(row),'Review URL changes in source.');
     else check(!library().some(r=>pageFor(record(r.id))===url),'Duplicate URL.');
   }
-  return {source,uploads};
+  return {source,files,uploads};
 }
 
 const endpoint = 'https://dustwave.xyz/api/community/v1/content/publications';
@@ -77,9 +78,9 @@ async function publish() {
   if (commit) digest = hash(execFileSync('git',['show',commit+':'+path]));
   else {
     try {
-      const {source,uploads} = prepare(job);
+      const {source,files:changes,uploads} = prepare(job);
       digest = hash(source);
-      const files = [path];
+      const files = [...changes.keys()];
       for (const [target,image] of uploads) {
         const bytes = Buffer.from(await (await api('?path='+encodeURIComponent(image))).arrayBuffer());
         check(bytes.length<=8388608 && image.endsWith('/'+hash(bytes)+'.'+image.split('.').at(-1)),'Invalid upload.');
@@ -97,7 +98,10 @@ async function publish() {
         writeFileSync(file,bytes,{flag:'wx'});
         files.push(file);
       }
-      writeFileSync(path,source,{flag:job.sha ? 'w':'wx'});
+      for(const [file,text] of changes){
+        writeFileSync(file,text,{flag:job.sha || file===taxonomyPath ? 'w':'wx'});
+      }
+      if(changes.has(taxonomyPath))run('node','--test','tests/project-taxonomy.test.mjs');
       // Suppress build output because diagnostic excerpts can contain unpublished text.
       run('npm','run','build');
       git('add','--',...files);

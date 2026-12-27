@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
-import { store, record, check, revise, pageFor } from './review.mjs';
+import { store, record, check, documents, pageFor, filmTags } from './review.mjs';
 import { startPreview } from '../../workers/community/preview-forms.mjs';
 
 const execute=promisify(execFile);
@@ -18,7 +18,7 @@ export async function render(input,language='en',staged=new Map()) {
   const row=record(input.id,true);
   check(row.sha===input.sha,'Source changed. Reopen this record.',409);
   const files=withAssets(input.values,staged);
-  const source=revise(row,input.values,files);
+  const changes=documents(row,input.values,files);
   const page=pageFor({...row,values:input.values});
   const url=row.kind==='members' && language==='es'?'/es/about.html':page;
   check(/^\/[a-z0-9/-]+\.html$/.test(url),'Check the page title.');
@@ -30,16 +30,19 @@ export async function render(input,language='en',staged=new Map()) {
       await symlink(resolve(item),join(dir,item));
     }
     await cp('.eleventy.js',join(dir,'.eleventy.js'));
-    await writeFile(join(dir,row.path),source);
+    for(const [path,source] of changes)await writeFile(join(dir,path),source);
     // Run only the website renderer, in an isolated directory without service credentials.
     await execute(process.execPath,['node_modules/.bin/eleventy','--quiet'],{
       cwd:dir,timeout:60000,maxBuffer:2**21,env:{PATH:process.env.PATH,ELEVENTY_ENV:'development',
         CONTACT_FORMS:'true',BRANDED_CONTENT_FORMS:'true',SURVEY_FORMS:'true'}
     });
-    let html=await read(dir+'/dev'+url);
-    for(const [path,file] of files) if(html.includes(path)&&!path.endsWith('.json')){
-      const uri='data:image/'+file.split('.').at(-1)+';base64,'+(await readFile(file)).toString('base64');
-      html=html.replaceAll(path,uri);
+    async function output(url){
+      let html=await read(dir+'/dev'+url);
+      for(const [path,file] of files) if(html.includes(path)&&!path.endsWith('.json')){
+        const uri='data:image/'+file.split('.').at(-1)+';base64,'+(await readFile(file)).toString('base64');
+        html=html.replaceAll(path,uri);
+      }
+      return {html,url};
     }
     const feed=[];
     for(const path of ['/feed/feed.xml','/feed/index.xml','/substack-export'+url]){
@@ -47,7 +50,9 @@ export async function render(input,language='en',staged=new Map()) {
       const next=await read(dir+'/dev'+path);
       if (!existsSync('dev'+path) || next!==await read('dev'+path))feed.push(path);
     }
-    return {html,url,feed};
+    const result={...await output(url),feed};
+    if(changes.size>1)result.es=await output(pageFor({kind:'es',slug:row.slug}));
+    return result;
   } finally {await rm(dir,{recursive:true,force:true});}
 }
 
@@ -75,7 +80,7 @@ export function contentService(directory){
     const op=url.pathname.split('/').at(-1);
     try {
       if(request.method==='GET'){
-        if(op==='library')return json({items:drafts.list(),media:[...staged.keys(),...media],peaks:readdirSync('src/peaks').map(n=>'/peaks/'+n)});
+        if(op==='library')return json({items:drafts.list(),filmTags:filmTags(),media:[...staged.keys(),...media],peaks:readdirSync('src/peaks').map(n=>'/peaks/'+n)});
         if(op==='record')return json(drafts.open(url.searchParams.get('id'),url.searchParams.has('create')));
         if(op==='thumb'){
           const image=url.searchParams.get('path');

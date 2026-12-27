@@ -109,7 +109,7 @@ test("The dashboard protects collections with external file contracts", () => {
   const digests = collections.get("digests");
 
   assert.deepEqual(projects.operations, {
-    create: false,
+    create: true,
     rename: false,
     delete: false
   });
@@ -120,10 +120,7 @@ test("The dashboard protects collections with external file contracts", () => {
   });
 
   assert.equal(collections.get("members").filename, "{fields.slug}.md");
-  assert.deepEqual(collections.get("news-regular").filename, {
-    template: "{primary}.md",
-    field: "create"
-  });
+  assert.equal(collections.get("news-regular").filename, "{primary}.md");
 });
 
 test("film fields match the current project frontmatter model", () => {

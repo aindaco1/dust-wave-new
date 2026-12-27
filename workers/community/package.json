@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@dustwave/worker-core": "file:../../shared/dust-wave-platform/packages/worker-core",
+    "@sindresorhus/slugify": "1.1.2",
     "jose": "6.3.1",
     "markdown-it": "14.3.3",
     "parse5": "8.1.1",

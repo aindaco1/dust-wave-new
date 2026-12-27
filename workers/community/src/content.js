@@ -2,6 +2,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { sha256BytesHex } from '@dustwave/worker-core/crypto';
 import { boundedBytes, bodyJson as body, json } from './security.js';
 import { fail } from './domain.js';
+import { filmPages } from './film.js';
 import { importDigest } from './import-digest.js';
 import { checkBlock, markdown } from './blocks.js';
 function require(ok,code,status){if(!ok)fail(code,status);}
@@ -131,7 +132,10 @@ async function editor(request,env,url,actor) {
     const rev = crypto.randomUUID();
     const discard = op === 'discard';
     require(discard || (data && typeof data === 'object' && !Array.isArray(data)), 'Invalid values.',422);
-    if(!discard){
+    if(!discard && sha===null && id.startsWith('posts/')){
+      filmPages(id,data,false);
+    }else if(!discard){
+      require(!('es' in data) && !(sha===null && id.startsWith('es/')),'Start a new film from Film projects.',422);
       if('issue' in data)checkBlock(data.issue);
       if('blocks' in data){
         require(Array.isArray(data.blocks)&&data.blocks.length<=20,'invalid_fields',422);
@@ -147,6 +151,7 @@ async function editor(request,env,url,actor) {
     return json({id,revision:rev,sha,draft:discard ? null : {sha,values:data}});
   }
   require(current?.sha === sha && ['draft','failed'].includes(current.state),conflict,409);
+  if(sha===null && id.startsWith('posts/'))filmPages(id,JSON.parse(current.data));
   if (op === 'preview') {
     const token = crypto.randomUUID();
     await mutate(db,db.prepare(`UPDATE content_drafts SET preview=?,reviewer=?,until_ms=?

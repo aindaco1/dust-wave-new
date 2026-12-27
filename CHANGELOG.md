@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.5.0 — 2026-12-27
+
+- Film projects, news and member profiles show the generated filename as the editor types. Existing filenames and Digest imports keep their original rules.
+
+- Super admins can draft, preview and publish a new film in English and Spanish together. Directors, artwork and archive tags are shared across both pages.
+
 - Share bilingual Podcast show pages and approved clips with Platform 0.75.0. Clip links open their public episode at the selected clip.
 
 - News and project pages now use the responsive Platform 0.74.0 share bar. English and Spanish phone layouts give each action a 44-pixel touch target. Share falls back to copying the link when the share sheet is unavailable.

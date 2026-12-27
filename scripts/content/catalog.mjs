@@ -2,7 +2,7 @@
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { store, record, fields, roots } from './review.mjs';
+import { store, record, fields, roots, filmTags } from './review.mjs';
 import { listing } from './media.mjs';
 
 const target=process.argv[2];
@@ -19,6 +19,6 @@ try{
   for(const item of items)add(item.id);
   mkdirSync(target+'/admin/community',{recursive:true});
   writeFileSync(target+'/admin/community/content.json',JSON.stringify({
-    roots,fields,items,rows,media:listing(),peaks:readdirSync('src/peaks').filter(n=>n.endsWith('.json')).map(n=>'/peaks/'+n)
+    roots,fields,items,rows,filmTags:filmTags(),media:listing(),peaks:readdirSync('src/peaks').filter(n=>n.endsWith('.json')).map(n=>'/peaks/'+n)
   }));
 }finally{rmSync(scratch,{recursive:true,force:true});}

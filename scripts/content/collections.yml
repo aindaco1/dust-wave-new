@@ -38,7 +38,7 @@ content:
         label: Filename (slug)
         type: string
         required: true
-        description: "⚠️ Lowercase with hyphens: 'ben-arndt' (no spaces, no caps)."
+        description: "Generated from the display name when the member is created."
 
       - name: name
         label: Display Name
@@ -87,12 +87,12 @@ content:
   # 🎬 POSTS — Film projects and productions
   # ═══════════════════════════════════════════════════════════
   - name: posts
-    label: 🎬 Film Projects (Edit Only)
+    label: 🎬 Film Projects
     type: collection
     path: src/posts
     filename: "{primary}.md"
     operations:
-      create: false
+      create: true
       rename: false
       delete: false
     view:
@@ -433,9 +433,7 @@ content:
     type: collection
     path: src/news
     subfolders: false
-    filename:
-      template: "{primary}.md"
-      field: create
+    filename: "{primary}.md"
     view:
       fields: [title, date]
       primary: title
