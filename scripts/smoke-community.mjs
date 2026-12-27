@@ -15,9 +15,20 @@ for(const language of ['en','es']){
   const html=await (await get(`${prefix}/writers-group.html`)).text();
   assert.match(html,/class="community-meetings"/);assert.match(html,/data-community-form="script"/);
   assert(html.includes(`https://dustwavemicrocinema.com${prefix}/`));
-  const admin=await get(`${prefix}/admin/community/`);assert.match(admin.headers.get('Cache-Control'),/no-store/);
-  assert.equal(admin.headers.get('X-Frame-Options'),'DENY');assert.match(admin.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);
-  const adminHtml=await admin.text();assert.doesNotMatch(adminHtml,/data-admin-events|data-admin-create|community-tab-events/);
+  for(const area of ['','community/','podcasts/']){
+    const path=prefix+'/admin/'+area;
+    const admin=await get(path);
+    const bare=await get(path.slice(0,-1));
+    assert.equal(new URL(bare.url).pathname,path);
+    assert.match(admin.headers.get('Cache-Control'),/no-store/);
+    assert.match(admin.headers.get('X-Robots-Tag'),/noindex/);
+    assert.equal(admin.headers.get('Referrer-Policy'),'no-referrer');
+    assert.equal(admin.headers.get('X-Frame-Options'),'DENY');
+    assert.match(admin.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);
+    const html=await admin.text();
+    for(const section of ['community','podcasts'])assert(html.includes(prefix+'/admin/'+section+'/'));
+  }
+  const adminHtml=await (await get(prefix+'/admin/community/')).text();assert.doesNotMatch(adminHtml,/data-admin-events|data-admin-create|community-tab-events/);
   assert.match(adminHtml,/https:\/\/dustwavemicrocinema.com\/admin\//);
 }
 for(const path of ['/admin/state','/admin/scripts/not-a-script/pdf'])assert.equal((await fetch(`${origin}/api/community/v1${path}`)).status,401);

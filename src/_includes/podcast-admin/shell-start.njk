@@ -9,7 +9,7 @@
     <div>
       <p class="podcast-admin__eyebrow">{{ i18n | t(language, "podcast.admin.eyebrow") }}</p>
       <h1>{{ i18n | t(language, "podcast.admin.heading") }}</h1>
-      <p>{{ i18n | t(language, "podcast.admin.intro") }}</p>
+      <p class="visually-hidden">{{ i18n | t(language, "podcast.admin.intro") }}</p>
     </div>
     <button class="btn btn-outline-light" type="button" data-podcast-logout hidden>{{ i18n | t(language, "podcast.admin.logOut") }}</button>
   </header>
@@ -19,6 +19,10 @@
   <section class="podcast-admin__auth" data-podcast-auth aria-labelledby="podcast-login-title" hidden>
     <h2 id="podcast-login-title">{{ i18n | t(language, "podcast.admin.signIn") }}</h2>
     <p>{{ i18n | t(language, "podcast.admin.signInBody") }}</p>
+    {% if podcastAdmin.dashboardPilot %}
+    <button type="button" class="dw-continue" data-community-continue>{{ 'Continuar con Dust Wave' if language == 'es' else 'Continue with Dust Wave' }}</button>
+    <a class="dw-continue-help" hidden href="{{ i18n.config.pages.communityAdmin[language] }}" target="_blank" rel="noopener noreferrer">{{ 'Abrir Comunidad en otra pestaña' if language == 'es' else 'Open Community in a new tab' }}</a>
+    {% endif %}
     <form data-podcast-login-form>
       <label for="podcast-admin-email">{{ i18n | t(language, "podcast.admin.email") }}</label>
       <div class="podcast-admin__inline-form">

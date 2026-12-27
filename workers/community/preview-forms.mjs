@@ -13,21 +13,21 @@ import es from '../../src/_data/i18n/es.json' with {type:'json'};
 
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml',
   '.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.ico':'image/x-icon'};
-export async function startPreview(port=18796,directory='dev',content) {
+export async function startPreview(port=18796,directory='dev',content,podcasts=false) {
   const origin='http://127.0.0.1:'+port, adminEmail='admin@example.test';
   const root=new URL('../../'+directory+'/',import.meta.url);
   if (!(await readFile(new URL('contact.html',root),'utf8')).includes('data-dw-form-slot')) throw new Error('Run npm run build:forms first');
   async function assets(request) {
     const path=new URL(request.url).pathname;
     if(path==='/')return Response.redirect(origin+'/contact.html');
-    if(!/^\/(?:(?:es\/)?(?:(?:contact|survey|branded-content)\.html|index\.html|admin\/community\/(?:index\.html|content\.json))|(?:css|js|fonts|img|shared\/dust-wave-platform\/packages\/form-core\/src)\/[\w./-]+)$/.test(path)) return new Response('Outside the Forms preview',{status:404});
+    if(!/^\/(?:(?:es\/)?(?:(?:contact|survey|branded-content)\.html|index\.html|admin\/(?:(?:community|podcasts)\/)?(?:index\.html|content\.json))|(?:css|js|fonts|img|shared\/dust-wave-platform\/packages\/form-core\/src)\/[\w./-]+)$/.test(path)) return new Response('Outside the Forms preview',{status:404});
     try {
       const body=await readFile(new URL(path.slice(1),root));
       return new Response(body,{headers:{'Content-Type':types[extname(path)]||'application/octet-stream','Cache-Control':'no-store',
-        'Content-Security-Policy':"connect-src 'self'; form-action 'self'; frame-ancestors 'none'"}});
+        'Content-Security-Policy':"connect-src 'self'"+(podcasts?" http://127.0.0.1:18837":"")+"; form-action 'self'; frame-ancestors 'none'"}});
     } catch {return new Response('Missing asset',{status:404});}
   }
-  const bundle=await build({entryPoints:[fileURLToPath(new URL('./src/index.js',import.meta.url))],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
+  const bundle=await build({external:['cloudflare:workers'],entryPoints:[fileURLToPath(new URL('./src/index.js',import.meta.url))],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
   const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port,workers:[{
     name:'forms-review',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-09-07',
     d1Databases:['COMMUNITY_DB'],r2Buckets:['COMMUNITY_FILES'],

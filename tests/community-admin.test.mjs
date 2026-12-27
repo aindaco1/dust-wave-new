@@ -24,7 +24,7 @@ const renderer=new nunjucks.Environment(null,{autoescape:true});
 renderer.addFilter('contactStarter',contactForm);
 renderer.addFilter('safeJsonLd',value=>JSON.stringify(value).replace(/</g,'\\u003c'));
 const styles=['theme','community-admin'].map(name=>sass.compile(fileURLToPath(new URL(`src/scss/${name}.scss`,root)),{logger:sass.Logger.silent}).css).join('\n');
-const assets=new Map();
+const assets=new Map([['/js/dashboard.js',await read('src/js/dashboard.js')]]);
 for(const [prefix,directory] of [['/shared/dust-wave-platform/packages/form-core/src/','shared/dust-wave-platform/packages/form-core/src/'],['/js/community/','src/js/community/'],['/js/dust-wave-admin-shell/','shared/dust-wave-platform/packages/admin-shell/src/'],['/fonts/','src/fonts/']]){
   for(const file of await readdir(new URL(directory,root)))if(/\.(js|woff2?)$/.test(file))assets.set(prefix+file,await readFile(new URL(directory+file,root)));
 }

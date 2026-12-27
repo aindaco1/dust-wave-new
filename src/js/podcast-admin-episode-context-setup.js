@@ -23,6 +23,7 @@ function focusEpisodePublishWorkflow(root) {
 export function mountPodcastEpisodeContext({
   root,
   text,
+  hasPendingWork,
   hasTranscriptChanges,
   hasChapterChanges,
   discardTranscriptChanges,
@@ -57,6 +58,7 @@ export function mountPodcastEpisodeContext({
     transcriptLanguageSelect: query("[data-podcast-transcript-language]"),
     chapterEpisodeSelect: query("[data-podcast-chapter-episode]"),
     logoutButton: query("[data-podcast-logout]"),
+    hasPendingWork,
     hasTranscriptChanges,
     hasChapterChanges,
     discardTranscriptChanges,

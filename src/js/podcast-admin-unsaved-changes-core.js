@@ -7,6 +7,7 @@ export function mountPodcastReviewDraftGuard({
   transcriptLanguageSelect,
   chapterEpisodeSelect,
   logoutButton,
+  hasPendingWork = () => false,
   hasTranscriptChanges,
   hasChapterChanges,
   discardTranscriptChanges,
@@ -31,10 +32,11 @@ export function mountPodcastReviewDraftGuard({
 
   const hasReviewDraftChanges = () =>
     hasTranscriptChanges() || hasChapterChanges();
+  const hasPendingEdits = () => hasReviewDraftChanges() || hasPendingWork();
   const guard = mountUnsavedChangesGuard({
     eventTarget,
     confirmDiscard,
-    hasUnsavedChanges: hasReviewDraftChanges
+    hasUnsavedChanges: hasPendingEdits
   });
   const contextControls = [];
   const cleanup = [];
@@ -105,7 +107,7 @@ export function mountPodcastReviewDraftGuard({
   });
   protectControl(logoutButton, {
     eventName: "click",
-    hasChanges: hasReviewDraftChanges,
+    hasChanges: hasPendingEdits,
     discardChanges() {
       discardTranscriptChanges();
       discardChapterChanges();

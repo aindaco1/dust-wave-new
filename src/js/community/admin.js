@@ -1,3 +1,4 @@
+import { mountDashboard } from '../dashboard.js';
 import { PasswordlessAdminSession } from '../dust-wave-admin-shell/passwordless-session.js';
 import { mountAccessibleTabs } from '../dust-wave-admin-shell/tabs.js';
 import { mountConfirmationDialog } from '../dust-wave-admin-shell/confirmation-dialog.js';
@@ -10,6 +11,7 @@ const $=selector=>document.querySelector(selector);
 const login=$('[data-admin-login]'), workspace=$('[data-admin-workspace]'), status=$('[data-admin-status]');
 const editor=$('[data-admin-editor]'), editorForm=$('[data-admin-editor-form]'), queueStatus=$('[data-queue-status]'), queueRetry=$('[data-queue-retry]'),queueDiscard=$('[data-queue-discard]'),syncStatus=$('[data-sync-status]');
 const session=new PasswordlessAdminSession({client,endpoints:{start:'/admin/auth/start',exchange:'/admin/auth/exchange',session:'/admin/session',logout:'/admin/logout'}});
+const dashboard=mountDashboard({client,session,logout:$('[data-admin-logout]'),status});
 const confirmation=mountConfirmationDialog(document.body,{cancelLabel:copy.cancel,confirmLabel:copy.confirm});
 let state,queueIds=[],challenge,editorDirty=false,editing=null,editorUpload=null,dragId='',busy=false,queueSaving=false,queueUncertain=false,editorSavePromise=null,editorTimer,editorError=false,editorUncertain=false,syncPromise=null,authenticated=false;
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -76,6 +78,7 @@ function report(error){if(!unauthorized(error))status.textContent=errorText(erro
 function formatDate(date){return new Intl.DateTimeFormat(language,{dateStyle:'full',timeZone:'America/Denver'}).format(new Date(date));}
 function statusLabel(value){return value==='read'?copy.readStatus:copy[value]||value;}
 function showSession(active){
+  dashboard.show(active);
   authenticated=active;login.hidden=active;workspace.hidden=!active;workspace.inert=active&&!state;workspace.setAttribute('aria-busy',String(active&&!state));$('[data-admin-logout]').hidden=!active;
   if(!active){clearContent();clearForms();tabsRole='';state=null;queueIds=[];editorDirty=false;clearTimeout(editorTimer);editor.close();editorUpload=null;editing=null;users.setUser(null);client.clearCsrfToken();for(const root of document.querySelectorAll('[data-admin-scripts],[data-admin-meetings],[data-admin-queue],[data-editor-fields]'))root.replaceChildren();}
 }
@@ -412,7 +415,7 @@ function replaceFile(item){
 }
 $('[data-admin-add-script]').addEventListener('click',()=>openEditor(null,'script'));
 $('[data-admin-add-meeting]').addEventListener('click',()=>openEditor(null,'event',{meeting:true}));
-$('[data-admin-logout]').addEventListener('click',async()=>{if(busy||!guard.confirmTransition(copy.unsaved))return;try{await session.logout();state=null;queueIds=[];showSession(false);}catch(error){report(error);}});
+$('[data-admin-logout]').addEventListener('click',async()=>{if(busy||!guard.confirmTransition(copy.unsaved))return;try{const note=await dashboard.logout();if(note===null)return;state=null;queueIds=[];showSession(false);status.textContent=note;}catch(error){report(error);}});
 login.addEventListener('submit',async event=>{
   event.preventDefault();const submit=login.querySelector('[type=submit]');submit.disabled=true;
   try{

@@ -4,6 +4,15 @@ For developers working on Dust Wave's public Podcast pages and private
 English/Spanish interfaces. This guide describes the site contract; it does
 not report live launch readiness.
 
+## Admin dashboard
+
+Start at `/admin/` or `/es/admin/`. The Podcasts workspace still accepts
+direct review links at `/admin/podcasts/` and `/es/admin/podcasts/`.
+Only the selected workspace restores a session. An extra Podcast session
+request rotates CSRF state, so never issue one to draw navigation.
+The [dashboard release guide](plans/unified-admin.md#activation-and-recovery)
+covers owner linking, separate permissions and recovery.
+
 ## Ownership and sources of truth
 
 | Owner | Responsibility |

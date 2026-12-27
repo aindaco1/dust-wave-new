@@ -29,7 +29,7 @@ function eventTarget(value = "") {
   };
 }
 
-function fixture(confirmDiscard = () => true) {
+function fixture(confirmDiscard = () => true, hasPendingWork) {
   const lifecycleTarget = eventTarget();
   const showSelect = eventTarget("show-one");
   const transcriptEpisodeSelect = eventTarget("episode-one");
@@ -43,6 +43,7 @@ function fixture(confirmDiscard = () => true) {
   const guard = mountPodcastReviewDraftGuard({
     mountUnsavedChangesGuard,
     eventTarget: lifecycleTarget,
+    hasPendingWork,
     confirmDiscard,
     showSelects: [showSelect],
     transcriptEpisodeSelect,
@@ -159,4 +160,15 @@ test("beforeunload is blocked for either dirty review draft", () => {
   state.lifecycleTarget.emit("beforeunload", event);
   assert.equal(event.defaultPrevented, true);
   assert.equal(event.returnValue, "");
+});
+
+test("an upload or unsaved episode protects navigation until work is saved", () => {
+  let pending = true;
+  const state = fixture(() => false, () => pending);
+  assert.equal(state.guard.confirmTransition("Discard?"), false);
+  const event = { preventDefault() { this.blocked = true; } };
+  state.lifecycleTarget.emit("beforeunload", event);
+  assert.equal(event.blocked, true);
+  pending = false;
+  assert.equal(state.guard.hasUnsavedChanges(), false);
 });

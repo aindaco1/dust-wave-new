@@ -2,3 +2,5 @@
 @import "themes/base/podcast-admin";
 
 .podcast-admin select { @include controls.select-caret; }
+
+@import 'themes/base/dashboard';

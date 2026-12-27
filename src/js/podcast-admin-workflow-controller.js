@@ -10,6 +10,6 @@ export function createEpisodeWorkflowNavigator(options) {
   );
   navigate.selectLinkedShow = deepLink.selectShowId;
   navigate.openDeepLink = (showId, episodes, selectEpisode) =>
-    deepLink.navigate(showId, episodes, selectEpisode, navigate);
+    deepLink.navigate(showId, episodes, selectEpisode, options.openWorkflowStep ?? navigate);
   return navigate;
 }

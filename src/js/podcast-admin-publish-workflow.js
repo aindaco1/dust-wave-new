@@ -217,6 +217,7 @@ export function mountEpisodePublishWorkflow({
 
   return {
     publishPanel,
+    navigate,
     setEpisodes(nextEpisodes) {
       const previous = select.value;
       episodes = Array.from(nextEpisodes || []);

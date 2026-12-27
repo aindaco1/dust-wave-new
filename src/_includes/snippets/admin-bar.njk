@@ -1,0 +1,15 @@
+{% set es = language == 'es' %}
+{% set pages = i18n.config.pages %}
+{% set here = pages[translationKey][language] %}
+<header class="dw-bar" data-podcast-origin="{{ podcastAdmin.apiOrigin }}" data-pilot="{{ podcastAdmin.dashboardPilot }}" data-workspace="{{ translationKey }}">
+  <div class="dw-bar__inner">
+    <a class="dw-bar__brand" href="{{ pages.home[language] }}" aria-label="{{ i18n | t(language, 'nav.homeAria') }}">
+      <img src="/img/favicon/favicon.png" width="32" height="32" alt="">DUST WAVE
+    </a>
+    {{ pages | dashboardNav(language, here) | safe }}
+    <a class="dw-bar__language" lang="{{ 'en' if es else 'es' }}" href="{{ pages[translationKey]['en' if es else 'es'] }}">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+      {{ 'English' if es else 'Español' }}
+    </a>
+  </div>
+</header>
