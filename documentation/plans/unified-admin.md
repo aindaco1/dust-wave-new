@@ -1,9 +1,10 @@
 # One Dust Wave admin dashboard
 
-**Local review.** One entry point and header serve Community and Podcasts.
-The existing workspace URLs, roles and direct sign-in methods still work.
-Linked login was rehearsed with disposable accounts. No live pair has been
-created. See [activation and recovery](#activation-and-recovery) before release.
+One entry point and header serve Community and Podcasts. The existing
+workspace URLs, roles and direct sign-in methods still work. Deploying
+the dashboard does not link accounts. The owner must prove both logins
+in the same browser and confirm the link once. See
+[activation and recovery](#activation-and-recovery).
 
 ## What an admin sees
 
