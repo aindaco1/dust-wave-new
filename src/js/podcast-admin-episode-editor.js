@@ -1,3 +1,4 @@
+import { mountSchedule, readSchedule } from "./podcast-admin-schedule.js";
 import {
   revealContextualEditor
 } from "./podcast-admin-contextual-editing.js";
@@ -8,22 +9,6 @@ const EPISODE_ACCESS_VALUES = new Set([
   "premium_bonus",
   "free_mini"
 ]);
-
-export function datetimeLocalInputValue(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return "";
-  const local = new Date(
-    date.getTime() - date.getTimezoneOffset() * 60_000
-  );
-  return local.toISOString().slice(0, 16);
-}
-
-export function datetimeInputIsoOrNull(value) {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? date.toISOString() : null;
-}
 
 export function readEpisodeFormPayload(
   form,
@@ -36,8 +21,8 @@ export function readEpisodeFormPayload(
     contentHtml,
     access: form.elements.access.value,
     sourceLanguage: form.elements.sourceLanguage.value,
-    premiumAt: datetimeInputIsoOrNull(form.elements.premiumAt.value),
-    publicAt: datetimeInputIsoOrNull(form.elements.publicAt.value)
+    premiumAt: readSchedule(form.elements.premiumAt),
+    publicAt: readSchedule(form.elements.publicAt)
   };
   if (includeSlug) payload.slug = form.elements.slug.value;
   return payload;
@@ -81,14 +66,18 @@ export function mountEpisodeEditor({
   const status = form.querySelector("[data-podcast-episode-status]");
   const title = form.elements.title;
   const slug = form.elements.slug;
+  const setPremium = mountSchedule(form.elements.premiumAt, text);
+  const setPublic = mountSchedule(form.elements.publicAt, text);
   let episodes = [];
   let showId = "";
   let editingEpisodeId = "";
   let submitting = false;
   // Compare the current editor to its last reset/load, including rich text.
+  const readScheduleKey = field => field.dataset.occurrence || "";
   const snapshot = () => JSON.stringify([
     ...["title", "slug", "summary", "access", "sourceLanguage", "premiumAt", "publicAt"]
       .map(name => form.elements[name].value),
+    readScheduleKey(form.elements.premiumAt), readScheduleKey(form.elements.publicAt),
     notesEditor.getHtml()
   ]);
   let saved;
@@ -124,6 +113,8 @@ export function mountEpisodeEditor({
     editingEpisodeId = "";
     form.dataset.episodeMode = "create";
     form.reset();
+    setPremium();
+    setPublic();
     notesEditor.setValue("");
     slug.dataset.edited = "";
     slug.readOnly = false;
@@ -162,10 +153,8 @@ export function mountEpisodeEditor({
       : "public";
     form.elements.sourceLanguage.value =
       episode.sourceLanguage === "en" ? "en" : "es";
-    form.elements.premiumAt.value = datetimeLocalInputValue(
-      episode.premiumAt
-    );
-    form.elements.publicAt.value = datetimeLocalInputValue(episode.publicAt);
+    setPremium(episode.premiumAt);
+    setPublic(episode.publicAt);
     notesEditor.setHtml(episode.contentHtml || "");
     onModeChange({
       episodeId: episode.id,

@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { datetimeLocalInputValue, readSchedule } from "../src/js/podcast-admin-schedule.js";
 import {
-  datetimeInputIsoOrNull,
-  datetimeLocalInputValue,
   findEditableEpisode,
   readEpisodeFormPayload,
   revealEpisodeEditor
@@ -17,10 +16,10 @@ test("restores UTC release timestamps as browser-local datetime values", () => {
   ).toISOString().slice(0, 16);
 
   assert.equal(datetimeLocalInputValue(value), local);
-  assert.equal(datetimeInputIsoOrNull(local), value);
+  assert.equal(readSchedule({value: local}), value);
   assert.equal(datetimeLocalInputValue("not-a-date"), "");
-  assert.equal(datetimeInputIsoOrNull("not-a-date"), null);
-  assert.equal(datetimeInputIsoOrNull(""), null);
+  assert.throws(() => readSchedule({value: "not-a-date"}), RangeError);
+  assert.equal(readSchedule({value: ""}), null);
 });
 
 test("creates one canonical form payload and keeps slugs out of PATCH updates", () => {
@@ -102,3 +101,30 @@ function fixtureForm(values) {
     )
   };
 }
+
+test("unrelated edits and reversible changes preserve precision and the second Denver hour", async t => {
+  const prior = process.env.TZ;
+  process.env.TZ = "America/Denver";
+  t.after(() => { if (prior) process.env.TZ = prior; else delete process.env.TZ; });
+  const form = fixtureForm({ title: "Correction", premiumAt: "2027-01-01T05:00", publicAt: "2027-11-07T01:30" });
+  const { premiumAt, publicAt } = form.elements;
+  premiumAt.dataset = { original: "2027-01-01T12:00:27.123Z" };
+  publicAt.dataset = { original: "2027-11-07T08:30:17.000Z" };
+  const read = () => readEpisodeFormPayload(form, "");
+  assert.equal(read().publicAt, publicAt.dataset.original);
+  assert.equal(read().premiumAt, premiumAt.dataset.original);
+  publicAt.value = "";
+  assert.equal(read().publicAt, null);
+  publicAt.value = "2027-11-07T01:30";
+  assert.equal(read().publicAt, publicAt.dataset.original);
+  publicAt.dataset.occurrence = "earlier";
+  assert.equal(read().publicAt, "2027-11-07T07:30:00.000Z");
+  publicAt.dataset.occurrence = "later";
+  assert.equal(read().publicAt, publicAt.dataset.original);
+  publicAt.dataset = {};
+  assert.throws(read, RangeError);
+  publicAt.value = "2027-03-14T02:30";
+  assert.throws(read, RangeError);
+  publicAt.value = "2027-03-14T03:30";
+  assert.equal(read().publicAt,"2027-03-14T09:30:00.000Z");
+});

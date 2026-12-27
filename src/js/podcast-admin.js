@@ -1,3 +1,4 @@
+import { mountSchedule, readSchedule } from "./podcast-admin-schedule.js";
 import { AdminApiClient, AdminApiError } from "./dust-wave-admin-shell/api-client.js?v=0.33.0";
 import { requestCredentialedBlob, triggerBlobDownload } from "./dust-wave-admin-shell/credentialed-download.js?v=0.33.0";
 import {
@@ -1198,6 +1199,9 @@ function startPodcastAdmin(root) {
   adPlanForm?.elements.episodeId?.addEventListener("change", () => loadAdPlan());
   adPlanForm?.elements.midRoll?.addEventListener("change", updateAdPlanFields);
   adPlanResult?.addEventListener("click", handleAdPlanAction);
+  mountSchedule(sponsorForm?.elements.at, adminText);
+  const setStart = mountSchedule(campaignForm?.elements.startsAt, adminText);
+  const setEnd = mountSchedule(campaignForm?.elements.endsAt, adminText);
   sponsorForm?.addEventListener("submit", previewSponsorDecision);
   campaignForm?.addEventListener("submit", createCampaign);
   campaignForm?.elements.campaignType?.addEventListener(
@@ -7791,10 +7795,10 @@ function startPodcastAdmin(root) {
 
   function initializeCampaignForm() {
     if (!campaignForm) return;
-    const now = new Date();
+    const now = new Date(Math.floor(Date.now() / 60_000) * 60_000);
     const end = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-    campaignForm.elements.startsAt.value = datetimeLocalValue(now);
-    campaignForm.elements.endsAt.value = datetimeLocalValue(end);
+    setStart(now.toISOString());
+    setEnd(end.toISOString());
     updateDirectSponsorFields();
   }
 
@@ -7942,8 +7946,8 @@ function startPodcastAdmin(root) {
           sponsorWebsiteUrl: direct
             ? campaignForm.elements.sponsorWebsiteUrl.value || null
             : null,
-          startsAt: isoOrNull(campaignForm.elements.startsAt.value),
-          endsAt: isoOrNull(campaignForm.elements.endsAt.value),
+          startsAt: readSchedule(campaignForm.elements.startsAt),
+          endsAt: readSchedule(campaignForm.elements.endsAt),
           episodeId: campaignForm.elements.episodeId.value || null,
           position: campaignForm.elements.position.value || null,
           appName: campaignForm.elements.appName.value || null,
@@ -8153,7 +8157,7 @@ function startPodcastAdmin(root) {
           appName: sponsorForm.elements.appName.value,
           deviceType: sponsorForm.elements.deviceType.value,
           streamProfile: sponsorForm.elements.streamProfile.value,
-          at: isoOrNull(sponsorForm.elements.at.value)
+          at: readSchedule(sponsorForm.elements.at)
         }
       });
       if (!payload.previewOnly || payload.persisted) {
@@ -8359,15 +8363,6 @@ function checkedHttpsUrl(value, label) {
     throw new Error(adminText("completeHttpsUrl", { label }));
   }
   return url.href;
-}
-
-function isoOrNull(value) {
-  return value ? new Date(value).toISOString() : null;
-}
-
-function datetimeLocalValue(value) {
-  const local = new Date(value.getTime() - value.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
 }
 
 function integerOrNull(value) {
