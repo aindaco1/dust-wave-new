@@ -130,7 +130,17 @@
     label { margin-bottom: .5rem; }
     .admin-items, .admin-items__list { display:flex; flex-wrap:wrap; gap:.45rem; min-width:0; }
     .admin-items__list:empty { display:none; }
-    .admin-items__item { display:flex; align-items:center; gap:.4rem; padding-left:.75rem; border:1px solid var(--edge); border-radius:8px; }
+    .admin-items__item {
+      display:inline-flex; align-items:center; max-width:100%; gap:.25rem;
+      padding-inline:.75rem .25rem; border:1px solid #494949; border-radius:8px;
+      span { min-width:0; overflow-wrap:anywhere; }
+      button {
+        flex:none; width:44px; min-height:44px; margin:0; padding:0; border:0;
+        font-size:0; color:#ccc; background:transparent;
+        &::before { content:'×'; font:400 1.1rem/1 Inter,sans-serif; }
+        &:hover { color:white; background:#292929; }
+      }
+    }
     .admin-items__input { margin:0; flex:1 1 10rem; min-width:0; }
     small { line-height:1.4; }
   }
@@ -140,5 +150,26 @@
   [data-video] a[hidden] { display:none; }
   .library.video-files { grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
   .video-files button { text-align:left; justify-content:flex-start; min-height:44px; }
-  [data-directors] .admin-items__item button { min-width:2.65rem; min-height:2.65rem; }
+  .project-credits {
+    details { border-top:1px solid var(--edge); }
+    summary { margin:0; padding-block:.85rem; font-size:1rem; cursor:pointer; }
+    summary span { color:#aaa; margin-left:.35rem; font-size:.85rem; font-weight:400; }
+    details > button { margin-block:.75rem 1rem; }
+    .credit-note { margin:1rem 0 .5rem; color:#ccc; font-size:.9rem; }
+    .credit-row {
+      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto;
+      gap:.55rem; align-items:end; padding-block:.45rem; scroll-margin-block:7rem;
+      label { margin:0; min-width:0; color:#ccc; font-size:.8rem; }
+      input { margin-top:.2rem; padding:.5rem .65rem; scroll-margin-block:8rem; }
+      div { display:flex; }
+      button { display:grid; place-items:center; padding:0; width:44px; background:transparent; border-color:transparent; }
+      button:hover:not(:disabled) { background:#292929; }
+      button:disabled { opacity:.3; }
+    }
+    @media (max-width: 991px) {
+      .credit-row { grid-template-columns:1fr; padding-top:.75rem; }
+      .credit-row + .credit-row { border-top:1px solid var(--edge); }
+      .credit-row div { justify-content:flex-end; }
+    }
+  }
 }

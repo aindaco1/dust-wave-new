@@ -1,3 +1,4 @@
+import { applyBodyEdits } from './content-credits.js';
 import { fieldLabel } from './content-labels.js';
 import { escapeEditorAttribute as esc, renderEditorInlineMarkdown } from '../dust-wave-admin-shell/editor-codec.js';
 
@@ -53,21 +54,23 @@ export function hostedContent(request) {
     }
     const row=catalog.rows[id];
     let source=values.issue??row?.source??values.body?.[0]??'';
+    const edits=[];
     if(values.body&&row){
       for(let i=row.regions.length-1;i>=0;i--){
         if(values.body[i]===row.values.body[i])continue;
         const [start,end]=row.regions[i];
         const text=row.inline.includes(i)?renderEditorInlineMarkdown(values.body[i]):values.body[i];
-        source=source.slice(0,start)+text+source.slice(end);
+        edits.push([start,end,text]);
       }
     }
+    source=applyBodyEdits(source,edits,row?.credits,values.credits,id.split('/')[0]);
     const at=where=>(values.blocks||[]).filter(b=>b.position===where).map(b=>b.text);
     const {html}=await request('render',{source:[...at('start'),source,...at('end')].join('\n\n')});
     const cover=values.img?`<img style="width:100%" src="${esc(values.img)}" alt="">`:'';
     const title=esc(values.title||values.name||'');
     const lang=document.documentElement.lang==='es';
     const label=key=>fieldLabel(catalog.fields[id.split('/')[0]].find(f=>f.name===key)||{label:key},lang);
-    const changes=Object.entries(values).filter(([k,v])=>!['issue','blocks','body','assets'].includes(k)&&
+    const changes=Object.entries(values).filter(([k,v])=>!['issue','blocks','body','assets','credits'].includes(k)&&
       JSON.stringify(v)!==JSON.stringify(row?.values[k])).map(([key,v])=>`<p><strong>${esc(label(key))}</strong> · ${esc(String(typeof v==='object'?JSON.stringify(v):v))}</p>`).join('');
     return {url:url||row?.url||id,feed:[],html:`<!doctype html><html><head><link rel="stylesheet" href="/css/theme.min.css"><style>main{max-width:52rem;margin:auto;padding:5%}img,iframe{max-width:100%}article{overflow-wrap:anywhere}</style></head><body><main><article><h1>${title}</h1>${cover}${changes}${html}</article></main></body></html>`};
   }

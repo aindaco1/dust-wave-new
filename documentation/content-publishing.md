@@ -17,7 +17,9 @@ the former Pages CMS integration. GitHub Pages continues to host the site.
    stay fixed. A news headline determines the public URL, so check with Alonso
    before changing a published headline.
 2. Edit paragraphs with the formatting toolbar. Existing custom markup,
-   comments, metadata and embeds stay in place. **Insert HTML / Markdown**
+   comments, metadata and embeds stay in place. The editor resolves reference
+   links using the definitions in the same document. Relative links start from
+   the public page address. **Insert HTML / Markdown**
    adds an editable source block before or after the body. Use ordinary
    markup, HTTPS links and privacy-enhanced YouTube or Vimeo embeds. Scripts,
    event handlers, templates and arbitrary styles are blocked. Once published,
@@ -101,10 +103,21 @@ Renames and deletion require source review.
 3. Under **English** and **Español**, enter each short description, image
    description and body. The Spanish title starts with the original title.
    Change it if the film has a Spanish title. Supply your own translation.
+   Under **Credits**, open **Crew**, **Cast** or **Special Thanks**. Choose
+   **Add credit**, enter the role or character and the name, then use the
+   arrows to set the order. Leave the role blank to list a name on its own.
+   Enter the credits in each page's language. **Director(s)** still supplies
+   the film metadata separately.
 4. **Save draft** works before you finish both languages. When you're ready,
    save again, open **Preview** and use the language menu to check both pages.
    **Queue both pages** submits the saved pair for a single publication.
    Local review has no queue button.
+
+Existing credits appear under their original headings. Editing a section
+updates it in place in the page body. Other sections keep their original
+source. Linked credits, custom formatting and department headings stay
+protected. An older draft with changes to a credit paragraph keeps its
+paragraph controls until the draft is published or discarded.
 
 When editing an existing project, choose a translated archive tag or add a custom tag. Changing tags keeps the project type and existing address. The dashboard language controls the field labels. The page language controls which copy is being edited.
 

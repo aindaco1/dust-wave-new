@@ -57,6 +57,11 @@ export async function editFilm({page,click,wait,fit}){
   await fill('summary','A short film');
   await fill('imgAlt','The open sky');
   await page.type('.dw-editor__surface','English story.');
+  await (await wait('[data-credits=crew] summary')).click();
+  await click('credit-add:crew');
+  await page.keyboard.type('Director');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Sam Example');
   await (await wait('[data-do="language:es"]')).press('Enter');
   await wait('[data-do="language:es"][aria-pressed="true"]');
   await wait('[data-key="es.title"]');
@@ -64,6 +69,11 @@ export async function editFilm({page,click,wait,fit}){
   await fill('es.summary','Un cortometraje');
   await fill('es.imgAlt','El cielo abierto');
   await page.type('.dw-editor__surface','Historia en español.');
+  assert.equal(await page.$('[data-credits=crew] input'),null);
+  await click('credit-add:crew');
+  await page.keyboard.type('Dirección');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Sam Example');
   await click('block');
   await page.keyboard.type('**Fin.**');
   if(fit)for(const width of [320,390,768,1360])await fit(width);
@@ -72,9 +82,11 @@ export async function editFilm({page,click,wait,fit}){
   await click('preview');
   const frame=await (await wait('iframe')).contentFrame();
   await frame.waitForFunction(()=>document.body.innerText.includes('Historia en español.')&&document.body.innerText.includes('Fin.'));
+  await frame.waitForFunction(()=>document.body.innerText.includes('Dirección — Sam Example'));
   assert.equal(await page.$eval('[data-preview-path]',el=>el.textContent),'/es/project/manana-s-sky.html');
   await page.select('[data-preview-language]','en');
   await frame.waitForFunction(()=>document.body.innerText.includes('English story.'));
   assert.equal(await page.$eval('[data-preview-path]',el=>el.textContent),'/project/manana-s-sky.html');
+  await frame.waitForFunction(()=>document.body.innerText.includes('Director — Sam Example'));
   assert.ok(!await frame.evaluate(()=>document.body.innerText.includes('Historia en español.')));
 }

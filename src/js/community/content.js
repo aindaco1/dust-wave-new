@@ -1,3 +1,5 @@
+import { creditFields, editCredit } from './content-credit-fields.js';
+import { editorProse } from './content-prose.js';
 import '../dust-wave-admin-shell/multi-item-input-browser.js';
 import { syncVideoField } from '../dust-wave-admin-shell/video-field.js';
 import { videoMatches } from './content-media.js';
@@ -6,7 +8,7 @@ import { bindDerivedField } from '../dust-wave-admin-shell/derived-field.js';
 import { contentSlug, startEntry } from './content-name.js';
 import { hostedContent } from './content-hosted.js';
 import { mountRichTextEditor } from '../dust-wave-admin-shell/editor.js';
-import { escapeEditorAttribute } from '../dust-wave-admin-shell/editor-codec.js';
+import { escapeEditorAttribute, isSafeEditorHref, sanitizeClipboardHtml } from '../dust-wave-admin-shell/editor-codec.js';
 
 const spanish=document.documentElement.lang==='es';
 const t=(en,es)=>spanish?es:en;
@@ -137,6 +139,10 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     const val=read(path),key=esc(path),label=esc(fieldLabel(f,spanish)),attr=`data-key="${key}"`;
     const choice=f.options?.values||[];
     const multiple=f.options?.multiple||f.list;
+    if(f.type==='code'&&f.options?.lang==='html'){
+      return val?`<div class="caption-preview"><strong>${t('Poster caption','Pie del cartel')} · ${t('Read only','Solo lectura')}</strong>
+        <p>${sanitizeClipboardHtml(val)}</p></div>`:'';
+    }
     if(path==='directors')return `<div data-directors><label for="film-directors">${label}</label>
       <input id="film-directors" class="admin-items__input" data-key="directors" aria-describedby="director-hint">
       <small id="director-hint">${t('Press Enter after each name or paste a comma-separated list.','Pulsa Intro después de cada nombre o pega una lista separada por comas.')}</small></div>`;
@@ -173,8 +179,8 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
       const stamp=String(val||'');
       control=`<input ${attr} type="date" value="${esc(stamp.slice(0,10))}" data-time="${esc(stamp.slice(10))}">`;
     }else if(f.type==='select') control=`<select ${attr}>${f.required&&val?'':select('',f.required?t('Choose…','Elegir…'):'—',val)}${choice.map(v=>select(v.value??v,choiceLabel(v,spanish),val)).join('')}</select>`;
-    else if(['title','imgAlt','summary','share_text','posterCaption','caption'].includes(f.name)){
-      control=`<textarea ${attr} ${f.type==='code'||/<[^>]+>/.test(val)?'readonly':''}>${esc(text)}</textarea>`;
+    else if(['title','imgAlt','summary','share_text','caption'].includes(f.name)){
+      control=`<textarea ${attr} ${/<[^>]+>/.test(val)?'readonly':''}>${esc(text)}</textarea>`;
     } else control=`<input ${attr} type="text" value="${esc(text)}" ${f.name==='slug'?'readonly':''} ${multiple?'data-list':''}>`;
     return `<label>${label}${multiple?t(' · comma separated',' · separados por comas'):''}${control}</label>`;
   }
@@ -194,6 +200,8 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
   function editor(){
     const expanded=$('details.box')?.open;
     const film=newFilm(),copy=currentPage(),prefix=spanishPage()?'es.':'';
+    const open=new Set([...panel.querySelectorAll('[data-credits][open]')].map(el=>el.dataset.credits));
+    const credits=kind==='posts'?creditFields(row,copy,spanishPage()?'es':row.kind,t,open):null;
     const supported=row.fields;
     const section=(keys,scope='')=>keys.map(key=>supported.find(f=>f.name===key)).filter(Boolean).map(f=>field(f,scope+f.name)).join('');
     const primaryKeys=['name','title','summary','column','order','instagram','website','directors','tags'];
@@ -212,14 +220,15 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
         ${section(primaryKeys)}${kind==='members'?'':`<div class="pair">${section(pair)}</div>`}</section>`}
       ${copy.body||'issue' in values?`<section class="box"><div class="bar"><h2>${t('Body','Texto')}</h2>${action('block',t('Insert HTML / Markdown','Insertar HTML / Markdown'))}</div>
         ${'issue' in values?`<label>${t('Generated Digest · HTML / Markdown','Boletín generado · HTML / Markdown')}<textarea class="source" spellcheck="false" data-key="issue">${esc(values.issue)}</textarea></label>`:`<p class="hint">${film?t('Write in the selected language. Switch tabs to edit the other page.','Escribe en el idioma seleccionado. Cambia de pestaña para editar la otra página.'):t('Formatting applies to the selected paragraph. Embedded media and custom HTML stay in place.','El formato se aplica al párrafo seleccionado. Se conservan los archivos multimedia y el HTML.')}</p>
-        <div class="paper">${copy.body.map((_,i)=>`${row.captions?.[i]?`<strong class="context">${esc(row.captions[i])}</strong>`:''}<div data-prose="${i}"></div>`).join('')||t('This page uses custom HTML. Open Preview to review it.','Esta página utiliza HTML personalizado.')}</div>`}
+        <div class="paper">${copy.body.map((_,i)=>credits?.hidden.has(i)?'':`${row.captions?.[i]?`<strong class="context">${esc(row.captions[i])}</strong>`:''}<div data-prose="${i}"></div>`).join('')||t('This page uses custom HTML. Open Preview to review it.','Esta página utiliza HTML personalizado.')}</div>`}
         ${(copy.blocks||[]).map(({position,text},i)=>`<fieldset><legend>HTML / Markdown · ${i+1}</legend>
         <label>${t('Position','Posición')}<select data-key="${prefix}blocks.${i}.position">${select('start',t('Before body','Al inicio'),position)}${select('end',t('After body','Al final'),position)}</select></label>
         <textarea class="source" spellcheck="false" aria-label="HTML / Markdown ${i+1}" data-key="${prefix}blocks.${i}.text">${esc(text)}</textarea>
         ${action('remove:'+prefix+'blocks:'+i,t('Remove block','Quitar bloque')+' '+(i+1))}</fieldset>`).join('')}</section>`:''}
+      ${credits?.html||''}
       ${extra.length?`<details class="box" ${expanded?'open':''}><summary>${t('Media, sharing and feeds','Medios, enlaces y canales')}</summary>${extra.map(f=>field(f,prefix+f.name)).join('')}</details>`:''}</div>
       <aside><section class="box">${film?`<h2>${t('Both pages','Ambas páginas')}</h2>
-        <p class="hint">${t('The date, credits, tags and image apply to both pages. They publish together under Film.','La fecha, los créditos, las etiquetas y la imagen se comparten. Ambas páginas se publican juntas como Película.')}</p>
+        <p class="hint">${t('The date, directors, tags and image apply to both pages. They publish together under Film.','La fecha, la dirección, las etiquetas y la imagen se comparten. Ambas páginas se publican juntas como Película.')}</p>
         ${section(['date','directors'])}${filmTags()}${section(['img','imgDisplay','imgInvert'])}`:section(art)}</section>
       <section class="box"><h2>${mode}</h2><small>${esc(film?'/project/'+row.slug+'.html':row.path)}</small><p class="hint">${hosted?t('Save, preview the saved draft, then queue it for publication. The site updates after the build passes.','Guarda y revisa el borrador antes de enviarlo a publicación.'):t('Only this computer stores drafts. Preview builds a private copy of the site.','Los borradores y las vistas previas se guardan en este equipo.')}</p>
       ${changed?action('discard',t('Discard draft','Descartar borrador')):''}</section></aside></div>`);
@@ -255,11 +264,14 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     }
     for(const root of panel.querySelectorAll('[data-prose]')){
       const index=Number(root.dataset.prose),original=copy.body[index];
+      const prose=editorProse(original,row,isSafeEditorHref);
       let initial;
-      const instance=mountRichTextEditor(root,{label:t('Paragraph ','Párrafo ')+(index+1),value:original,
+      const instance=mountRichTextEditor(root,{label:t('Paragraph ','Párrafo ')+(index+1),value:prose.value,
+        labels:spanish?{bold:'Negrita',italic:'Cursiva',heading:'Encabezado',list:'Lista',link:'Enlace',
+          formatting:'Formato de %{label}',linkPrompt:'URL del enlace (https://, mailto:, /ruta o #ancla)'}:{},
         onChange({html,markdown}){
           if(initial===undefined)return;
-          copy.body[index]=html===initial?original:markdown;
+          copy.body[index]=html===initial?original:prose.restore(markdown);
           status();
         }});
       initial=instance.getHtml();
@@ -459,6 +471,12 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
       $('[data-do^="'+(pick.append?'append:':'pick:')+pick.path+':"], [data-do="append:'+pick.path+'"]')?.focus();
     }
     if(op==='clear'){set(key,'');editor();$('[data-do^="pick:'+key+':"]')?.focus();}
+    if(op.startsWith('credit-')){
+      const at=editCredit(row,currentPage(),key,index,op);
+      editor();
+      const section=$('[data-credits="'+key+'"]');
+      (section.querySelector('[data-credit="'+at+'"] input')||section.querySelector('[data-do="credit-add:'+key+'"]')).focus();
+    }
     if(op==='add'){
       const list=[...(read(key)||[]),{}];
       set(key,list);editor();
@@ -489,6 +507,10 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
   panel.oninput=({target:el})=>{
     if(el.hasAttribute('data-film-tags')&&el.value){
       addTag(el.value);
+    }
+    if(el.dataset.part){
+      editCredit(row,currentPage(),el.closest('[data-credits]').dataset.credits,el.closest('[data-credit]').dataset.credit,el.dataset.part,el.value);
+      status();return;
     }
     const key=el.dataset.key;
     if(key&&key!=='directors')set(key,el.type==='date'&&el.value?el.value+el.dataset.time:el.type==='checkbox'?el.checked:el.type==='number'?(el.value?el.valueAsNumber:null):el.hasAttribute('data-list')?el.value.split(',').map(s=>s.trim()).filter(Boolean):el.value);

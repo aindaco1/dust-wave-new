@@ -29,6 +29,7 @@ export function choiceLabel(item,spanish){
 }
 
 const messages={
+  'Check the credit names and roles.':'Revisa los nombres y las funciones de los créditos.',
   'Choose a shorter title or name with letters or numbers.':'Elige un nombre o título más corto que contenga letras o números.',
   'That filename is already in use.':'Ya existe un archivo con ese nombre.',
   'Could not load the published content. Refresh and try again.':'No se pudo cargar el contenido publicado. Actualiza la página e inténtalo de nuevo.',
