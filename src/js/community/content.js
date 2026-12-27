@@ -1,3 +1,5 @@
+import { bindDerivedField } from '../dust-wave-admin-shell/derived-field.js';
+import { contentSlug, startEntry } from './content-name.js';
 import { hostedContent } from './content-hosted.js';
 import { mountRichTextEditor } from '../dust-wave-admin-shell/editor.js';
 import { escapeEditorAttribute } from '../dust-wave-admin-shell/editor-codec.js';
@@ -23,7 +25,14 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
   const api=hosted?hostedContent(request):request;
   const mode=hosted?t('Website','Sitio web'):t('Local review','Revisión local');
   const tabs=Object.keys(names);
+  const labels={posts:t('New film','Nueva película'),news:t('New story','Nueva noticia'),members:t('Add member','Agregar integrante')};
+  const entryLabels={posts:t('English title','Título en inglés'),news:t('Headline','Titular'),members:t('Display name','Nombre para mostrar')};
   let kind='news',catalog,row,values,saved,query='',filter='',busy=false,closed=false,pick;
+  let filmLanguage='en';
+  const newFilm=()=>row?.kind==='posts'&&row.sha===null;
+  const starting=()=>row?.sha===null&&!row.stage&&kind!=='digests';
+  const spanishPage=()=>newFilm()&&filmLanguage==='es';
+  const currentPage=()=>spanishPage()?values.es:values;
   const dirty=()=>!!row && !same(values,saved);
   const confirmLeave=()=>!dirty()||confirm(t('Discard your unsaved edits?','¿Descartar los cambios sin guardar?'));
   const notice=message=>{$('[data-feedback]').textContent=message;};
@@ -63,7 +72,7 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     const items=catalog.items.filter(i=>i.kind===kind);
     const label=names[kind];
     const groups=tabs.map(key=>`<button type="button" data-do="tab:${key}" aria-pressed="${key===kind}">${names[key]} <span>${catalog.items.filter(i=>i.kind===key).length}</span></button>`).join('');
-    const add=kind==='digests'?action('import',t('Import Digest','Importar boletín'),primary):['news','members'].includes(kind)?action('create','＋ '+(kind==='news'?t('New story','Nueva noticia'):t('Add member','Agregar integrante')),primary):'';
+    const add=kind==='digests'?action('import',t('Import Digest','Importar boletín'),primary):action('create','＋ '+labels[kind],primary);
     shell(`<div class="bar collections"><div class="group">${groups}</div>${add}</div>
       <div class="bar tools community-form">
         <label class="find">${magnify}<input type="search" aria-label="${t('Search','Buscar')}" value="${esc(query)}" placeholder="${t('Search','Buscar')} ${label.toLowerCase()}"></label>
@@ -89,11 +98,13 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
 
   function replace(next){
     row=next;
-    values=structuredClone(row.values);saved=structuredClone(values);
+    values=structuredClone(row.values);saved=structuredClone(starting()?row.base:values);
     editor();
   }
-  async function entry(id,create=false){
+  async function entry(id,create=false,initial){
     const result=await api('record?id='+encodeURIComponent(id)+(create?'&create=1':''));
+    if(initial)result.values={...result.values,...initial};
+    filmLanguage='en';
     if(!closed){replace(result);panel.scrollIntoView({block:"start"});}
   }
   const parts=path=>path.split('.');
@@ -101,8 +112,8 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
   function set(path,value){
     const keys=parts(path),key=keys.pop(),obj=keys.reduce((o,k)=>o[k],values);
     const before=parts(path).reduce((o,k)=>o?.[k],saved);
-    if((value===''||value==null) && before==null && !keys.length){
-      if(before===undefined)delete obj[key];else obj[key]=before;
+    if((value===''||value==null) && (before==null||newFilm()) && !keys.length){
+      if(before===null)obj[key]=null;else delete obj[key];
     }else obj[key]=value;
     status();
   }
@@ -116,7 +127,7 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
       for(const el of panel.querySelectorAll('.columns input,.columns button,.columns select,.columns textarea'))el.disabled=true;
       for(const el of panel.querySelectorAll('[contenteditable]'))el.contentEditable='false';
     }
-    $('[data-do=undo]').disabled=!dirty();
+    $('[data-do=undo]').disabled=!dirty()||(starting()&&same(values,row.values));
   }
   function field(f,path=f.name){
     const val=read(path),key=esc(path),label=esc(f.label),attr=`data-key="${key}"`;
@@ -140,7 +151,9 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     if(f.type==='boolean')return `<label class="tick"><input type="checkbox" ${attr} ${val?'checked':''}> ${label}</label>`;
     const text=Array.isArray(val)?val.join(', '):val;
     let control;
-    if(f.type==='date'){
+    if(newFilm()&&path==='title'){
+      control=`<input ${attr} value="${esc(val)}" readonly>`;
+    }else if(f.type==='date'){
       const stamp=String(val||'');
       control=`<input ${attr} type="date" value="${esc(stamp.slice(0,10))}" data-time="${esc(stamp.slice(10))}">`;
     }else if(f.type==='select') control=`<select ${attr}>${f.required?'':select('','—',val)}${choice.map(v=>select(v.value??v,v.label??v,val)).join('')}</select>`;
@@ -150,38 +163,55 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     return `<label>${label}${multiple?t(' · comma separated',' · separados por comas'):''}${control}</label>`;
   }
 
+  function filmTags(){
+    const locale=spanish?'es':'en',tags=values.tags||[],labels=catalog.filmTags;
+    const name=id=>labels[id]?.[locale]||id;
+    const excluded=new Set(tags);
+    if(excluded.has('released'))excluded.add('coming-soon');
+    if(excluded.has('coming-soon'))excluded.add('released');
+    const choices=Object.keys(labels).filter(id=>!excluded.has(id)).sort((a,b)=>name(a).localeCompare(name(b),locale));
+    return `<label>${t('Archive tags','Etiquetas del archivo')}<select data-film-tags>
+      ${select('',t('Add a tag…','Agregar etiqueta…'),'')}${choices.map(id=>select(id,name(id))).join('')}</select></label>
+      <div class="group film-tags">${tags.map(id=>action('untag:'+id,esc(name(id))+' ×')).join('')}</div>`;
+  }
   function editor(){
+    const film=newFilm(),copy=currentPage(),prefix=spanishPage()?'es.':'';
     const supported=row.fields;
-    const section=keys=>keys.map(key=>supported.find(f=>f.name===key)).filter(Boolean).map(f=>field(f)).join('');
+    const section=(keys,scope='')=>keys.map(key=>supported.find(f=>f.name===key)).filter(Boolean).map(f=>field(f,scope+f.name)).join('');
     const primaryKeys=['name','title','summary','column','order','instagram','website','directors','tags'];
     const pair=['author','date'];
     const art=['img','imgAlt','imgDisplay','imgInvert'];
-    const extra=supported.filter(f=>![...primaryKeys,...pair,...art,'slug'].includes(f.name));
+    const extra=supported.filter(f=>![...primaryKeys,...pair,...art,'slug'].includes(f.name)&&
+      !(spanishPage()&&(f.name.startsWith('hoverVideo')||f.name==='syndicate')));
     const language=row.companion?action('entry:'+row.companion,row.kind==='es'?'English':'Español'):'';
-    const changed=!!row.stage||!same(row.values,row.base);
+    const changed=!!row.stage||(!starting()&&!same(row.values,row.base));
     shell(`<div class="bar heading"><div class="group">${action('back',back+' '+names[kind],'subtle')}${language}<span class="local" data-status></span></div>
       <div class="group">${action('undo',t('Undo edits','Deshacer'),'subtle') }${action('preview',t('Preview','Vista previa'))}${action('save',t('Save draft','Guardar'),primary)}</div></div>
       <div class="columns community-form"><div>
-      <section class="box"><h2>${kind==='members'?t('Member profile','Perfil'):kind==='posts'?t('Project details','Proyecto'):t('Story details','Artículo')}</h2>
-        ${section(primaryKeys)}${kind==='members'?'':`<div class="pair">${section(pair)}</div>`}</section>
-      ${values.body||'issue' in values?`<section class="box"><div class="bar"><h2>${t('Body','Texto')}</h2>${action('block',t('Insert HTML / Markdown','Insertar HTML / Markdown'))}</div>
-        ${'issue' in values?`<label>${t('Generated Digest · HTML / Markdown','Boletín generado · HTML / Markdown')}<textarea class="source" spellcheck="false" data-key="issue">${esc(values.issue)}</textarea></label>`:`<p class="hint">${t('Formatting applies to the selected paragraph. Embedded media and custom HTML stay in place.','El formato se aplica al párrafo seleccionado. Se conservan los archivos multimedia y el HTML.')}</p>
-        <div class="paper">${values.body.map((_,i)=>`${row.captions?.[i]?`<strong class="context">${esc(row.captions[i])}</strong>`:''}<div data-prose="${i}"></div>`).join('')||t('This page uses custom HTML. Open Preview to review it.','Esta página utiliza HTML personalizado.')}</div>`}
-        ${(values.blocks||[]).map(({position,text},i)=>`<fieldset><legend>HTML / Markdown · ${i+1}</legend>
-        <label>${t('Position','Posición')}<select data-key="blocks.${i}.position">${select('start',t('Before body','Al inicio'),position)}${select('end',t('After body','Al final'),position)}</select></label>
-        <textarea class="source" spellcheck="false" aria-label="HTML / Markdown ${i+1}" data-key="blocks.${i}.text">${esc(text)}</textarea>
-        ${action('remove:blocks:'+i,t('Remove block','Quitar bloque'))}</fieldset>`).join('')}</section>`:''}
-      ${extra.length?`<details class="box"><summary>${t('Media, sharing and feeds','Medios, enlaces y canales')}</summary>${extra.map(f=>field(f)).join('')}</details>`:''}</div>
-      <aside><section class="box">${section(art)}</section>
-      <section class="box"><h2>${mode}</h2><small>${esc(row.path)}</small><p class="hint">${hosted?t('Save, preview the saved draft, then queue it for publication. The site updates after the build passes.','Guarda y revisa el borrador antes de enviarlo a publicación.'):t('Only this computer stores drafts. Preview builds a private copy of the site.','Los borradores y las vistas previas se guardan en este equipo.')}</p>
+      ${film?`<section class="box film-copy"><div class="bar"><h2>${t('Film page','Página de la película')}</h2>
+        <div class="group languages">${['en','es'].map(lang=>`<button type="button" data-do="language:${lang}" aria-pressed="${filmLanguage===lang}">${lang==='en'?'English':'Español'}</button>`).join('')}</div></div>
+        ${section(['title','summary','imgAlt'],prefix)}</section>`:`<section class="box"><h2>${kind==='members'?t('Member profile','Perfil'):kind==='posts'?t('Project details','Proyecto'):t('Story details','Artículo')}</h2>
+        ${section(primaryKeys)}${kind==='members'?'':`<div class="pair">${section(pair)}</div>`}</section>`}
+      ${copy.body||'issue' in values?`<section class="box"><div class="bar"><h2>${t('Body','Texto')}</h2>${action('block',t('Insert HTML / Markdown','Insertar HTML / Markdown'))}</div>
+        ${'issue' in values?`<label>${t('Generated Digest · HTML / Markdown','Boletín generado · HTML / Markdown')}<textarea class="source" spellcheck="false" data-key="issue">${esc(values.issue)}</textarea></label>`:`<p class="hint">${film?t('Write in the selected language. Switch tabs to edit the other page.','Escribe en el idioma seleccionado. Cambia de pestaña para editar la otra página.'):t('Formatting applies to the selected paragraph. Embedded media and custom HTML stay in place.','El formato se aplica al párrafo seleccionado. Se conservan los archivos multimedia y el HTML.')}</p>
+        <div class="paper">${copy.body.map((_,i)=>`${row.captions?.[i]?`<strong class="context">${esc(row.captions[i])}</strong>`:''}<div data-prose="${i}"></div>`).join('')||t('This page uses custom HTML. Open Preview to review it.','Esta página utiliza HTML personalizado.')}</div>`}
+        ${(copy.blocks||[]).map(({position,text},i)=>`<fieldset><legend>HTML / Markdown · ${i+1}</legend>
+        <label>${t('Position','Posición')}<select data-key="${prefix}blocks.${i}.position">${select('start',t('Before body','Al inicio'),position)}${select('end',t('After body','Al final'),position)}</select></label>
+        <textarea class="source" spellcheck="false" aria-label="HTML / Markdown ${i+1}" data-key="${prefix}blocks.${i}.text">${esc(text)}</textarea>
+        ${action('remove:'+prefix+'blocks:'+i,t('Remove block','Quitar bloque'))}</fieldset>`).join('')}</section>`:''}
+      ${extra.length?`<details class="box"><summary>${t('Media, sharing and feeds','Medios, enlaces y canales')}</summary>${extra.map(f=>field(f,prefix+f.name)).join('')}</details>`:''}</div>
+      <aside><section class="box">${film?`<h2>${t('Both pages','Ambas páginas')}</h2>
+        <p class="hint">${t('The date, credits, tags and image apply to both pages. They publish together under Film.','La fecha, los créditos, las etiquetas y la imagen se comparten. Ambas páginas se publican juntas como Película.')}</p>
+        ${section(['date','directors'])}${filmTags()}${section(['img','imgDisplay','imgInvert'])}`:section(art)}</section>
+      <section class="box"><h2>${mode}</h2><small>${esc(film?'/project/'+row.slug+'.html':row.path)}</small><p class="hint">${hosted?t('Save, preview the saved draft, then queue it for publication. The site updates after the build passes.','Guarda y revisa el borrador antes de enviarlo a publicación.'):t('Only this computer stores drafts. Preview builds a private copy of the site.','Los borradores y las vistas previas se guardan en este equipo.')}</p>
       ${changed?action('discard',t('Discard draft','Descartar borrador')):''}</section></aside></div>`);
     for(const root of panel.querySelectorAll('[data-prose]')){
-      const index=Number(root.dataset.prose),original=values.body[index];
+      const index=Number(root.dataset.prose),original=copy.body[index];
       let initial;
       const instance=mountRichTextEditor(root,{label:t('Paragraph ','Párrafo ')+(index+1),value:original,
         onChange({html,markdown}){
           if(initial===undefined)return;
-          values.body[index]=html===initial?original:markdown;
+          copy.body[index]=html===initial?original:markdown;
           status();
         }});
       initial=instance.getHtml();
@@ -234,28 +264,36 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     const approve=hosted&&!dirty()&&!row.stale&&['draft','failed'].includes(row.stage);
     const token=approve?await api('authorize-preview',payload()):null;
     if(closed||!same(snapshot,values))return;
-    modal(hosted?t('Content preview','Vista del contenido'):t('Page preview','Vista previa'),`<div class="bar"><small>${esc(url)}</small><div class="group">${action('wide',t('Desktop','Escritorio'))}${action('phone',t('Phone','Móvil'))}</div></div>
-      ${hosted?`<div class="bar"><small>${t('Content only. Final layout is built by Eleventy.','Solo el contenido. Eleventy crea la página final.')}</small>${approve?action('publish',t('Queue for publication','Enviar a publicación'),primary):dirty()?t('Save and preview again to publish.','Guarda y revisa de nuevo para publicar.'):''}</div>`:''}
-      <small>${esc([...diff,...result.feed].join(' · '))}</small>
+    modal(hosted?t('Content preview','Vista del contenido'):t('Page preview','Vista previa'),`<div class="bar"><div class="group community-form">
+      ${result.es?`<select data-preview-language aria-label="${t('Preview language','Idioma de vista previa')}">${select('en','English',filmLanguage)}${select('es','Español',filmLanguage)}</select>`:''}
+      <small data-preview-path>${esc(url)}</small></div><div class="group">${action('wide',t('Desktop','Escritorio'))}${action('phone',t('Phone','Móvil'))}</div></div>
+      ${hosted?`<div class="bar"><small>${t('Content only. Final layout is built by Eleventy.','Solo el contenido. Eleventy crea la página final.')}</small>${approve?action('publish',result.es?t('Queue both pages','Enviar ambas páginas'):t('Queue for publication','Enviar a publicación'),primary):dirty()?t('Save and preview again to publish.','Guarda y revisa de nuevo para publicar.'):''}</div>`:''}
+      <small>${result.es?esc(['Film · Película',...(values.tags||[]).map(id=>catalog.filmTags[id]?.[spanish?'es':'en']||id)].join(' · ')):esc([...diff,...result.feed].join(' · '))}</small>
       <iframe sandbox="" referrerpolicy="no-referrer" title="${t('Website preview','Vista previa')}"></iframe>`,'page-preview');
     if(approve)$('dialog').dataset.key=token.key;
     const policy=`default-src 'none'; img-src ${location.origin} data:; style-src ${location.origin} 'unsafe-inline'; font-src ${location.origin}; form-action 'none'; base-uri 'none'`;
     // Use a sandbox with no script or same-origin access, including for unsaved source.
-    let html=result.html;
-    if(hosted){
-      for(const [path,asset] of Object.entries(values.assets||{}))html=html.replaceAll(path,thumb(asset));
-      html=html.replace(/\/img\/content\/[a-f0-9]{64}\.(jpeg|png|webp)/g,thumb);
+    function show(page){
+      let html=page.html;
+      $('[data-preview-path]').textContent=result.es?page.url:url;
+      if(hosted){
+        for(const [path,asset] of Object.entries(values.assets||{}))html=html.replaceAll(path,thumb(asset));
+        html=html.replace(/\/img\/content\/[a-f0-9]{64}\.(jpeg|png|webp)/g,thumb);
+      }
+      $('iframe').srcdoc=html.replace(/<(a|button|form|iframe)\b/gi,'<$1 inert').replace(/<head[^>]*>/i,m=>m+`<meta http-equiv="Content-Security-Policy" content="${policy}"><style>a,button,form,iframe{pointer-events:none!important}</style>`);
     }
-    $('iframe').srcdoc=html.replace(/<(a|button|form|iframe)\b/gi,'<$1 inert').replace(/<head[^>]*>/i,m=>m+`<meta http-equiv="Content-Security-Policy" content="${policy}"><style>a,button,form,iframe{pointer-events:none!important}</style>`);
+    if(result.es)$('[data-preview-language]').onchange=e=>show(e.target.value==='es'?result.es:result);
+    show(result.es&&spanishPage()?result.es:result);
   }
   async function dispatch([op,key,index]){
     if(op==='tab'){kind=key;query='';filter='';library();}
     if(op==='back'&&confirmLeave()){await browse();panel.scrollIntoView({block:'start'});}
     if(op==='entry'&&confirmLeave())await entry(key);
     if(op==='block'){
-      (values.blocks??=[]).push({position:'end',text:''});
+      const blocks=currentPage().blocks??=[];
+      blocks.push({position:'end',text:''});
       editor();
-      const field=$('[data-key="blocks.'+(values.blocks.length-1)+'.text"]');
+      const field=$('[data-key="'+(spanishPage()?'es.':'')+'blocks.'+(blocks.length-1)+'.text"]');
       field.focus();field.scrollIntoView({block:'center'});
     }
     if(op==='import'){
@@ -296,16 +334,44 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
         if(!onUnauthorized(error))warn.textContent=error.message;
       }
     }
-    if(op==='publish'&&!dirty()&&confirm(t('Queue this saved version for the public website?','¿Enviar esta versión guardada al sitio público?'))){
+    if(op==='publish'&&!dirty()&&confirm(newFilm()?t('Publish both the English and Spanish pages?','¿Publicar las páginas en inglés y español?'):t('Queue this saved version for the public website?','¿Enviar esta versión guardada al sitio público?'))){
       await api('publish',{...payload(),key:$('dialog').dataset.key});
       await browse();
       notice(t('Queued. Reopen the entry to check its status.','En cola. Abre la entrada para consultar su estado.'));
     }
-    if(op==='create'){
-      const slug=prompt(t('Filename without .md (lowercase letters, numbers and hyphens)','Nombre sin .md (minúsculas, números y guiones)'));
-      if(slug)await entry(kind+'/'+slug,true);
+    if(op==='language'){filmLanguage=key;editor();$('[data-do="language:'+key+'"]').focus({preventScroll:true});}
+    if(op==='untag'){set('tags',values.tags.filter(id=>id!==key));editor();}
+    if(op==='start-entry'){
+      const input=$('[data-entry-title]');
+      try{
+        const initial=startEntry(kind,input.value);
+        if(kind==='news'&&catalog.items.some(item=>item.kind==='news'&&contentSlug(item.title)===initial.id.split('/')[1])){
+          throw new Error(t('That headline already has a page. Open it or choose a different headline.','Ese titular ya tiene una página. Ábrela o elige otro titular.'));
+        }
+        await entry(initial.id,true,initial.values);
+      }catch(error){
+        if(!onUnauthorized(error)&&$('[data-entry-error]')){
+          $('[data-entry-error]').textContent=error.message;
+          input.focus();
+        }
+      }
     }
-    if(op==='undo'){values=structuredClone(saved);editor();}
+    if(op==='create'){
+      modal(labels[kind],`<section class="community-form">
+        <label>${entryLabels[kind]}<input id="content-name" data-entry-title maxlength="200"></label>
+        <p class="hint">${t('Filename','Archivo')} · <output for="content-name" data-filename></output></p>
+        ${kind==='posts'?`<p class="hint">${t('The English title sets both web addresses. Add the Spanish title on the next screen.','El título en inglés fija ambas direcciones. Agrega el título en español en la siguiente pantalla.')}</p>`:''}
+        <p role="alert" data-entry-error></p>${action('start-entry',t('Continue','Continuar'),primary)}</section>`,'entry-start');
+      const input=$('[data-entry-title]');
+      bindDerivedField(input,$('[data-filename]'),{derive:value=>{
+        const slug=contentSlug(value.trim());
+        return slug?slug+'.md':'—';
+      }});
+      input.oninput=()=>{$('[data-entry-error]').textContent='';};
+      input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('[data-do=start-entry]').click();};
+      input.focus();
+    }
+    if(op==='undo'){values=structuredClone(starting()?row.values:saved);editor();}
     if(op==='save'){
       const snapshot=structuredClone(values);
       const result=await api('save',payload());
@@ -331,7 +397,7 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     if(op==='up'||op==='remove'){
       const list=read(key),n=Number(index);
       if(op==='up')[list[n-1],list[n]]=[list[n],list[n-1]];else list.splice(n,1);
-      if(key==='blocks'&&!list.length)delete values.blocks;
+      if((key==='blocks'||key==='es.blocks')&&!list.length)delete currentPage().blocks;
       editor();
     }
   }
@@ -340,9 +406,13 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     if(btn)run(()=>dispatch(btn.dataset.do.split(':')));
   };
   panel.oninput=({target:el})=>{
+    if(el.hasAttribute('data-film-tags')&&el.value){
+      set('tags',[...(values.tags||[]),el.value]);editor();
+      $('[data-film-tags]').focus({preventScroll:true});
+    }
     const key=el.dataset.key;
     if(key)set(key,el.type==='date'&&el.value?el.value+el.dataset.time:el.type==='checkbox'?el.checked:el.type==='number'?el.valueAsNumber:el.hasAttribute('data-list')?el.value.split(',').map(s=>s.trim()).filter(Boolean):el.value);
-    if(el.dataset.set)set(el.dataset.set,Array.from(panel.querySelectorAll('[data-set]:checked'),i=>i.value));
+    if(el.dataset.set)set(el.dataset.set,Array.from(el.closest('fieldset').querySelectorAll('[data-set]:checked'),i=>i.value));
   };
   return {dirty,open:()=>run(()=>row?undefined:browse()),destroy(){
     closed=true;panel.onclick=panel.oninput=null;panel.replaceChildren();

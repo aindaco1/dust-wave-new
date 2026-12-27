@@ -1,4 +1,6 @@
-import { checkBlock } from '../../workers/community/src/blocks.js';
+import { contentSlug } from '../../workers/community/src/content-name.js';
+import { filmPages } from '../../workers/community/src/film.js';
+import { checkBlock, checkProse } from '../../workers/community/src/blocks.js';
 import { digestId } from '../../workers/community/src/import-digest.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
@@ -6,11 +8,14 @@ import { join } from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
 import * as yaml from 'yaml';
 import { renderEditorInlineMarkdown } from '../../shared/dust-wave-platform/packages/admin-shell/src/editor-codec.js';
-import slugify from '@sindresorhus/slugify';
 import { openFrontmatter, proseRegions } from '../../shared/dust-wave-platform/packages/admin-shell/src/editor-source.js';
 
 export const roots = {members:'members',news:'news',posts:'posts',es:'es/project',digests:'news/digests'};
 const read = path => readFileSync(path,'utf8');
+export const taxonomyPath='src/_data/projectTaxonomy.json';
+const taxonomy=()=>JSON.parse(read(taxonomyPath));
+export const filmTags=()=>({...taxonomy().tagLabels,
+  released:{en:'Released (status)',es:'Estrenada (estado)'},'coming-soon':{en:'Coming soon (status)',es:'Próximamente (estado)'}});
 const hash = text => createHash('sha256').update(text).digest('hex');
 export function check(ok,message='Check the highlighted entry.',status=422) {
   if (!ok) throw Object.assign(new Error(message),{status});
@@ -25,14 +30,20 @@ const names = kind => readdirSync('src/'+roots[kind]).filter(n=>n.endsWith('.md'
 export function pageFor({kind,values,slug}) {
   if (kind==='es') return '/es/project/'+slug+'.html';
   if (kind==='members') return '/about.html';
-  return (kind==='posts'?'/project/':'/')+slugify(values.title,{decamelize:false})+'.html';
+  return (kind==='posts'?'/project/':'/')+contentSlug(values.title)+'.html';
 }
 export function record(id,allowNew=false) {
   check(typeof id==='string' && /^(members|news|posts|es|digests)\/[a-z0-9][a-z0-9_-]{0,125}$/.test(id),'Unknown entry.',404);
   const [kind,slug]=id.split('/');
   const path='src/'+roots[kind]+'/'+slug+'.md';
   const present=existsSync(path);
-  check(present || (allowNew && (['members','news'].includes(kind)||/^digests\/diy-digest-[1-9]\d{0,5}$/.test(id))),'This entry must be created in source.',404);
+  if(!present && allowNew && kind==='posts'){
+    const data=taxonomy();
+    check(/^[a-z0-9][a-z0-9-]{0,124}$/.test(slug) && !(slug in data.projects) &&
+      !Object.values(data.localizedSlugs.en).includes(slug) && !existsSync('src/es/project/'+slug+'.md'),
+      'That film address is already in use.',409);
+  }
+  check(present || (allowNew && (['members','news','posts'].includes(kind)||/^digests\/diy-digest-[1-9]\d{0,5}$/.test(id))),'This entry must be created in source.',404);
   const source=present?read(path):kind==='members'?'---\nslug: '+slug+'\ncolumn: left\norder: 1\n---\n':'---\ntitle: ""\n---\n';
   const doc=openFrontmatter(source,yaml);
   const values={};
@@ -89,7 +100,7 @@ function validate(field,value,old,staged) {
   }
 }
 
-export function revise(row,values,staged=new Set()) {
+export function revise(row,values,staged=new Set(),partial=false) {
   const {kind,regions,doc}=row;
   check(values && typeof values==='object' && !Array.isArray(values));
   const changes={};
@@ -102,7 +113,7 @@ export function revise(row,values,staged=new Set()) {
     changes[key]=value;
   }
   for (const f of fields[kind].filter(f=>f.required)) {
-    if (!row.sha || f.name in changes) check(String(values[f.name]??'').trim(),f.label+' is required.');
+    if (!partial && (!row.sha || f.name in changes)) check(String(values[f.name]??'').trim(),f.label+' is required.');
   }
   let body=doc.body;
   const assets=new Set();
@@ -115,8 +126,7 @@ export function revise(row,values,staged=new Set()) {
     for(let n=regions.length-1;n>=0;n--) {
       const {start,end,text,inline}=regions[n],value=values.body[n];
       if(value===text)continue;
-      check(typeof value==='string' && value.length<=24000 &&
-        !/[<>\x00]|\{[%{#]|!\[|(?:javascript|vbscript|data)\s*:|^\s*---/im.test(value),'Use ordinary text and safe links.');
+      checkProse(value);
       body=body.slice(0,start)+(inline?renderEditorInlineMarkdown(value):value)+body.slice(end);
     }
   }
@@ -133,6 +143,38 @@ export function revise(row,values,staged=new Set()) {
   }
   for(const path of assets)check(existsSync('src'+path)||staged.has(path),'Missing media — '+path);
   return doc.patch(changes,body);
+}
+
+// Preview and release use the same file plan. The client never supplies target files,
+// locale links or taxonomy keys. Existing edits still patch only their original file.
+export function documents(row,values,staged,partial=false){
+  if(row.kind!=='posts' || row.sha)return new Map([[row.path,revise(row,values,staged)]]);
+  const {en,es}=filmPages(row.id,values,!partial);
+  const labels=filmTags();
+  if(en.tags)check(Array.isArray(en.tags)&&en.tags.every(tag=>typeof tag==='string'&&Object.hasOwn(labels,tag)),'Choose tags from the film archive.');
+  const route=pageFor({...row,values:en});
+  const translated=pageFor({kind:'es',slug:row.slug});
+  function generate(kind,fields,metadata={}){
+    const source=revise({...row,kind},fields,staged,partial);
+    const {data,body}=openFrontmatter(source,yaml);
+    const header=yaml.stringify({...data,...metadata},{lineWidth:0});
+    return '---\n'+header+'---\n\n'+body.trim()+'\n';
+  }
+  const original=generate('posts',en);
+  const spanish=generate('es',es,{
+    layout:'layouts/post.njk',navbar:'navbar1',footer:'footer1',language:'es',isProject:true,
+    localizedPaths:{en:route,es:translated},permalink:translated,tags:['localized-project']
+  });
+  // Keep the hand-formatted bilingual labels and historical URL aliases byte-identical.
+  const source=read(taxonomyPath),data=JSON.parse(source);
+  const projects={...data.projects,[row.slug]:'film'};
+  const items=yaml.parseDocument(source).get('projects',true).items;
+  const next=items.find(item=>item.key.value>row.slug);
+  const index=next?next.key.range[0]:items.at(-1).value.range[1];
+  const entry=JSON.stringify(row.slug)+': "film"';
+  const updated=source.slice(0,index)+(next?entry+',\n    ':',\n    '+entry)+source.slice(index);
+  check(same(JSON.parse(updated),{...data,projects}),'Check the project taxonomy format.');
+  return new Map([[row.path,original],['src/es/project/'+row.slug+'.md',spanish],[taxonomyPath,updated]]);
 }
 
 // Five canonical filenames differ from their public slugs. Pair by the public path.
@@ -162,7 +204,7 @@ export function store(directory,staged=new Set()) {
     const row=record(id,create||!!saved.values);
     const {kind,slug,path,sha,values}=row;
     if (create) check(!sha && !saved.values,'This filename is already in use.',409);
-    return {id,kind,slug,path,sha,values:saved.values??values,base:values,revision:saved.revision??null,
+    return {id,kind,slug,path,sha,values:saved.values??values,base:values,revision:saved.revision??null,stage:saved.values?'draft':null,
       captions:row.regions.map(r=>{
         if(kind!=='digests')return '';
         const caption=row.doc.body.slice(0,r.start).split('<div class="caption">').at(-1);
@@ -182,7 +224,7 @@ export function store(directory,staged=new Set()) {
         check(staged.has(image),'Missing upload.');
         available.add(path);
       }
-      revise(row,values,available);
+      documents(row,values,available,true);
     }
     const saved={id,sha,revision:randomUUID(),values:discard||same(values,row.values)?null:values};
     const temp=file(id)+'.tmp';

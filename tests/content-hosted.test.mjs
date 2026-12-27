@@ -1,3 +1,4 @@
+import {editFilm} from './film-editor.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -53,6 +54,18 @@ test('hosted importer, block, preview, revision conflicts and explicit approval 
   const queued=await db.prepare('SELECT * FROM content_drafts').first();
   assert.equal(queued.state,'queued');
   assert.equal(queued.preview,null);
+  await editFilm({page,click,wait});
+  await click('publish');
+  await wait('.tiles.posts');
+  const film=await db.prepare("SELECT * FROM content_drafts WHERE id='posts/manana-s-sky'").first();
+  assert.equal(film.state,'queued');
+  assert.equal(film.sha,null);
+  const data=JSON.parse(film.data);
+  assert.deepEqual(data.directors,['Alex Example','Sam Example']);
+  assert.deepEqual(data.tags,['drama']);
+  assert.equal(data.es.title,'El cielo de mañana');
+  assert.equal(data.es.blocks[0].text,'**Fin.**');
+  assert.ok(!(await (await fetch(origin+'/admin/community/content.json')).text()).includes('El cielo de mañana'));
   assert.deepEqual(errors,[]);
   assert.ok(!(await (await fetch(origin+'/admin/community/content.json')).text()).includes('Editorial note'));
 });

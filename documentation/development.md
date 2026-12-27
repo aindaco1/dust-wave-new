@@ -20,8 +20,8 @@ npm ci
 
 Clone with `--recurse-submodules` when possible. Existing checkouts must initialize the recorded `shared/dust-wave-platform` commit before installing or testing; CI pins that gitlink and does not follow the shared repository's moving branch.
 
-The site pins Dust Wave Platform `0.92.0` at
-`a913553dd0f923fcb3e59f54833b23f4e3976ac1`. An executable contract verifies
+The site pins Dust Wave Platform `0.94.0` at
+`34b2bef7e74f61ab71346f3e714eebfb9e56c549`. An executable contract verifies
 that gitlink plus the exact Admin Shell, Media Core, Site Shell, Test Core and Community Worker Core
 versions. Dust Wave retains its content, templates, Podcast UI policy, Newsletter
 Worker credentials, Pages deployment, and independent one-commit rollback.
@@ -31,9 +31,9 @@ enhances them with responsive controls, native sharing and a Mastodon picker.
 The site owns local translations, typography, the clean public URL and the
 optional remembered server. Static destinations still work without JavaScript.
 
-The site consumes Admin Shell `0.30.0` directly for characterized Podcast admin
-browser assets and Media Core `0.7.1` as an exact package dependency for media
-contracts. The Community Worker uses Worker Core `0.27.0` for event-time
+The site consumes Admin Shell `0.32.0` for generated filename previews in Community
+and for Podcast admin browser assets and Media Core `0.7.1` as an exact package dependency for media
+contracts. The Community Worker uses Worker Core `0.28.0` for event-time
 classification and strict Turnstile checks on Contact. It does not inherit Pool, Store, or Podcast routes, data, sessions,
 credentials, product policy, or deployments through Platform.
 

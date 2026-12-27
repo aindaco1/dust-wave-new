@@ -51,6 +51,15 @@ function copyJs() {
     `!${DIR.src}/js/package.json`
   ]).pipe(dest(`${DIR.dev}/js`));
 }
+async function buildContentName() {
+  await require('esbuild').build({
+    entryPoints: ['workers/community/src/content-name.js'],
+    outfile: `${DIR.dev}/js/community/content-name.js`,
+    bundle: true,
+    format: 'esm',
+    minify: true
+  });
+}
 function copyAudioPlayerVendor() {
   return src(`${DIR.node}/wavesurfer.js/dist/wavesurfer.min.js`)
     .pipe(dest(`${DIR.dev}/js/vendor`));
@@ -78,6 +87,7 @@ gulp.task(
   parallel(
     copyPeaks,
     copyJs,
+    buildContentName,
     copyAudioPlayerVendor,
     copyThirdPartyNotices,
     copySharedAdminShell,
@@ -199,6 +209,7 @@ gulp.task('copy-assets', function vendorAssets(done) {
 gulp.task('watch-assets', function watchAssetsTask(done) {
   watch(`${DIR.src}/scss/**/*.scss`, series('sass', 'minify-css'));
   watch(`${DIR.src}/js/**/*.*`, copyJs);
+  watch('workers/community/src/content-name.js', buildContentName);
   watch(
     'shared/dust-wave-platform/packages/admin-shell/src/**/*.js',
     copySharedAdminShell

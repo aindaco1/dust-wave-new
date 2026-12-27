@@ -11,19 +11,21 @@ choose **Content**. Website editing requires a super admin. Writers Group
 access alone does not grant publishing rights. The built-in editor replaces
 the former Pages CMS integration. GitHub Pages continues to host the site.
 
-1. Choose News, Film projects, Members or DIY Digests. Use **New story**
-   or **Add member** for a new entry. The filename is permanent. A headline
-   determines the public page URL. Existing URL changes need a source review.
+1. Choose News, Film projects, Members or DIY Digests. Start with **New story**,
+   [**New film**](#editing-film-projects), **Add member** or **Import Digest**.
+   The filename updates as you type the English film title, headline or member
+   name. Check the preview before choosing **Continue**. Existing filenames
+   stay fixed. A news headline determines the public URL, so check with Alonso
+   before changing a published headline.
 2. Edit paragraphs with the formatting toolbar. Existing custom markup,
    comments, metadata and embeds stay in place. **Insert HTML / Markdown**
    adds an editable source block before or after the body. Use ordinary
    markup, HTTPS links and privacy-enhanced YouTube or Vimeo embeds. Scripts,
    event handlers, templates and arbitrary styles are blocked. Once published,
    blocks become part of the original Markdown. Complex HTML stays protected.
-3. Review both languages via **Español** or **English**. Five filenames differ
-   from their URL slugs. The editor pairs by public path and saves each
-   language separately. [New films](#editing-film-projects) still need a
-   canonical page, a localized page and a taxonomy entry.
+3. Switch between **English** and **Español** on project pages. A new film
+   shares one draft until publication. For a published project, save each
+   language separately. The editor pairs existing translations by public URL.
 4. Choose existing media or stage a still JPEG, PNG or WebP up to 8 MB.
    **Save draft** stores changes privately. **Undo edits** returns to the last
    save. **Discard draft** removes private changes. Copy unsaved text before
@@ -74,28 +76,44 @@ See [testing](testing.md#community-content) and the
 ### Collections
 
 - **👥 Members** (`src/members/`) — Team member profiles for the About page
-- **🎬 Film Projects** (`src/posts/`) — Edit existing project pages and structured media fields — [How-To Guide](https://www.notion.so/dustwave/2ca86545942d806c8077ef5b7ee5fa60#2ca86545942d80f7b446c2f1edc4afc2)
+- [**Film projects**](#editing-film-projects) (`src/posts/`) — Create bilingual films and edit existing projects
 - **📢 News** (`src/news/`) — Announcements with raw HTML/Markdown content — [How-To Guide](https://www.notion.so/dustwave/2ca86545942d806c8077ef5b7ee5fa60#2ca86545942d80a8b1bfe2c2225602f9)
 - **📜 DIY Digests** (`src/news/digests/`) — Weekly digests with generator import
 
 The dashboard patches the existing frontmatter. Unknown and template-owned
-metadata survive. Films stay edit-only. Create new Digests by import.
+metadata survive. Create new Digests by import.
 Renames and deletion require source review.
 
 ### Adding a New Member
 
-1. Go to **Members** in the dashboard
-2. Click **Add member**
-3. Fill in:
-   - **Filename (slug)**: Lowercase with hyphens (e.g., `jane-doe`)
-   - **Display Name**: Full name as shown on site (e.g., `Jane Doe`)
-   - **Photo**: Upload to `img/about/` (800×800px, <200KB)
-   - **Instagram Handle**: Username without @ (optional)
-   - **Column**: Left or Right
-   - **Order**: Position within column (1 = top)
-4. Save
+1. Choose **Members → Add member**. Enter the display name. For example,
+   `Jane Doe` generates `jane-doe.md`. Choose **Continue**.
+2. Add a square photo (800 × 800 px) and optional Instagram handle without `@`.
+3. Choose Left or Right and enter the display order, starting at 1.
+4. Save the draft and preview the About page.
 
 ### Editing Film Projects
+
+1. Choose **Film projects → New film**. Check the English title before
+   continuing. It sets both web addresses, even when the Spanish title differs.
+2. Under **Both pages**, enter the release date, directors (separated by
+   commas), at least one archive tag and a featured image. Tags already
+   have English and Spanish labels. Released and Coming soon are statuses
+   and do not appear as public filters.
+3. Under **English** and **Español**, enter each short description, image
+   description and body. The Spanish title starts with the original title.
+   Change it if the film has a Spanish title. Supply your own translation.
+4. **Save draft** works before you finish both languages. When you're ready,
+   save again, open **Preview** and use the language menu to check both pages.
+   **Queue both pages** submits the saved pair for a single publication.
+   Local review has no queue button.
+
+The publisher creates the English page in `src/posts/`, the Spanish page in
+`src/es/project/` and the Film entry in `src/_data/projectTaxonomy.json`
+together. It checks the archive and runs the site build before pushing.
+A duplicate address or failed build leaves the published site alone.
+Other project types, new archive labels and changes to existing URLs still
+need a source review.
 
 The dashboard exposes the current project metadata model, including directors,
 featured-image alt text, WebM/MP4 hover previews, accessible galleries, posters,
@@ -114,17 +132,6 @@ Each `projectVideos` entry can set `placement` to `after-content` (after the
 page body), `after-galleries` (after all image galleries), or `after-poster`.
 Omitting it preserves the default position after the poster. Videos at the
 same position follow their list order; providers share the same renderer.
-
-Creating a project remains a repository workflow rather than a CMS action. A
-new project must add all three of the following together so the production
-frontmatter gate remains valid:
-
-1. The canonical page in `src/posts/`
-2. Its localized page in `src/es/project/`
-3. Its entry in `src/_data/projectTaxonomy.json`
-
-News creation remains available. The dashboard prompts for the filename on creation
-so editors can choose a stable filename. The headline determines the URL.
 
 ### Heading spacing
 

@@ -66,7 +66,7 @@ test('plain HTML paragraphs retain their original wrappers and rich text', () =>
   assert.equal(result,row.source.replace(row.values.body[0],'A <strong>local</strong> edit'));
 });
 
-test('new members and news use separate filenames, other collections stay edit only', t=>{
+test('new members and news use separate filenames, Digests still require issue IDs', t=>{
   const dir=mkdtempSync(join(tmpdir(),'content-create-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const review=store(dir);
@@ -82,7 +82,7 @@ test('new members and news use separate filenames, other collections stay edit o
   member.values.name='Local test';
   member.values.img='/img/about/ben.jpg';
   assert.ok(review.save(member).revision);
-  assert.throws(()=>review.open('posts/new-film',true));
+  assert.throws(()=>review.open('es/new-film',true));
   assert.throws(()=>review.open('digests/new-digest',true));
   assert.throws(()=>review.open('news/digests/diy-digest-1'));
 });

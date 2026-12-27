@@ -43,8 +43,8 @@ feeds, payment flows, queues, media storage and publishing pipelines alone.
   Its directory stores email lookup hashes. The owner used different addresses
   in the two successful delivery tests. Keep personal addresses out of source.
 - Both clients use Platform's `PasswordlessAdminSession`. The
-  [site pin test](../../tests/platform-pin.test.mjs) records Admin Shell
-  `0.30.0` and Worker Core `0.27.0`. See the [development guide](../development.md) for the tested pin.
+  [site pin test](../../tests/platform-pin.test.mjs) verifies the Admin Shell and
+  Worker Core versions in the [development guide](../development.md).
 - The Podcast Worker rotates the CSRF token on `GET /v1/admin/session`.
   Do not call it to draw navigation or probe the other workspace. A background
   restore can invalidate a save in another tab.

@@ -1,4 +1,4 @@
-import "./dust-wave-admin-shell/field-help-browser.js?v=0.30.0";
+import "./dust-wave-admin-shell/field-help-browser.js?v=0.32.0";
 
 // Only explicitly marked guidance becomes help. Keep validation, permissions,
 // release blockers and the consequences of destructive actions in the page.

@@ -428,10 +428,22 @@ R2 `content/` holds staged media. Keep both private. The site build produces
 `admin/community/content.json` from checked-out public sources only. Never
 upload a development catalog, unpublished local stories or draft directories.
 
+A new film uses one `posts/<slug>` record with a null source hash and an
+`es` section in the same revision. The publisher generates both page files
+and updates the Film taxonomy in one commit. Existing pages continue using
+their separate source hashes. This needs no new binding or database migration.
+Release the Worker and publisher with the matching catalog. Before rolling
+back this feature, pause publication and check for queued bilingual drafts.
+
+The editor builds the filename in the browser. Gulp bundles
+`src/content-name.js` with the site's pinned slug formatter. The same
+module supplies the publisher and Worker. Only the chosen entry reaches
+the server. File and URL collision checks still run on the latest checkout.
+
 Before release, run `npm ci` in the site and Worker, the editor and Community
 checks, then the site build. Compare deployed bindings, record the previous
-version and a D1 recovery bookmark, list pending migrations, apply only 0009
-and deploy the reviewed Worker version. Existing forms, mail and schedules
+version and a D1 recovery bookmark, list pending migrations and deploy the reviewed Worker version. The existing
+production database already has the content tables. Existing forms, mail and schedules
 stay in place. Release the matching Pages artifact and run **Publish approved
 website content** with no queued edits to check authentication.
 
