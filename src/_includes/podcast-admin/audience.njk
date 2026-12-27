@@ -2,7 +2,7 @@
           <div class="podcast-admin__panel-heading">
             <div>
               <h2>{{ workbench.navigation.audience }}</h2>
-              <p>{{ workbench.navigation.audienceIntro }}</p>
+              <p data-podcast-help>{{ workbench.navigation.audienceIntro }}</p>
             </div>
           </div>
           <details
@@ -39,11 +39,12 @@
             <article><strong data-podcast-reconciliation-differences>—</strong><span>{{ workbench.analytics.counterDiscrepancies }}</span></article>
             <article><strong data-podcast-campaigns-at-cap>—</strong><span>{{ workbench.analytics.campaignsAtCap }}</span></article>
           </div>
-          <div class="podcast-admin__callout">
+          <p class="podcast-admin__privacy">{{ workbench.analytics.privacy }}</p>
+          <details class="podcast-admin__methodology">
+            <summary>{{ workbench.analytics.methodologyLabel }}</summary>
             <p data-podcast-analytics-methodology>{{ workbench.analytics.methodology }}</p>
-            <p>{{ workbench.analytics.privacy }}</p>
             <p>{{ workbench.analytics.sponsorMethodology }}</p>
-          </div>
+          </details>
           <p class="podcast-admin__status" data-podcast-analytics-status role="status" aria-live="polite"></p>
           <section class="podcast-admin__analytics-section" aria-labelledby="podcast-analytics-trend-heading">
             <h3 id="podcast-analytics-trend-heading">{{ workbench.analytics.dailyTrend }}</h3>

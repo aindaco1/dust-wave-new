@@ -1,0 +1,24 @@
+---
+pagination:
+  data: i18n.config.supportedLangs
+  size: 1
+  alias: language
+permalink: "{{ i18n.config.pages.dashboard[language] }}"
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Dust Wave Admin</title>
+  <script defer src="/js/dashboard-entry.js?v={{ assets.version }}"></script>
+</head>
+<body>
+  <nav aria-label="Dust Wave Admin">
+    <a id="communityAdmin" href="{{ i18n.config.pages.communityAdmin[language] }}">{{ 'Comunidad' if language == 'es' else 'Community' }}</a>
+    <a id="podcastAdmin" href="{{ i18n.config.pages.podcastAdmin[language] }}">Podcasts</a>
+  </nav>
+</body>
+</html>

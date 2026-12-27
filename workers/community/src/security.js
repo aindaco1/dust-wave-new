@@ -1,3 +1,4 @@
+import {issue, pilotOwner} from './dashboard.js';
 import { renderSignInEmail } from '@dustwave/worker-core/email-notice';
 import { brand } from './notice.js';
 import { randomToken, sha256Hex, timingSafeEqual, getCookie } from '@dustwave/worker-core/crypto';
@@ -103,9 +104,15 @@ export async function sendLogin(env,address,lang,{invitation=false}={}) {
   }
 }
 export async function authRoute(request, env, route) {
+  if(route==='/admin/podcast-ticket'&&request.method==='POST'){
+    if(!env.DASHBOARD_PRIMARY)fail('not_found',404);
+    const session=await requireAdmin(request,env);
+    await requestLimit(request,env,'podcast-ticket',20,900);
+    return json(await issue(env,session,await bodyJson(request)));
+  }
   if (route === '/admin/session' && request.method === 'GET') {
     const session = await requireAdmin(request, env);
-    return json({ email: session.email, csrfToken: session.csrf, user:publicAdmin(session) });
+    return json({ email: session.email, csrfToken: session.csrf, user:publicAdmin(session),...(pilotOwner(env,session)?{podcastPilot:true}:{}) });
   }
   if (route === '/admin/logout' && request.method === 'POST') {
     const session = await requireAdmin(request, env);

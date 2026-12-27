@@ -4,6 +4,27 @@ For developers working on Dust Wave's public Podcast pages and private
 English/Spanish interfaces. This guide describes the site contract; it does
 not report live launch readiness.
 
+## Admin dashboard
+
+Start at `/admin/` or `/es/admin/`. The Podcasts workspace still accepts
+direct review links at `/admin/podcasts/` and `/es/admin/podcasts/`.
+Only the selected workspace restores a session. An extra Podcast session
+request rotates CSRF state, so never issue one to draw navigation.
+The [dashboard release guide](plans/unified-admin.md#activation-and-recovery)
+covers owner linking, separate permissions and recovery.
+
+The signed-in Podcasts editor uses Platform Design Core editor grids and
+Admin Shell field help. The site owns the layout, colors and translations.
+Mark optional static guidance with `data-podcast-help` immediately after
+the heading or label. Supply the control ID for field descriptions.
+Keep validation, permissions, publishing blockers and destructive action
+warnings visible. Help opens on focus, hover or tap and closes with Escape.
+
+Check the desktop and phone layouts in both languages. Show descriptions
+share a row where space allows and stack on phones. Keep touch controls at
+least 44 px tall and phone inputs at least 16 px. The dashboard browser
+test exercises these layouts alongside direct episode review links.
+
 ## Ownership and sources of truth
 
 | Owner | Responsibility |

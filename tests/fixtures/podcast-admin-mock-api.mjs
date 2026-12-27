@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { createServer } from "node:http";
 
 const host = "127.0.0.1";
@@ -889,7 +890,7 @@ function boundedInteger(value, {
     : fallback;
 }
 
-function responseFor(request) {
+export function responseFor(request) {
   const url = new URL(request.url, `http://${request.headers.host}`);
   const requestedPath = url.pathname;
   const path = multiShow
@@ -980,6 +981,7 @@ function responseFor(request) {
       }
     });
   }
+  if (request.method === "POST" && path === "/v1/admin/logout") return json({ ok: true });
   if (request.method === "GET" && path === "/v1/admin/session") {
     return json({
       identity: {
@@ -2827,11 +2829,13 @@ const server = createServer((request, response) => {
   response.end(request.method === "HEAD" ? undefined : result.body);
 });
 
-server.listen(port, host, () => {
-  process.stdout.write(
-    `Podcast admin mock API listening on http://${host}:${port}`
-      + ` (${transcriptCueCount} transcript cues, `
-      + `${publicClipMode} public clips, ${workflowTarget} workflow target, `
-      + `${multiShow ? "two shows" : "one show"})\n`
-  );
-});
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  server.listen(port, host, () => {
+    process.stdout.write(
+      `Podcast admin mock API listening on http://${host}:${port}`
+        + ` (${transcriptCueCount} transcript cues, `
+        + `${publicClipMode} public clips, ${workflowTarget} workflow target, `
+        + `${multiShow ? "two shows" : "one show"})\n`
+    );
+  });
+}

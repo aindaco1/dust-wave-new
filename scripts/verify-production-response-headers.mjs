@@ -7,6 +7,7 @@ import {
 } from "./cloudflare-response-headers.mjs";
 
 export const AUTHENTICATED_PRODUCTION_PATHS = Object.freeze([
+  "/admin/", "/es/admin/", "/admin/community/", "/es/admin/community/",
   "/admin/podcasts/",
   "/es/admin/podcasts/",
   "/podcasts/account/",

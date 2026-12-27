@@ -20,8 +20,8 @@ npm ci
 
 Clone with `--recurse-submodules` when possible. Existing checkouts must initialize the recorded `shared/dust-wave-platform` commit before installing or testing; CI pins that gitlink and does not follow the shared repository's moving branch.
 
-The site pins Dust Wave Platform `0.85.0` at
-`86d39adc62b39368cf8cb0ae4ecfc46a256d6600`. An executable contract verifies
+The site pins Dust Wave Platform `0.92.0` at
+`a913553dd0f923fcb3e59f54833b23f4e3976ac1`. An executable contract verifies
 that gitlink plus the exact Admin Shell, Media Core, Site Shell, Test Core and Community Worker Core
 versions. Dust Wave retains its content, templates, Podcast UI policy, Newsletter
 Worker credentials, Pages deployment, and independent one-commit rollback.
@@ -31,9 +31,9 @@ enhances them with responsive controls, native sharing and a Mastodon picker.
 The site owns local translations, typography, the clean public URL and the
 optional remembered server. Static destinations still work without JavaScript.
 
-The site consumes Admin Shell `0.26.0` directly for characterized Podcast admin
+The site consumes Admin Shell `0.30.0` directly for characterized Podcast admin
 browser assets and Media Core `0.7.1` as an exact package dependency for media
-contracts. The Community Worker uses Worker Core `0.24.0` for event-time
+contracts. The Community Worker uses Worker Core `0.27.0` for event-time
 classification and strict Turnstile checks on Contact. It does not inherit Pool, Store, or Podcast routes, data, sessions,
 credentials, product policy, or deployments through Platform.
 
@@ -45,6 +45,7 @@ The shared repository's [README](../shared/dust-wave-platform/README.md) and
 | Command | Behavior |
 |---|---|
 | `npm run watch` | Starts the Eleventy development server and Gulp asset watcher with live reload |
+| `npm run preview:admin` | Open [the bilingual dashboard](plans/unified-admin.md) at `http://127.0.0.1:18838/admin/`. Use `admin@example.test` or `writer@example.test` and the local sign-in link. The Podcast mock on port 18837 starts signed in and never sends mail. |
 | `npm run preview:forms` | Starts the [Forms preview](contact-forms.md) with the local Worker and temporary D1 database |
 | `npm run build-dev` | Builds a local preview, assets, and Podcast cards into `dev/` |
 | `npm run serve` | Runs Eleventy with its server; use `watch` for the complete asset workflow |

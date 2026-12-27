@@ -85,6 +85,13 @@ export function mountEpisodeEditor({
   let showId = "";
   let editingEpisodeId = "";
   let submitting = false;
+  // Compare the current editor to its last reset/load, including rich text.
+  const snapshot = () => JSON.stringify([
+    ...["title", "slug", "summary", "access", "sourceLanguage", "premiumAt", "publicAt"]
+      .map(name => form.elements[name].value),
+    notesEditor.getHtml()
+  ]);
+  let saved;
 
   form.addEventListener("submit", saveEpisode);
   title.addEventListener("input", () => {
@@ -132,6 +139,7 @@ export function mountEpisodeEditor({
       episodeId: "",
       sourceLanguage: form.elements.sourceLanguage.value
     });
+    saved = snapshot();
     if (clearStatus) setStatus(status, "");
     refreshPermissions();
     if (focus && !form.hidden) title.focus();
@@ -168,6 +176,7 @@ export function mountEpisodeEditor({
     if (heading) heading.textContent = text("editEpisode");
     submit.textContent = text("updateDraft");
     setStatus(status, text("editingEpisode", { title: episode.title }));
+    saved = snapshot();
     revealEpisodeEditor(form, title, revealOptions);
     return true;
   }
@@ -208,6 +217,7 @@ export function mountEpisodeEditor({
   reset();
   return {
     edit,
+    hasChanges: () => submitting || (!form.hidden && snapshot() !== saved),
     refreshPermissions,
     reset,
     setEpisodes(nextEpisodes) {

@@ -1,0 +1,202 @@
+@use "../../../../../shared/dust-wave-platform/packages/design-core/styles/admin-editor" as editor;
+
+// Keep the same header dimensions while the session is restored.
+body.podcast-admin-page:has(> .dw-bar) {
+  > main { padding-top: 1.5rem; }
+  .podcast-admin__header {
+    margin-bottom: .5rem;
+    gap: .5rem;
+    h1 { font-size: clamp(2rem, 3vw, 2.5rem); }
+    > div:first-child { gap: 0; }
+    .podcast-admin__eyebrow { margin-bottom: .25rem; }
+  }
+}
+
+.podcast-admin__app {
+  font: 400 .9375rem/1.45 Inter, sans-serif;
+  :is(h2, h3, h4, h5) {
+    color: #f6f1e9;
+    font: 650 1rem/1.3 Inter, sans-serif;
+    letter-spacing: -.018em;
+    @include editor.admin-editor-wrap-text;
+  }
+  h2 { font-size: 1.375rem; }
+  h3 { font-size: 1.125rem; }
+  :is(p, dl, ul):not(:last-child) { margin-bottom: .5rem; }
+  :is(p, dl, ul):last-child { margin-bottom: 0; }
+  :is(p, dt, dd, small) { @include editor.admin-editor-wrap-text; }
+  :is(label, .podcast-admin__field-label, .dw-admin-mobile-tabs__label) {
+    font: 600 .875rem/1.4 Inter, sans-serif;
+  }
+  :is(input, select, textarea, .dw-editor__surface) {
+    @include editor.admin-editor-contained-control;
+    font: 400 .9375rem/1.4 Inter, sans-serif;
+    color-scheme: dark;
+  }
+  textarea { resize: vertical; }
+  .btn, .dw-editor__toolbar button {
+    @include editor.admin-editor-wrap-button;
+    font: 600 .875rem/1.3 Inter, sans-serif;
+    padding: .5rem .875rem;
+    border-radius: .5rem;
+  }
+  .btn-outline-light { border-color: #676767; }
+  .podcast-admin__panel-heading { gap: .625rem; align-items: center; }
+  .podcast-admin__panel-heading > div { min-width: 0; }
+  .podcast-admin__pill { margin: 0; }
+  .podcast-admin__caption {
+    display: flex;
+    gap: .25rem;
+    align-items: center;
+    > :is(h2,h3,h4,label,p) { margin: 0; }
+  }
+  .podcast-admin__form > p { margin: 0; }
+  .podcast-admin__panel > .podcast-admin__panel-heading:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    .podcast-admin__heading-actions { width: auto; gap: .5rem; }
+  }
+  .podcast-admin__metric-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .625rem;
+    > article { padding: .75rem; min-width: 0; overflow-wrap: anywhere; }
+    strong { font-size: 1.5rem; }
+    span { font-size: .8125rem; }
+  }
+  .podcast-admin__field-group > :is(h3, h4) { font-size: 1rem; margin: 0; }
+  .podcast-admin__scope-note { font-size: .875rem; margin: 0; }
+  .podcast-admin__episode-context .podcast-admin__caption h3 { font-size: 1rem; }
+  .podcast-admin__episode-context select { font-weight: 550; }
+  .podcast-admin__publish-workflow {
+    margin-top: .25rem;
+    gap: .625rem;
+    background: #171717;
+    h2 { font-size: 1rem; }
+  }
+  // A disclosure already supplies the frame for its form.
+  .podcast-admin__progressive-body > .podcast-admin__form:only-child {
+    border: 0;
+    margin: 0;
+    padding: var(--dw-admin-space-sm) 0 0;
+    background: transparent;
+  }
+  .podcast-admin__privacy { font-size: .875rem; color: #c7c2bb; margin: 0; }
+  .podcast-admin__methodology {
+    summary { cursor: pointer; padding: .65rem 0; min-height: 44px; font-weight: 600; }
+    summary::marker { color: #ff5964; }
+  }
+}
+
+// The same field-help controller serves keyboard, pointer and touch users.
+.podcast-admin .podcast-help {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #aaa7a3;
+  &:is(:hover, :focus-visible, [aria-expanded="true"]) { background: #343434; color: white; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; width: 18px; height: 18px; }
+}
+.podcast-tip {
+  position: fixed;
+  z-index: 1100;
+  max-width: min(22rem, 100% - 1rem);
+  max-height: calc(100dvh - 1rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: .75rem .875rem;
+  background: #f6f1e9;
+  color: #151515;
+  border-radius: .5rem;
+  box-shadow: 0 6px 24px #0006;
+  font: 500 .9rem/1.45 Inter, sans-serif;
+}
+
+// Short metadata sits alongside the title. Descriptions can still wrap.
+[data-podcast-show-cards] {
+  grid-template-columns: minmax(0, 1fr);
+  .podcast-admin__card {
+    @include editor.admin-editor-fluid-grid;
+    gap: .25rem 1rem;
+    > * { margin: 0; }
+    > p:not(.podcast-admin__pill) { color: #c7c2bb; }
+    > dl {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem 1.25rem;
+      padding-block: .5rem;
+      > div { display: grid; gap: .125rem; }
+      dt { color: #bdb8b1; font-size: .8125rem; font-weight: 500; }
+      dd { font-weight: 650; }
+    }
+  }
+}
+
+@media (max-width: 63.9375rem) {
+  [data-podcast-clip-library-filters] .podcast-admin__field-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    label:first-child { grid-column: 1 / -1; }
+  }
+  [data-podcast-show-form] .podcast-admin__field-grid--three > label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 64rem) {
+  [data-podcast-show-cards] .podcast-admin__card {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    dl, [data-podcast-show-actions] { grid-row: 1 / 4; align-self: center; }
+    dl { grid-column: 2; }
+    [data-podcast-show-actions] { grid-column: 3; }
+  }
+  .podcast-admin__timing {
+    grid-template-columns: 1fr 1fr 1.25fr 1.25fr;
+  }
+  [data-podcast-clip-library-filters] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    [role="status"] { grid-column: 1 / -1; }
+  }
+}
+
+@media (max-width: 56.25rem) {
+  .podcast-admin__app {
+    --dw-admin-section-gap: .75rem;
+    .dw-admin-mobile-tabs { align-items: center; grid-template-columns: 6.5rem minmax(0, 1fr); }
+    .dw-admin-mobile-tabs__label { overflow-wrap: anywhere; }
+    // The workflow heading labels the group. Give the step and its status the full row.
+    .podcast-admin__workflow-menu .dw-admin-mobile-tabs { grid-template-columns: minmax(0, 1fr); }
+    .podcast-admin__panel-heading { align-items: start; }
+    .podcast-admin__episode-context { gap: .125rem; padding-top: 0; }
+    .podcast-admin__publish-workflow { gap: .25rem; }
+  }
+}
+@media (max-width: 359px) {
+  .podcast-admin__app .dw-admin-mobile-tabs { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+}
+@media (max-width: 767px), (any-pointer: coarse) {
+  .podcast-admin__app :is(input, select, textarea, .dw-editor__surface) { font-size: max(16px, 1rem); }
+  .podcast-admin .podcast-help { width: 44px; height: 44px; }
+  .podcast-admin__app {
+    .dw-editor__toolbar button { padding-inline: .5rem; }
+  }
+}
+@media (max-width: 760px) {
+  .podcast-admin__app {
+    .podcast-admin__metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .podcast-admin__panel-heading > .podcast-admin__analytics-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      > label { grid-column: 1/-1; min-width: 0; }
+    }
+    .podcast-admin__episode-context .podcast-admin__caption h3 { font-size: .875rem; }
+    .podcast-admin__clip-actions[data-podcast-show-actions] .btn { flex: 1 1 auto; width: auto; }
+  }
+}

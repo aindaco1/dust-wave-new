@@ -104,6 +104,8 @@ import {
   orderDistributionDestinations
 } from "./podcast-admin-distribution-view.js";
 import { createDirectorySubmissionPacketActions, createDistributionFeedActions } from "./podcast-admin-directory-packet.js";
+import { mountPodcastHelp } from "./podcast-admin-help.js";
+import { mountDashboard } from "./dashboard.js";
 import { PasswordlessAdminSession } from "./dust-wave-admin-shell/passwordless-session.js?v=0.30.0";
 import { mountAccessibleTabs } from "./dust-wave-admin-shell/tabs.js?v=0.30.0";
 import { responsiveTurnstileSize } from "./dust-wave-admin-shell/turnstile.js?v=0.30.0";
@@ -129,6 +131,14 @@ function startPodcastAdmin(root) {
   const logoutButton = root.querySelector("[data-podcast-logout]");
   const globalStatus = root.querySelector("[data-podcast-global-status]");
   const authStatus = root.querySelector("[data-podcast-auth-status]");
+  const dashboard = mountDashboard({client, session, logout:logoutButton, status:globalStatus});
+  root.querySelector('[data-community-continue]')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await restoreOrExchange(true);
+    } finally { button.disabled = false; }
+  });
   const showCards = root.querySelector("[data-podcast-show-cards]");
   const showForm = root.querySelector("[data-podcast-show-form]");
   const showStatus = root.querySelector("[data-podcast-show-status]");
@@ -480,6 +490,7 @@ function startPodcastAdmin(root) {
   let alignmentBenchmarkRequestId = 0;
   let transcriptDurationSeconds = null;
   let transcriptRequestId = 0;
+  let uploadingMedia = false;
   let transcriptDirty = false;
   let transcriptPage = 0;
   const transcriptEditors = new Map();
@@ -590,6 +601,7 @@ function startPodcastAdmin(root) {
     select: currentEpisodeSelect
   } = mountPodcastEpisodeContext({
     root, text: adminText,
+    hasPendingWork: () => uploadingMedia || episodeEditor.hasChanges(),
     hasTranscriptChanges: () => transcriptDirty,
     hasChapterChanges: () => chapterDirty,
     discardTranscriptChanges() { transcriptDirty = false; },
@@ -955,6 +967,8 @@ function startPodcastAdmin(root) {
     reviewEpisodeSelect,
     loadProductionReviews,
     loadPublicationReadiness,
+    // Keep the active progress tab and mobile picker in sync with review links.
+    openWorkflowStep: (step, _episode, target) => episodePublishWorkflow.navigate(step, target),
     publishSections: episodePublishSections
   });
   mountPodcastContextualEditing({ root });
@@ -1208,23 +1222,31 @@ function startPodcastAdmin(root) {
 
   initializeCampaignForm();
   updateAdPlanFields();
+  mountPodcastHelp(root, adminText);
   restoreOrExchange();
 
-  async function restoreOrExchange() {
+  async function restoreOrExchange(continueLogin = false) {
     setStatus(
       globalStatus,
       adminText("checkingSession")
     );
     try {
-      const token = session.tokenFromFragment();
-      const result = token ? await session.exchange(token) : await session.restore();
-      if (token) session.clearFragment();
+      const result = await (continueLogin ? dashboard.continueLogin() : dashboard.restore());
+      dashboard.show(result);
       showAuthenticated(result.identity);
       await Promise.all([loadShows(), loadAlignmentBenchmarks()]);
       app.hidden = false;
       setStatus(globalStatus, "");
     } catch (error) {
       showLoggedOut();
+      if (continueLogin) {
+        setStatus(globalStatus, "");
+        root.querySelector(".dw-continue-help").hidden = false;
+        setStatus(authStatus, document.documentElement.lang === "es"
+          ? "Inicia sesión en Comunidad en otra pestaña y vuelve a intentarlo, o usa tu correo de Podcasts."
+          : "Sign in to Community in another tab and try again, or use your Podcasts email.", true);
+        return;
+      }
       setStatus(globalStatus, error instanceof AdminApiError && error.status === 401
         ? ""
         : friendlyError(error));
@@ -1263,12 +1285,14 @@ function startPodcastAdmin(root) {
   async function logout() {
     logoutButton.disabled = true;
     try {
-      await session.logout();
+      const note = await dashboard.logout();
+      if (note === null) return;
+      showLoggedOut();
+      setStatus(globalStatus, note, Boolean(note));
     } catch (error) {
       setStatus(globalStatus, friendlyError(error), true);
     } finally {
       logoutButton.disabled = false;
-      showLoggedOut();
     }
   }
 
@@ -1318,13 +1342,14 @@ function startPodcastAdmin(root) {
     chapterDraftAssistant.setEditable(canEditChapters);
     clipDraftAssistant.setEditable(canEditTranscripts);
     root.querySelector("[data-podcast-session-summary]").textContent =
-      adminText("authenticated", { roles: roles ? ` — ${roles}` : "" });
+      roles || adminText("authenticated", { roles: "" });
     podcastLaunchLab.setAuthorized(isSuperAdmin());
     showCreator.setIdentity(adminIdentity);
     showDeletion.setIdentity(adminIdentity);
   }
 
   function showLoggedOut() {
+    dashboard.show(false);
     authPanel.hidden = false;
     app.hidden = true;
     logoutButton.hidden = true;
@@ -2661,6 +2686,7 @@ function startPodcastAdmin(root) {
     if (!file) return;
     const button = uploadForm.querySelector('button[type="submit"]');
     button.disabled = true;
+    uploadingMedia = true;
     uploadProgress.hidden = false;
     uploadProgress.value = 0;
     setStatus(
@@ -2713,6 +2739,7 @@ function startPodcastAdmin(root) {
     } catch (error) {
       setStatus(uploadStatus, friendlyError(error), true);
     } finally {
+      uploadingMedia = false;
       button.disabled = false;
     }
   }

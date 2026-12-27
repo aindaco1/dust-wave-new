@@ -5,6 +5,17 @@ private script submissions, and `/admin/community/`. Eleventy owns the
 English/Spanish page shells; the Worker injects current readings into their
 versioned `data-community-slot="1"` slots.
 
+## Shared dashboard
+
+The [website dashboard](../../documentation/plans/unified-admin.md) links
+Community and Podcasts. Community roles only govern Community. Keep
+`DASHBOARD_PRIMARY` unset until activation. Apply `0010_dashboard.sql`
+before deploying this Worker, including when linking is disabled.
+`POST /api/community/v1/admin/podcast-ticket` requires an eligible session,
+the site origin, CSRF and a browser challenge. Redemption and live-session
+checks are private RPC methods. Never forward a Community cookie or email
+to the Podcast API. The scheduled session cleanup also removes used tickets.
+
 ## Forms
 
 [Local review and release notes](../../documentation/contact-forms.md) cover the

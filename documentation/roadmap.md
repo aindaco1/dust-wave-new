@@ -8,6 +8,7 @@ work; none of these entries establishes live provider readiness.
 
 | Area | Scope and status | Plan |
 |---|---|---|
+| Dust Wave admin | Community and Podcasts share a dashboard in local review. The linked sign-in pilot is disabled by default. | [Dashboard migration plan](plans/unified-admin.md) |
 | Community calendars | Implemented Microcinema calendar, moderated HQ proposals, private PDFs, and automatic two-script Writers Group scheduling with separate Community admin. Deployed September 8, 2026; [launch evidence](qa/2026-09-08-community-launch.md) records the checks and email-delivery boundary. | [Calendar and scheduling plan](plans/community-calendar.md) |
 | Podcast platform | Site interfaces are implemented; the backend owns remaining jobs, provider evidence, and launch gates. Consult its current roadmap and live readiness before treating a step as pending or complete. | [Execution strategy](plans/podcast-platform.md) |
 | Datatype analytics | The scoped Podcast analytics pilot is recorded in site v1.2.0. Broader accessibility/browser validation and second-consumer/shared-primitive gates remain listed for follow-up. | [Analytics rollout](plans/datatype-analytics.md) |

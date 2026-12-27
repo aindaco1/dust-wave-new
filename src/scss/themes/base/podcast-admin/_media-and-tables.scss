@@ -69,13 +69,13 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 0.25rem;
   color: #fff;
-  min-height: 2.5rem;
-  min-width: 2.5rem;
+  min-height: var(--dw-admin-control-min-height);
+  min-width: var(--dw-admin-control-min-height);
   padding: var(--dw-admin-space-xs) var(--dw-admin-space-sm);
 }
 
 .dw-editor__surface {
-  min-height: 12rem;
+  min-height: 8rem;
 }
 
 .podcast-admin__transcript-meta {

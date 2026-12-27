@@ -198,6 +198,11 @@ async function renderSitemap(items) {
 module.exports = function(eleventyConfig) {
   const { contactForm } = require("./src/js/community/form-model.js");
   eleventyConfig.addFilter("contactStarter", contactForm);
+  const { renderAdminNavigation } = require("./shared/dust-wave-platform/packages/admin-shell/src/navigation.js");
+  eleventyConfig.addFilter("dashboardNav", (pages, lang, current) => renderAdminNavigation([
+    [pages.communityAdmin[lang], lang === "es" ? "Comunidad" : "Community"],
+    [pages.podcastAdmin[lang], "Podcasts"]
+  ], current, lang === "es" ? "Área de administración" : "Workspace"));
   eleventyConfig.addGlobalData("brandedForms", process.env.BRANDED_CONTENT_FORMS === "true");
   eleventyConfig.addGlobalData("surveyForms", process.env.SURVEY_FORMS === "true");
   eleventyConfig.addGlobalData("contactPilot", process.env.CONTACT_FORMS === "true");
