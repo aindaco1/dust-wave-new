@@ -1,6 +1,6 @@
 import { proseRegions } from '../../shared/dust-wave-platform/packages/admin-shell/src/editor-source.js';
 import { creditTitles } from '../../workers/community/src/content-credits.js';
-import { markdown } from '../../workers/community/src/blocks.js';
+import { markdown } from '../../workers/community/src/markdown.js';
 
 // Only project sections with known headings are credits. Other headings,
 // galleries, custom embeds and surrounding prose remain outside the patch.
@@ -40,12 +40,12 @@ export function readCredits(body,regions=[]){
     const start=m.index,from=start+m[0].length;
     const rest=body.slice(from,titles[i+1]?.index);
     const normalized=rest.match(/^\s*<p class="project-credits">[\s\S]*?<\/p>/);
-    const block=normalized?.[0]??rest.split(/^(?=<\/?div\b|<!--|<figure\b|<iframe\b|<section\b|{%)/im)[0].trimEnd();
+    const block=normalized?.[0]??rest.split(/^(?=<\/?div\b|<!--|<h[1-6]\b|<figure\b|<iframe\b|<section\b|{%)/im)[0].trimEnd();
     if(!block.trim()||/\{[{%#]|<(?!\/?(?:p|br|a|em|strong|span)\b)/i.test(block))continue;
     const end=from+block.length,rows=[],notes=[],breaks=[];
     // Some legacy lists lead with the performer or crew member.
     const reversed=key==='crew'&&/^\s*(?:<p>)?[^<\n]+ - Director(?:<|\r?\n)/.test(block)||
-      key==='cast'&&/(\*\*Lead Cast\*\*|<strong>Elenco principal<\/strong>)/.test(block);
+      key==='cast'&&/(\*\*Lead Cast\*\*|<strong>(?:Lead Cast|Elenco principal)<\/strong>)/.test(block);
     let gap=false;
     for(const raw of block.split(/\r?\n/)){
       const line=raw.trim().replace(/^<p(?: class="project-credits")?>|<\/p>$/g,'').replace(/(?:<\/?br\s*\/?>)+$/i,'').trim();

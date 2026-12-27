@@ -46,7 +46,7 @@ permalink: "subdir/{{ title | slugify }}/index.html"
                 {{ content | safe }}
                 {% include "snippets/auto-gallery.njk" %}
               {% endset %}
-              {{ storyContent | normalizeHeadingSpacing | safe }}
+              {{ storyContent | normalizeHeadingSpacing | projectCredits(language) | safe }}
               {% if projectSignup == 'big-sword' %}{% include 'snippets/big-sword-signup.njk' %}{% endif %}
             </div>
           </div>

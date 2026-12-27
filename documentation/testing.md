@@ -52,7 +52,7 @@ needed after November 5, obtain fresh approval before changing its expiry.
 
 | Changed contract | Commands |
 |---|---|
-| Project pages, bilingual metadata, taxonomy | `npm run test:project-frontmatter` |
+| Project pages, bilingual metadata, taxonomy and credit layout | `npm run test:project-frontmatter` |
 | dashboard collections and editor fields | `npm run test:content-fields` |
 | General/project newsletter forms and Resend signup | `node --test tests/newsletter-signup.test.mjs` and `npm test --prefix workers/newsletter-subscribe` |
 | Substack HTML cleanup | `npm run test:substack-export` |
@@ -266,8 +266,10 @@ It builds the local preview and checks protected metadata, byte-preserving
 no-op edits, isolated drafts, stale writes, paired projects, staged artwork,
 phone widths and permission revocation. The film checks save and reopen
 a partial bilingual draft, preview both pages, then test local discard and
-hosted approval separately. The editor tests also check document references
-across embeds, relative URLs, chip sizing, credit ordering and the round trip
+hosted approval separately. The editor tests cover heading levels, linked
+subheadings, lists, quotes, inserting and moving blocks, and loading drafts
+from the paragraph-only editor. They also check document references across
+embeds, relative URLs, chip sizing, credit ordering and the round trip
 through each bilingual credit section. Run `node --test tests/project-taxonomy.test.mjs`
 to check the project index, translated links and archive labels. Use `npm run test:content-fields` for field coverage.
 Hosted-mode tests run locally with disposable D1 and blocked outbound calls. Run `npm run test:community`, `npm run test:forms`,

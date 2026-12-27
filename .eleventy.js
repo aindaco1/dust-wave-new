@@ -3,6 +3,7 @@ const siteShell = "./shared/dust-wave-platform/packages/site-shell/src/";
 require(siteShell + "share-links-browser.js");
 const { peopleJsonLd, safeJsonLd } = require("./lib/safe-json-ld.cjs");
 const { socialPreviewImage } = require("./lib/social-preview-image.cjs");
+const { projectCredits } = require("./lib/project-credits.mjs");
 const { normalizeHeadingSpacing } = require("./lib/heading-spacing.cjs");
 const navigationPlugin = require('@11ty/eleventy-navigation');
 const rssPlugin = require('@11ty/eleventy-plugin-rss');
@@ -318,6 +319,7 @@ ${content}
   eleventyConfig.addFilter("toWebp", resolveImagePath);
   eleventyConfig.addFilter("socialPreviewImage", socialPreviewImage);
   eleventyConfig.addFilter("normalizeHeadingSpacing", normalizeHeadingSpacing);
+  eleventyConfig.addFilter("projectCredits", projectCredits);
   eleventyConfig.addPassthroughCopy("src/fonts");
   // Members collection for about page
   eleventyConfig.addCollection("members", collectionAPI => {

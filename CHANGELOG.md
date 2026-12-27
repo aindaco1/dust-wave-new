@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Corrected Alonso Indacochea’s executive producer credit on both versions of *Long Night*.
+
+- Film pages and Community previews pair characters with actors and roles with crew members. Special Thanks gets its own section, including acknowledgments in older crew lists.
+- Community shows section headings, lists and quotes in the Body editor. Admins can add and arrange blocks while keeping existing embeds and credits in place.
+
 ## 1.5.0 — 2026-12-27
 
 - Film projects, news and member profiles show the generated filename as the editor types. Existing filenames and Digest imports keep their original rules.

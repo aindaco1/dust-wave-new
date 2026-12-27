@@ -128,7 +128,9 @@ test('hosted importer, block, preview, revision conflicts and explicit approval 
   assert.equal(await page.$eval(actor,el=>el.value),'Nombre de prueba');
   await click('preview');
   const project=await (await wait('iframe')).contentFrame();
-  await project.waitForFunction(()=>document.body.innerText.includes('Vidal Hidalgo — Nombre de prueba'),{timeout:6000});
+  await project.waitForSelector('.film-credits__cast dd',{timeout:6000});
+  assert.deepEqual(await project.$eval('.film-credits__cast dl',el=>[el.querySelector('dt').textContent,el.querySelector('dd').textContent]),['Vidal Hidalgo','Nombre de prueba']);
+  assert.equal(await project.$eval('.film-credits__thanks h3',el=>el.textContent),'Agradecimientos');
   await click('close');
   await click('discard');
   await click('tab:members');

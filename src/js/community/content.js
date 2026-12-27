@@ -1,5 +1,5 @@
 import { creditFields, editCredit } from './content-credit-fields.js';
-import { editorProse } from './content-prose.js';
+import { mountBody } from './content-body.js';
 import '../dust-wave-admin-shell/multi-item-input-browser.js';
 import { syncVideoField } from '../dust-wave-admin-shell/video-field.js';
 import { videoMatches } from './content-media.js';
@@ -7,8 +7,7 @@ import { fieldLabel, choiceLabel, contentMessage } from './content-labels.js';
 import { bindDerivedField } from '../dust-wave-admin-shell/derived-field.js';
 import { contentSlug, startEntry } from './content-name.js';
 import { hostedContent } from './content-hosted.js';
-import { mountRichTextEditor } from '../dust-wave-admin-shell/editor.js';
-import { escapeEditorAttribute, isSafeEditorHref, sanitizeClipboardHtml } from '../dust-wave-admin-shell/editor-codec.js';
+import { escapeEditorAttribute, sanitizeClipboardHtml } from '../dust-wave-admin-shell/editor-codec.js';
 
 const spanish=document.documentElement.lang==='es';
 const t=(en,es)=>spanish?es:en;
@@ -43,7 +42,9 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
   const confirmLeave=()=>!dirty()||confirm(t('Discard your unsaved edits?','¿Descartar los cambios sin guardar?'));
   const notice=message=>{$('[data-feedback]').textContent=message;};
   const payload=()=>({id:row.id,sha:row.sha,revision:row.revision,values,language:spanish?'es':'en'});
+  let releaseBody;
   const shell=html=>{
+    releaseBody?.();releaseBody=null;
     panel.innerHTML=`<p data-feedback role="alert"></p>${html}<dialog aria-labelledby="dw-content-title"></dialog>`;
     $('dialog').onclose=event=>{if(!event.target.open)event.target.replaceChildren();};
   };
@@ -104,6 +105,10 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
 
   function replace(next){
     row=next;
+    // A saved paragraph-only draft predates the extra heading and list slots.
+    if(row.layout&&row.values.body?.length===row.layout.original&&row.base.body?.length>row.layout.original){
+      row.values={...row.values,body:[...row.values.body,...row.base.body.slice(row.layout.original)]};
+    }
     values=structuredClone(row.values);saved=structuredClone(starting()?row.base:values);
     editor();
   }
@@ -219,8 +224,8 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
         ${section(['title','summary','imgAlt'],prefix)}</section>`:`<section class="box"><h2>${kind==='members'?t('Member profile','Perfil'):kind==='posts'?t('Project details','Proyecto'):t('Story details','Artículo')}</h2>
         ${section(primaryKeys)}${kind==='members'?'':`<div class="pair">${section(pair)}</div>`}</section>`}
       ${copy.body||'issue' in values?`<section class="box"><div class="bar"><h2>${t('Body','Texto')}</h2>${action('block',t('Insert HTML / Markdown','Insertar HTML / Markdown'))}</div>
-        ${'issue' in values?`<label>${t('Generated Digest · HTML / Markdown','Boletín generado · HTML / Markdown')}<textarea class="source" spellcheck="false" data-key="issue">${esc(values.issue)}</textarea></label>`:`<p class="hint">${film?t('Write in the selected language. Switch tabs to edit the other page.','Escribe en el idioma seleccionado. Cambia de pestaña para editar la otra página.'):t('Formatting applies to the selected paragraph. Embedded media and custom HTML stay in place.','El formato se aplica al párrafo seleccionado. Se conservan los archivos multimedia y el HTML.')}</p>
-        <div class="paper">${copy.body.map((_,i)=>credits?.hidden.has(i)?'':`${row.captions?.[i]?`<strong class="context">${esc(row.captions[i])}</strong>`:''}<div data-prose="${i}"></div>`).join('')||t('This page uses custom HTML. Open Preview to review it.','Esta página utiliza HTML personalizado.')}</div>`}
+        ${'issue' in values?`<label>${t('Generated Digest · HTML / Markdown','Boletín generado · HTML / Markdown')}<textarea class="source" spellcheck="false" data-key="issue">${esc(values.issue)}</textarea></label>`:`<p class="hint">${film?t('Write in the selected language. Switch tabs to edit the other page.','Escribe en el idioma seleccionado. Cambia de pestaña para editar la otra página.'):t('Select a block to format it. Use + to add one. Media and custom HTML stay in place.','Selecciona un bloque para darle formato. Usa + para agregar otro. Se conservan los archivos multimedia y el HTML.')}</p>
+        <div class="paper"></div>`}
         ${(copy.blocks||[]).map(({position,text},i)=>`<fieldset><legend>HTML / Markdown · ${i+1}</legend>
         <label>${t('Position','Posición')}<select data-key="${prefix}blocks.${i}.position">${select('start',t('Before body','Al inicio'),position)}${select('end',t('After body','Al final'),position)}</select></label>
         <textarea class="source" spellcheck="false" aria-label="HTML / Markdown ${i+1}" data-key="${prefix}blocks.${i}.text">${esc(text)}</textarea>
@@ -262,25 +267,7 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
         if(original?.id===input.value&&original.type===provider.value)input.setCustomValidity('');
       }
     }
-    for(const root of panel.querySelectorAll('[data-prose]')){
-      const index=Number(root.dataset.prose),original=copy.body[index];
-      const prose=editorProse(original,row,isSafeEditorHref);
-      let initial;
-      const instance=mountRichTextEditor(root,{label:t('Paragraph ','Párrafo ')+(index+1),value:prose.value,
-        labels:spanish?{bold:'Negrita',italic:'Cursiva',heading:'Encabezado',list:'Lista',link:'Enlace',
-          formatting:'Formato de %{label}',linkPrompt:'URL del enlace (https://, mailto:, /ruta o #ancla)'}:{},
-        onChange({html,markdown}){
-          if(initial===undefined)return;
-          copy.body[index]=html===initial?original:prose.restore(markdown);
-          status();
-        }});
-      initial=instance.getHtml();
-      if(row.inline.includes(index))for(const cmd of ['formatBlock:h2','insertUnorderedList']){
-        root.querySelector('[data-editor-action="'+cmd+'"]')?.setAttribute('hidden','');
-      }
-      root.onfocusin=()=>{$('[data-active]')?.removeAttribute('data-active');root.setAttribute('data-active','');};
-    }
-    $('[data-prose]')?.setAttribute('data-active','');
+    if($('.paper'))releaseBody=mountBody($('.paper'),row,copy,credits?.hidden,spanish,status);
     status();
   }
   function media(path,type,append){
@@ -517,6 +504,6 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     if(el.dataset.set)set(el.dataset.set,Array.from(el.closest('fieldset').querySelectorAll('[data-set]:checked'),i=>i.value));
   };
   return {dirty,open:()=>run(()=>row?undefined:browse()),destroy(){
-    closed=true;panel.onclick=panel.oninput=null;panel.replaceChildren();
+    releaseBody?.();closed=true;panel.onclick=panel.oninput=null;panel.replaceChildren();
   }};
 }

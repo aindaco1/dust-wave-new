@@ -2,6 +2,8 @@ import { contentSlug } from '../../workers/community/src/content-name.js';
 import { videoMatches } from '../../workers/community/src/content-media.js';
 import { resolveVideoLink } from '../../shared/dust-wave-platform/packages/admin-shell/src/video-field.js';
 import { filmPages } from '../../workers/community/src/film.js';
+import { renderRegion } from '../../src/js/community/content-prose.js';
+import { bodySections } from './sections.mjs';
 import { readCredits } from './credits.mjs';
 import { applyBodyEdits } from '../../workers/community/src/content-credits.js';
 import { checkBlock, checkProse, markdown } from '../../workers/community/src/blocks.js';
@@ -11,7 +13,7 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, rename
 import { join } from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
 import * as yaml from 'yaml';
-import { renderEditorInlineMarkdown } from '../../shared/dust-wave-platform/packages/admin-shell/src/editor-codec.js';
+import { markdownToEditorHtml, renderEditorInlineMarkdown } from '../../shared/dust-wave-platform/packages/admin-shell/src/editor-codec.js';
 import { openFrontmatter, proseRegions } from '../../shared/dust-wave-platform/packages/admin-shell/src/editor-source.js';
 
 export const roots = {members:'members',news:'news',posts:'posts',es:'es/project',digests:'news/digests'};
@@ -56,17 +58,18 @@ export function record(id,allowNew=false) {
   // the offsets of protected code, embeds and comments intact for the shared scanner.
   const plain=doc.body.replace(/^([ \t]*<p\b[^>\r\n]*>)([^<>\r\n]+)(<\/p>[ \t]*)$/gim,
     (_,start,text,end)=>' '.repeat(start.length)+text+' '.repeat(end.length));
-  const regions=proseRegions(plain).filter(r=>!/^\[[^\]]+\]:/.test(r.text));
+  // Numbered lists use a single section, like bullets. Keep offsets unchanged.
+  const prose=kind==='digests'?plain:plain.replace(/^\d+[.)] /gm,match=>'-'.padEnd(match.length));
+  const regions=proseRegions(prose).filter(r=>!/^\[[^\]]+\]:/.test(r.text));
   for (const region of regions) region.inline=/<p\b[^>\r\n]*>\s*$/i.test(doc.body.slice(0,region.start));
-  if (kind!=='members') {
-    if (!doc.body.trim()) regions.push({start:0,end:0,text:''});
-    values.body=regions.map(r=>r.text);
-  }
+  if (kind!=='members' && !doc.body.trim()) regions.push({start:0,end:0,text:''});
   const credits=['posts','es'].includes(kind)?readCredits(doc.body,regions):undefined;
+  const layout=bodySections(doc.body,regions,credits,kind);
+  if(kind!=='members')values.body=regions.map(r=>r.text);
   const env={};
   if(/^ {0,3}\[[^\]]+\]:/m.test(doc.body))markdown.parse(doc.body,env);
   const references=env.references&&Object.fromEntries(Object.entries(env.references).map(([key,ref])=>[key,ref.href]));
-  return {id,kind,slug,path,credits,references,sha:present?hash(source):null,source,values,doc,regions};
+  return {id,kind,slug,path,credits,references,sha:present?hash(source):null,source,values,doc,regions,layout};
 }
 
 function validate(field,value,old,staged) {
@@ -141,12 +144,12 @@ export function revise(row,values,staged=new Set(),partial=false) {
     body=values.issue;
   } else if ('body' in values || 'credits' in values) {
     const edits=[];
-    check(Array.isArray(values.body)&&values.body.length===regions.length,'Keep protected sections in place.');
-    for(let n=regions.length-1;n>=0;n--) {
-      const {start,end,text,inline}=regions[n],value=values.body[n];
+    check(Array.isArray(values.body)&&[row.layout.original,regions.length].includes(values.body.length),'Keep protected sections in place.');
+    for(let n=values.body.length-1;n>=0;n--) {
+      const {start,end,text}=regions[n],value=values.body[n];
       if(value===text)continue;
       checkProse(value);
-      edits.push([start,end,inline?renderEditorInlineMarkdown(value):value]);
+      edits.push([start,end,renderRegion(value,regions[n],renderEditorInlineMarkdown,markdownToEditorHtml)]);
     }
     body=applyBodyEdits(body,edits,row.credits,values.credits,kind);
   }
@@ -225,7 +228,7 @@ export function store(directory,staged=new Set()) {
     const {kind,slug,path,sha,values}=row;
     if (create) check(!sha && !saved.values,'This filename is already in use.',409);
     return {id,kind,slug,path,sha,values:saved.values??values,base:values,revision:saved.revision??null,stage:saved.values?'draft':null,
-      credits:row.credits,references:row.references,
+      credits:row.credits,references:row.references,layout:row.layout,
       captions:row.regions.map(r=>{
         if(kind!=='digests')return '';
         const caption=row.doc.body.slice(0,r.start).split('<div class="caption">').at(-1);

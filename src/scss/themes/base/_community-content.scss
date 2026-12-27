@@ -173,3 +173,63 @@
     }
   }
 }
+
+// The editor uses the same compact controls as the rest of Community.
+#community-content .paper {
+  .admin-content-block {
+    margin: 0;
+    min-width: 0;
+    .dw-editor__toolbar { display: none; }
+    &:not(.is-active) [data-content-chrome] { display: none; }
+    &.is-active { padding-block: .4rem; }
+    &[data-content-index] .dw-editor__surface { min-height: 2.6rem; padding-block: .25rem; }
+    :is(h2,h3,h4) { line-height: 1.18; font-weight: 750; }
+    h2 { font-size: 1.8rem; }
+    h3 { font-size: 1.5rem; }
+    h4 { font-size: 1.23rem; }
+    :is(ul,ol) { padding-left: 1.35rem; }
+    .dw-editor__surface a { text-underline-offset: .14em; }
+  }
+  blockquote .dw-editor__surface { padding-left: 1rem; border-left: 3px solid var(--ink); }
+  [data-content-chrome],.admin-content-block__toolbar-group {
+    display: flex; align-items: center; flex-wrap: wrap; gap: .25rem;
+  }
+  [data-content-chrome] {
+    margin: 0 0 .55rem;
+    .admin-content-block__chrome-row,.admin-content-block__actions { display: contents; }
+    .admin-content-block__type { margin: 0; }
+    .admin-content-block__toolbar-group:has(select) { order: -1; }
+    .admin-content-block__toolbar-group--block-actions { order: 3; margin-left: auto; }
+    button,select { width: auto; margin: 0; min-height: 2.375rem; border: 1px solid #494949; font-size: .89rem; color: inherit; background-color: #191919; }
+    select { padding-block: .3rem; padding-left: .55rem; }
+    button { padding: .35rem; min-width: 2.375rem; font-weight: 700; display: inline-grid; place-items: center; }
+    button:hover { border-color: var(--ink); }
+    button[aria-pressed=true] { color: #111; background-color: var(--ink); }
+    button:disabled { opacity: .4; }
+    svg { width: 1.1rem; height: 1.1rem; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    [data-content-action=format-italic] { font-style: italic; }
+  }
+  .admin-content-insert {
+    display: flex; justify-content: center; align-items: center; height: 1.35rem;
+    button { opacity: 0; position: relative; padding: 0; width: 2.5rem; min-height: 1.5rem; border: 0; color: #bbb; background: #181818; font-size: 1rem; line-height: 1; }
+    &::before,&::after { content: ''; flex: 1; height: 1px; background: transparent; }
+    &:hover,&:focus-within {
+      button { opacity: 1; background: var(--ink); color:#111; }
+      &::before,&::after { background: #555; }
+    }
+  }
+  .is-active + .admin-content-insert button,
+  .admin-content-insert:first-child:has(+ .is-active) button { opacity: 1; }
+  .dw-editor__surface:focus { outline: 2px solid #e2c469; outline-offset: 2px; border-radius: 3px; }
+  .dw-editor__surface :is(h2,h3,h4) a { color: #bddfe9; }
+  @media (max-width:575.98px) {
+    padding: .8rem;
+    [data-content-chrome] {
+      select { font-size: 1rem; }
+      button,select { min-height: 2.6rem; }
+      .admin-content-block__toolbar-group--block-actions { order: 0; }
+      .admin-content-block__toolbar-group:has([data-content-action=format-bold]) { order: 2; }
+    }
+    .admin-content-insert { height: 1.7rem; button { min-height: 1.7rem; } }
+  }
+}

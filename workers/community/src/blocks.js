@@ -1,7 +1,6 @@
 import { parseFragment } from 'parse5';
-import MarkdownIt from 'markdown-it';
-
-export const markdown=new MarkdownIt({html:true});
+import { markdown } from './markdown.js';
+export { markdown };
 const tags=new Set(('div section nav article figure figcaption h1 h2 h3 h4 h5 h6 blockquote p br hr a b i u em strong s small sup sub span mark time ul ol li pre code dl dt dd table thead tbody tr th td img audio button svg path rect iframe').split(' '));
 const attrs=new Set(('class id title lang dir datetime href target rel download src alt loading decoding width height preload controls type aria-label aria-live aria-hidden viewBox d fill x y rx ry frameborder allow allowfullscreen data-audio-id data-audio-src data-peaks-src data-state data-audio-speed').split(' '));
 const safeStyle=/^(?:display:\s*none;?|(?:--digest-columns(?:-compact)?:\s*[.\d]+fr\s+[.\d]+fr;\s*)+)$/;
@@ -34,7 +33,7 @@ function inspect(node,assets,depth=0){
 
 export function checkProse(value){
   require(typeof value==='string' && value.length<=24000 &&
-    !/[<>\x00]|\{[%{#]|!\[|(?:javascript|vbscript|data)\s*:|^\s*---/im.test(value),'Use ordinary text and safe links.');
+    !/[<>\x00]|\{[%{#]|!\[|(?:javascript|vbscript|data)\s*:|^\s*---/im.test(value.replace(/^> ?/gm,'')),'Use ordinary text and safe links.');
 }
 
 export function checkBlock(text,assets=new Set()){
