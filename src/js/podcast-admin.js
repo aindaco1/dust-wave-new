@@ -1,13 +1,13 @@
-import { AdminApiClient, AdminApiError } from "./dust-wave-admin-shell/api-client.js?v=0.32.0";
-import { requestCredentialedBlob, triggerBlobDownload } from "./dust-wave-admin-shell/credentialed-download.js?v=0.32.0";
+import { AdminApiClient, AdminApiError } from "./dust-wave-admin-shell/api-client.js?v=0.33.0";
+import { requestCredentialedBlob, triggerBlobDownload } from "./dust-wave-admin-shell/credentialed-download.js?v=0.33.0";
 import {
   formatBytes,
   formatInteger
 } from "./podcast-admin-formatters.js";
 import { setElementStatus as setStatus } from "./podcast-admin-dom.js";
-import { mountConfirmationDialog } from "./dust-wave-admin-shell/confirmation-dialog.js?v=0.32.0";
-import { mountRichTextEditor } from "./dust-wave-admin-shell/editor.js?v=0.32.0";
-import { markdownToEditorHtml } from "./dust-wave-admin-shell/editor-codec.js?v=0.32.0";
+import { mountConfirmationDialog } from "./dust-wave-admin-shell/confirmation-dialog.js?v=0.33.0";
+import { mountRichTextEditor } from "./dust-wave-admin-shell/editor.js?v=0.33.0";
+import { markdownToEditorHtml } from "./dust-wave-admin-shell/editor-codec.js?v=0.33.0";
 import {
   clipCueSummary,
   emptyTranscript,
@@ -25,7 +25,7 @@ import {
   drawQrCanvas,
   qrSvgMarkup,
   safeMarketingFilename
-} from "./dust-wave-admin-shell/marketing-assets.js?v=0.32.0";
+} from "./dust-wave-admin-shell/marketing-assets.js?v=0.33.0";
 import { mountSavedMarketingLinks } from "./podcast-admin-marketing-links.js";
 import { renderEpisodeCatalog, renderShowCatalog } from "./podcast-admin-catalog.js";
 import { mountEpisodePublishWorkflow } from "./podcast-admin-publish-workflow.js";
@@ -74,6 +74,7 @@ import {
   readShowSettingsPayload
 } from "./podcast-admin-show-settings.js";
 import {
+  canAdministerPodcastShow,
   mountPodcastShowCreator
 } from "./podcast-admin-show-create.js";
 import {
@@ -106,9 +107,9 @@ import {
 import { createDirectorySubmissionPacketActions, createDistributionFeedActions } from "./podcast-admin-directory-packet.js";
 import { mountPodcastHelp } from "./podcast-admin-help.js";
 import { mountDashboard } from "./dashboard.js";
-import { PasswordlessAdminSession } from "./dust-wave-admin-shell/passwordless-session.js?v=0.32.0";
-import { mountAccessibleTabs } from "./dust-wave-admin-shell/tabs.js?v=0.32.0";
-import { responsiveTurnstileSize } from "./dust-wave-admin-shell/turnstile.js?v=0.32.0";
+import { PasswordlessAdminSession } from "./dust-wave-admin-shell/passwordless-session.js?v=0.33.0";
+import { mountAccessibleTabs } from "./dust-wave-admin-shell/tabs.js?v=0.33.0";
+import { responsiveTurnstileSize } from "./dust-wave-admin-shell/turnstile.js?v=0.33.0";
 import {
   loadPodcastTurnstile,
   resetPodcastTurnstile
@@ -477,9 +478,7 @@ function startPodcastAdmin(root) {
   let canApproveReviews = false;
   let canRunAudioQc = false;
   let canManageAudioQcPolicy = false;
-  let canApproveAudioMasters = false;
   let canRunAudioEnhancements = false;
-  let canApproveClipYouTube = false;
   let canImportAlignmentBenchmarks = false;
   let transcript = null;
   let transcriptionState = null;
@@ -621,7 +620,7 @@ function startPodcastAdmin(root) {
     text: adminText,
     formatInteger,
     formatDate,
-    isSuperAdmin,
+    canAdministerSelectedShow,
     selectedShowId: () => selectedShowId,
     selectedShowLanguage: () =>
       shows.find(({ id }) => id === selectedShowId)?.language || "es",
@@ -641,7 +640,7 @@ function startPodcastAdmin(root) {
       renderClipList();
       renderClipLibrary();
     },
-    canApprove: () => canApproveClipYouTube
+    canApprove: canAdministerSelectedShow
   });
   const notesEditorLabel = adminText("editorEpisodeNotes");
   const notesEditor = mountRichTextEditor(
@@ -759,7 +758,7 @@ function startPodcastAdmin(root) {
     buildPlayer: buildPrivatePodcastPlayer,
     localizeCode: localizedCode,
     canQueue: () => canRunAudioQc,
-    canApprove: () => canApproveAudioMasters,
+    canApprove: canAdministerSelectedShow,
     onApproved: async (episodeId) => {
       await Promise.all([
         loadEpisodes(),
@@ -777,7 +776,7 @@ function startPodcastAdmin(root) {
     buildPlayer: buildPrivatePodcastPlayer,
     localizeCode: localizedCode,
     canQueue: () => canRunAudioEnhancements,
-    canApprove: () => canApproveAudioMasters,
+    canApprove: canAdministerSelectedShow,
     onDecided: async (episodeId) => {
       await Promise.all([
         loadAudioMaster(),
@@ -809,9 +808,7 @@ function startPodcastAdmin(root) {
     text: adminText,
     setStatus,
     friendlyError,
-    canPublish: () => (adminIdentity?.roles || []).some(
-      ({ role }) => role === "super_admin"
-    )
+    canPublish: canAdministerSelectedShow
   });
   const confirmationDialog = mountConfirmationDialog(root, {
     cancelLabel: adminText("dialogCancel"),
@@ -853,7 +850,7 @@ function startPodcastAdmin(root) {
     escapeHtml,
     humanizeCode,
     getSelectedShowId: () => selectedShowId,
-    isSuperAdmin,
+    isGlobalAdmin,
     ApiError: AdminApiError,
     requestCredentialedBlob,
     triggerBlobDownload,
@@ -988,7 +985,7 @@ function startPodcastAdmin(root) {
     (event) => handleEpisodeYouTubeSubmit({
       event,
       canPrepare: canOperateSelectedShowPublication(),
-      canReconcile: canApproveClipYouTube,
+      canReconcile: canAdministerSelectedShow(),
       client,
       text: adminText,
       setStatus,
@@ -1319,19 +1316,13 @@ function startPodcastAdmin(root) {
     canManageAudioQcPolicy = (identity?.roles || []).some(({ role }) =>
       role === "super_admin" || role === "admin"
     );
-    canApproveAudioMasters = (identity?.roles || []).some(({ role }) =>
-      role === "super_admin"
-    );
     canRunAudioEnhancements = canRunAudioQc;
     canApproveTranscripts = (identity?.roles || []).some(({ role }) =>
       role === "super_admin" || role === "admin"
     );
     canApproveChapters = canApproveTranscripts;
     canApproveReviews = canApproveTranscripts;
-    canApproveClipYouTube = (identity?.roles || []).some(({ role }) =>
-      role === "super_admin"
-    );
-    canImportAlignmentBenchmarks = canApproveClipYouTube;
+    canImportAlignmentBenchmarks = isGlobalAdmin();
     campaignForm.hidden = !canManageCampaigns;
     creativeForm.hidden = !canManageCreatives;
     adPlanForm.hidden = !canManageAdPlans;
@@ -1343,7 +1334,7 @@ function startPodcastAdmin(root) {
     clipDraftAssistant.setEditable(canEditTranscripts);
     root.querySelector("[data-podcast-session-summary]").textContent =
       roles || adminText("authenticated", { roles: "" });
-    podcastLaunchLab.setAuthorized(isSuperAdmin());
+    podcastLaunchLab.setAuthorized(isGlobalAdmin());
     showCreator.setIdentity(adminIdentity);
     showDeletion.setIdentity(adminIdentity);
   }
@@ -1378,9 +1369,7 @@ function startPodcastAdmin(root) {
     canApproveReviews = false;
     canRunAudioQc = false;
     canManageAudioQcPolicy = false;
-    canApproveAudioMasters = false;
     canRunAudioEnhancements = false;
-    canApproveClipYouTube = false;
     canImportAlignmentBenchmarks = false;
     chapterDraftAssistant.setEditable(false);
     chapterDraftAssistant.setEpisode("");
@@ -4856,7 +4845,7 @@ function startPodcastAdmin(root) {
     );
     if (audioMasterApprovalForm) {
       audioMasterApprovalForm.hidden =
-        !canApproveAudioMasters || !eligible;
+        !canAdministerSelectedShow() || !eligible;
       const button = audioMasterApprovalForm.querySelector(
         'button[type="submit"]'
       );
@@ -4988,7 +4977,7 @@ function startPodcastAdmin(root) {
       !episodeId
       || !eligible
       || !state
-      || !canApproveAudioMasters
+      || !canAdministerSelectedShow()
       || !audioMasterApprovalForm
     ) return;
     const button = audioMasterApprovalForm.querySelector(
@@ -6284,7 +6273,7 @@ function startPodcastAdmin(root) {
     if (save) save.hidden = immutable;
     if (clipYouTubeApprove) {
       clipYouTubeApprove.hidden = !(
-        canApproveClipYouTube
+        canAdministerSelectedShow()
         && ["draft", "dry_run"].includes(publication?.status)
       );
     }
@@ -7049,7 +7038,7 @@ function startPodcastAdmin(root) {
           episode: episodes.find(({ id }) => id === episodeId),
           show: shows.find(({ id }) => id === selectedShowId),
           canPrepare: canOperateSelectedShowPublication(),
-          canApprove: canApproveClipYouTube,
+          canApprove: canAdministerSelectedShow(),
           publicationId: operationId("episode_youtube"),
           text: adminText,
           localizedCode,
@@ -7558,10 +7547,7 @@ function startPodcastAdmin(root) {
   }
 
   function canAdministerSelectedShow() {
-    return (adminIdentity?.roles || []).some(({ role, showId }) =>
-      (role === "super_admin" || role === "admin")
-      && (role === "super_admin" || !showId || showId === selectedShowId)
-    );
+    return canAdministerPodcastShow(adminIdentity, selectedShowId);
   }
 
   function canOperateSelectedShowPublication() {
@@ -7578,7 +7564,7 @@ function startPodcastAdmin(root) {
     if (youtubeApproval) {
       await handleEpisodeYouTubeApproval({
         button: youtubeApproval,
-        authorized: canApproveClipYouTube,
+        authorized: canAdministerSelectedShow(),
         client,
         text: adminText,
         setStatus,
@@ -8238,10 +8224,8 @@ function startPodcastAdmin(root) {
     sponsorResult.replaceChildren(card);
   }
 
-  function isSuperAdmin() {
-    return (adminIdentity?.roles || []).some(({ role }) =>
-      role === "super_admin"
-    );
+  function isGlobalAdmin() {
+    return canAdministerPodcastShow(adminIdentity);
   }
 
   function initializeTurnstile() {

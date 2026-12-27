@@ -46,8 +46,8 @@ async function submit(request, env, session = null) {
 async function adminRoute(request,env,route) {
   if(!route.startsWith('/admin/'))return null;
   const session=await requireAdmin(request,env);
-  const review=localMode(env) && env.CONTENT_REVIEW && session.role==='super_admin';
-  const hosted=env.CONTENT_ENABLED==='true' && session.role==='super_admin';
+  const review=localMode(env) && env.CONTENT_REVIEW;
+  const hosted=env.CONTENT_ENABLED==='true';
   if(route.startsWith('/admin/content/')) {
     if(!review&&!hosted)fail('not_found',404);
     const {method}=request;
@@ -79,7 +79,7 @@ async function adminRoute(request,env,route) {
   if(route==='/admin/scripts'&&request.method==='POST')return submit(request,env,session);
   if(route==='/admin/state'&&request.method==='GET') {
     const state=await loadState(env.COMMUNITY_DB);
-    return json({...adminState(state,session),...(review||hosted?{contentEnabled:true,contentHosted:hosted}:{}),...(env.FORMS_ENABLED==='true' && session.role==='super_admin'?{formsEnabled:true}:{})});
+    return json({...adminState(state,session),...(review||hosted?{contentEnabled:true,contentHosted:hosted}:{}),...(env.FORMS_ENABLED==='true'?{formsEnabled:true}:{})});
   }
   if(route==='/admin/actions'&&request.method==='POST') {
     const data=await bodyJson(request,128*1024); const before=await loadState(env.COMMUNITY_DB);checkRevision(data,before);

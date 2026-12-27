@@ -64,7 +64,7 @@ async function eligibility(env,job) {
   const active=JSON.parse(row.definition);
   if (!active.recipients.includes(job.recipient)) return 'recipient_removed';
   if (!active.externalRecipients?.includes(job.recipient) &&
-      (await findAdmin(env.COMMUNITY_DB,job.recipient))?.role!=='super_admin') return 'admin_removed';
+      !await findAdmin(env.COMMUNITY_DB,job.recipient)) return 'admin_removed';
   return '';
 }
 

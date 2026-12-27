@@ -4,6 +4,7 @@ import { boundedBytes, bodyJson as body, json } from './security.js';
 import { fail } from './domain.js';
 import { filmPages } from './film.js';
 import { importDigest } from './import-digest.js';
+import { videoMatches } from './content-media.js';
 import { checkBlock, markdown } from './blocks.js';
 function require(ok,code,status){if(!ok)fail(code,status);}
 export async function readDigest(request){
@@ -132,6 +133,13 @@ async function editor(request,env,url,actor) {
     const rev = crypto.randomUUID();
     const discard = op === 'discard';
     require(discard || (data && typeof data === 'object' && !Array.isArray(data)), 'Invalid values.',422);
+    if(!discard && sha===null){
+      for(const page of [data,data.es].filter(Boolean)){
+        for(const name of ['hoverVideoWebm','hoverVideoMp4','og_video']){
+          if(page[name])require(typeof page[name]==='string'&&videoMatches(name,page[name]),'Check the video format.',422);
+        }
+      }
+    }
     if(!discard && sha===null && id.startsWith('posts/')){
       filmPages(id,data,false);
     }else if(!discard){

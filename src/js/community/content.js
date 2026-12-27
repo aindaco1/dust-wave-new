@@ -1,3 +1,7 @@
+import '../dust-wave-admin-shell/multi-item-input-browser.js';
+import { syncVideoField } from '../dust-wave-admin-shell/video-field.js';
+import { videoMatches } from './content-media.js';
+import { fieldLabel, choiceLabel, contentMessage } from './content-labels.js';
 import { bindDerivedField } from '../dust-wave-admin-shell/derived-field.js';
 import { contentSlug, startEntry } from './content-name.js';
 import { hostedContent } from './content-hosted.js';
@@ -56,7 +60,7 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
       if(!closed && !onUnauthorized(error)){
         if($('dialog')?.open)$('dialog').close();
         if(!$('[data-feedback]'))shell('');
-        notice(error.message);
+        notice(contentMessage(error.message,spanish));
         $('[data-feedback]').scrollIntoView({block:'center'});
       }
     }finally{busy=false;panel.removeAttribute('aria-busy');}
@@ -130,41 +134,53 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     $('[data-do=undo]').disabled=!dirty()||(starting()&&same(values,row.values));
   }
   function field(f,path=f.name){
-    const val=read(path),key=esc(path),label=esc(f.label),attr=`data-key="${key}"`;
+    const val=read(path),key=esc(path),label=esc(fieldLabel(f,spanish)),attr=`data-key="${key}"`;
     const choice=f.options?.values||[];
     const multiple=f.options?.multiple||f.list;
+    if(path==='directors')return `<div data-directors><label for="film-directors">${label}</label>
+      <input id="film-directors" class="admin-items__input" data-key="directors" aria-describedby="director-hint">
+      <small id="director-hint">${t('Press Enter after each name or paste a comma-separated list.','Pulsa Intro después de cada nombre o pega una lista separada por comas.')}</small></div>`;
+    if(path==='tags'&&kind==='posts')return filmTags();
+    if(f.name==='id'&&path.includes('projectVideos.')){
+      return `<div data-video><label>${label}<input ${attr} value="${esc(val)}" spellcheck="false" autocapitalize="off"></label>
+        <a hidden rel="noopener noreferrer" target="_blank">${t('Preview video','Ver video')} ↗</a></div>`;
+    }
     if(multiple && f.type==='select'){
-      return `<fieldset><legend>${label}</legend>${choice.map(v=>`<label class="tick"><input type="checkbox" data-set="${key}" value="${esc(v.value)}" ${val?.includes(v.value)?'checked':''}> ${esc(v.label)}</label>`).join('')}</fieldset>`;
+      return `<fieldset><legend>${label}</legend>${choice.map(v=>`<label class="tick"><input type="checkbox" data-set="${key}" value="${esc(v.value)}" ${val?.includes(v.value)?'checked':''}> ${esc(choiceLabel(v,spanish))}</label>`).join('')}</fieldset>`;
     }
     if(multiple && ['image','object'].includes(f.type)){
       const items=val||[];
-      return `<fieldset><legend>${label}</legend>${items.map((_,n)=>`<div class="nested">
+      return `<fieldset><legend>${label}</legend>${items.map((_,n)=>`<div class="nested" data-row="${key}.${n}">
         ${f.type==='object'?f.fields.map(child=>field(child,path+'.'+n+'.'+child.name)).join(''):field({...f,options:{...f.options,multiple:false}},path+'.'+n)}
-        ${n?action('up:'+key+':'+n,t('Move up','Subir')):''} ${action('remove:'+key+':'+n,t('Remove','Quitar'))}</div>`).join('')}
+        ${n?action('up:'+key+':'+n,t('Move up','Subir')+' · '+label+' '+(n+1)):''} ${action('remove:'+key+':'+n,t('Remove','Quitar')+' · '+label+' '+(n+1))}</div>`).join('')}
         ${action((f.type==='object'?'add:':'append:')+key,t('Add','Agregar')+' · '+label)}</fieldset>`;
     }
     if(['image','file'].includes(f.type)){
       return `<div class="asset"><span>${label}</span>${f.type==='image'?image(val):''}<small>${esc(val?.split('/').at(-1))}</small>
-        <div>${action('pick:'+key+':'+f.type,val?t('Replace','Cambiar'):t('Choose file','Elegir archivo'))}
-        ${val&&!f.required && !/^\d+$/.test(parts(path).at(-1))?action('clear:'+key,t('Clear','Quitar')):''}</div></div>`;
+        <div>${action('pick:'+key+':'+f.type,(val?t('Replace','Cambiar'):t('Choose','Elegir'))+' · '+label)}
+        ${val&&!f.required && !/^\d+$/.test(parts(path).at(-1))?action('clear:'+key,t('Clear','Quitar')+' · '+label):''}</div></div>`;
     }
     if(f.type==='boolean')return `<label class="tick"><input type="checkbox" ${attr} ${val?'checked':''}> ${label}</label>`;
     const text=Array.isArray(val)?val.join(', '):val;
     let control;
     if(newFilm()&&path==='title'){
       control=`<input ${attr} value="${esc(val)}" readonly>`;
+    }else if(f.type==='number'){
+      control=`<input ${attr} type="number" min="1" max="100000" step="1" inputmode="numeric" value="${esc(text)}" ${f.required?'required':''}>`;
+    }else if(f.name==='website'){
+      control=`<input ${attr} type="url" autocomplete="url" placeholder="https://" autocapitalize="off" value="${esc(text)}">`;
     }else if(f.type==='date'){
       const stamp=String(val||'');
       control=`<input ${attr} type="date" value="${esc(stamp.slice(0,10))}" data-time="${esc(stamp.slice(10))}">`;
-    }else if(f.type==='select') control=`<select ${attr}>${f.required?'':select('','—',val)}${choice.map(v=>select(v.value??v,v.label??v,val)).join('')}</select>`;
+    }else if(f.type==='select') control=`<select ${attr}>${f.required&&val?'':select('',f.required?t('Choose…','Elegir…'):'—',val)}${choice.map(v=>select(v.value??v,choiceLabel(v,spanish),val)).join('')}</select>`;
     else if(['title','imgAlt','summary','share_text','posterCaption','caption'].includes(f.name)){
       control=`<textarea ${attr} ${f.type==='code'||/<[^>]+>/.test(val)?'readonly':''}>${esc(text)}</textarea>`;
-    } else control=`<input ${attr} type="${f.type==='number'?'number':'text'}" value="${esc(text)}" ${f.name==='slug'?'readonly':''} ${multiple?'data-list':''}>`;
+    } else control=`<input ${attr} type="text" value="${esc(text)}" ${f.name==='slug'?'readonly':''} ${multiple?'data-list':''}>`;
     return `<label>${label}${multiple?t(' · comma separated',' · separados por comas'):''}${control}</label>`;
   }
 
   function filmTags(){
-    const locale=spanish?'es':'en',tags=values.tags||[],labels=catalog.filmTags;
+    const locale=spanish?'es':'en',tags=values.tags||[],labels=catalog.filmTags||{};
     const name=id=>labels[id]?.[locale]||id;
     const excluded=new Set(tags);
     if(excluded.has('released'))excluded.add('coming-soon');
@@ -172,9 +188,11 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     const choices=Object.keys(labels).filter(id=>!excluded.has(id)).sort((a,b)=>name(a).localeCompare(name(b),locale));
     return `<label>${t('Archive tags','Etiquetas del archivo')}<select data-film-tags>
       ${select('',t('Add a tag…','Agregar etiqueta…'),'')}${choices.map(id=>select(id,name(id))).join('')}</select></label>
-      <div class="group film-tags">${tags.map(id=>action('untag:'+id,esc(name(id))+' ×')).join('')}</div>`;
+      <div class="group film-tags">${tags.map(id=>action('untag:'+id,esc(name(id))+' ×')).join('')}</div>
+      ${newFilm()?'':`<div class="group"><label>${t('Custom tag','Etiqueta personalizada')}<input data-custom-tag autocapitalize="off" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>${action('custom-tag',t('Add tag','Agregar etiqueta'))}</div>`}`;
   }
   function editor(){
+    const expanded=$('details.box')?.open;
     const film=newFilm(),copy=currentPage(),prefix=spanishPage()?'es.':'';
     const supported=row.fields;
     const section=(keys,scope='')=>keys.map(key=>supported.find(f=>f.name===key)).filter(Boolean).map(f=>field(f,scope+f.name)).join('');
@@ -198,13 +216,43 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
         ${(copy.blocks||[]).map(({position,text},i)=>`<fieldset><legend>HTML / Markdown · ${i+1}</legend>
         <label>${t('Position','Posición')}<select data-key="${prefix}blocks.${i}.position">${select('start',t('Before body','Al inicio'),position)}${select('end',t('After body','Al final'),position)}</select></label>
         <textarea class="source" spellcheck="false" aria-label="HTML / Markdown ${i+1}" data-key="${prefix}blocks.${i}.text">${esc(text)}</textarea>
-        ${action('remove:'+prefix+'blocks:'+i,t('Remove block','Quitar bloque'))}</fieldset>`).join('')}</section>`:''}
-      ${extra.length?`<details class="box"><summary>${t('Media, sharing and feeds','Medios, enlaces y canales')}</summary>${extra.map(f=>field(f,prefix+f.name)).join('')}</details>`:''}</div>
+        ${action('remove:'+prefix+'blocks:'+i,t('Remove block','Quitar bloque')+' '+(i+1))}</fieldset>`).join('')}</section>`:''}
+      ${extra.length?`<details class="box" ${expanded?'open':''}><summary>${t('Media, sharing and feeds','Medios, enlaces y canales')}</summary>${extra.map(f=>field(f,prefix+f.name)).join('')}</details>`:''}</div>
       <aside><section class="box">${film?`<h2>${t('Both pages','Ambas páginas')}</h2>
         <p class="hint">${t('The date, credits, tags and image apply to both pages. They publish together under Film.','La fecha, los créditos, las etiquetas y la imagen se comparten. Ambas páginas se publican juntas como Película.')}</p>
         ${section(['date','directors'])}${filmTags()}${section(['img','imgDisplay','imgInvert'])}`:section(art)}</section>
       <section class="box"><h2>${mode}</h2><small>${esc(film?'/project/'+row.slug+'.html':row.path)}</small><p class="hint">${hosted?t('Save, preview the saved draft, then queue it for publication. The site updates after the build passes.','Guarda y revisa el borrador antes de enviarlo a publicación.'):t('Only this computer stores drafts. Preview builds a private copy of the site.','Los borradores y las vistas previas se guardan en este equipo.')}</p>
       ${changed?action('discard',t('Discard draft','Descartar borrador')):''}</section></aside></div>`);
+    const directors=$('[data-directors] input');
+    if(directors){
+      const items=globalThis.DustWaveAdminShellMultiItem.create(document,{
+        input:directors,values:values.directors||[],normalize:name=>name.trim(),
+        removeLabel:name=>t('Remove ','Quitar ')+name
+      });
+      items.addEventListener('input',()=>set('directors',items.values()));
+    }
+    const custom=$('[data-custom-tag]');
+    if(custom)custom.onkeydown=event=>{
+      if(event.key==='Enter'&&!event.isComposing){event.preventDefault();$('[data-do=custom-tag]').click();}
+    };
+    for(const link of panel.querySelectorAll('[data-do^="untag:"]')){
+      link.setAttribute('aria-label',t('Remove tag ','Quitar etiqueta ')+link.textContent.slice(0,-2));
+    }
+    for(const field of panel.querySelectorAll('[data-video]')){
+      const input=field.querySelector('input'),provider=field.closest('.nested').querySelector('select');
+      const refresh=()=>syncVideoField(input,field.querySelector('a'),provider.value,
+        t('Use a link or ID from the selected provider.','Usa un enlace o código de la plataforma seleccionada.'));
+      input.oninput=refresh;
+      provider.oninput=()=>{
+        refresh();
+        if(input.value)set(input.dataset.key,input.value);
+      };
+      if(input.value){
+        refresh();
+        const original=parts(input.dataset.key).slice(0,-1).reduce((o,k)=>o?.[k],row.base);
+        if(original?.id===input.value&&original.type===provider.value)input.setCustomValidity('');
+      }
+    }
     for(const root of panel.querySelectorAll('[data-prose]')){
       const index=Number(root.dataset.prose),original=copy.body[index];
       let initial;
@@ -225,7 +273,9 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
   }
   function media(path,type,append){
     pick={path,append};
-    modal(t('Media library','Biblioteca'),`<label class="find">${magnify}<input aria-label="${t('Find a file','Buscar archivo')}" type="search" placeholder="${t('Search by filename or folder','Buscar por nombre o carpeta')}"></label><div class="library"></div>`);
+    const name=parts(path).at(-1);
+    const title=type==='file'?fieldLabel(row.fields.find(f=>f.name===name),spanish):t('Media library','Biblioteca');
+    modal(esc(title),`<label class="find">${magnify}<input aria-label="${t('Find a file','Buscar archivo')}" type="search" placeholder="${t('Search by filename or folder','Buscar por nombre o carpeta')}"></label><div class="library${type==='file'?' video-files':''}"></div>`);
     const input=$('dialog input');
     if(type!=='file'){
       const file=document.createElement('input');
@@ -247,8 +297,9 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
     }
     const draw=()=>{
       $('.library').innerHTML=catalog.media.map((file,index)=>({file,index})).filter(({file})=>
-        (type==='file')===/\.(mp4|webm|mov)$/i.test(file)&&file.toLowerCase().includes(input.value.trim().toLowerCase()))
+        (type==='file'?videoMatches(name,file):!/\.(mp4|webm|mov)$/i.test(file))&&file.toLowerCase().includes(input.value.trim().toLowerCase()))
         .map(({file,index})=>action('choose:'+index,(type==='file'?'':image(file))+esc(file.split('/').at(-1)))).join('');
+      if(!$('.library').childElementCount)$('.library').textContent=t('No matching files.','No se encontraron archivos.');
     };
     input.oninput=draw;draw();input.focus();
   }
@@ -331,7 +382,7 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
         if(missing.length)values.assets=assets;
         editor();
       }catch(error){
-        if(!onUnauthorized(error))warn.textContent=error.message;
+        if(!onUnauthorized(error))warn.textContent=contentMessage(error.message,spanish);
       }
     }
     if(op==='publish'&&!dirty()&&confirm(newFilm()?t('Publish both the English and Spanish pages?','¿Publicar las páginas en inglés y español?'):t('Queue this saved version for the public website?','¿Enviar esta versión guardada al sitio público?'))){
@@ -339,8 +390,22 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
       await browse();
       notice(t('Queued. Reopen the entry to check its status.','En cola. Abre la entrada para consultar su estado.'));
     }
+    if(['save','preview','language'].includes(op)){
+      const invalid=$('.columns input:invalid');
+      if(invalid){
+        const parent=invalid.closest('details');
+        if(parent)parent.open=true;
+        invalid.reportValidity();return;
+      }
+    }
     if(op==='language'){filmLanguage=key;editor();$('[data-do="language:'+key+'"]').focus({preventScroll:true});}
-    if(op==='untag'){set('tags',values.tags.filter(id=>id!==key));editor();}
+    if(op==='untag'){set('tags',values.tags.filter(id=>id!==key));editor();$('[data-film-tags]').focus();}
+    if(op==='custom-tag'){
+      const input=$('[data-custom-tag]');
+      input.value=input.value.trim().toLowerCase();
+      if(!input.value||!input.reportValidity()){input.focus();return;}
+      addTag(input.value);
+    }
     if(op==='start-entry'){
       const input=$('[data-entry-title]');
       try{
@@ -351,7 +416,7 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
         await entry(initial.id,true,initial.values);
       }catch(error){
         if(!onUnauthorized(error)&&$('[data-entry-error]')){
-          $('[data-entry-error]').textContent=error.message;
+          $('[data-entry-error]').textContent=contentMessage(error.message,spanish);
           input.focus();
         }
       }
@@ -391,15 +456,31 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
       const file=catalog.media[key];
       set(pick.path,pick.append?[...(read(pick.path)||[]),file]:file);
       $('dialog').close();editor();
+      $('[data-do^="'+(pick.append?'append:':'pick:')+pick.path+':"], [data-do="append:'+pick.path+'"]')?.focus();
     }
-    if(op==='clear'){set(key,'');editor();}
-    if(op==='add'){set(key,[...(read(key)||[]),{}]);editor();}
+    if(op==='clear'){set(key,'');editor();$('[data-do^="pick:'+key+':"]')?.focus();}
+    if(op==='add'){
+      const list=[...(read(key)||[]),{}];
+      set(key,list);editor();
+      $('[data-row="'+key+'.'+(list.length-1)+'"] :is(input,textarea,button)')?.focus();
+    }
     if(op==='up'||op==='remove'){
       const list=read(key),n=Number(index);
       if(op==='up')[list[n-1],list[n]]=[list[n],list[n-1]];else list.splice(n,1);
       if((key==='blocks'||key==='es.blocks')&&!list.length)delete currentPage().blocks;
       editor();
+      const at=op==='up'?n-1:Math.min(n,list.length-1);
+      ($('[data-row="'+key+'.'+at+'"] :is(input,textarea,button)')||$('[data-do="add:'+key+'"]')||
+        $('[data-do="append:'+key+'"]')||$('[data-do=save]'))?.focus();
     }
+  }
+  function addTag(id){
+    const tags=values.tags||[];
+    if((id==='released'&&tags.includes('coming-soon'))||(id==='coming-soon'&&tags.includes('released'))){
+      notice(t('Choose one release status.','Elige un solo estado de estreno.'));return;
+    }
+    if(!tags.includes(id))set('tags',[...tags,id]);
+    editor();$('[data-film-tags]').focus({preventScroll:true});
   }
   panel.onclick=event=>{
     const btn=event.target.closest('[data-do]');
@@ -407,11 +488,10 @@ export function mountContent(panel,{client,onUnauthorized,hosted=false}) {
   };
   panel.oninput=({target:el})=>{
     if(el.hasAttribute('data-film-tags')&&el.value){
-      set('tags',[...(values.tags||[]),el.value]);editor();
-      $('[data-film-tags]').focus({preventScroll:true});
+      addTag(el.value);
     }
     const key=el.dataset.key;
-    if(key)set(key,el.type==='date'&&el.value?el.value+el.dataset.time:el.type==='checkbox'?el.checked:el.type==='number'?el.valueAsNumber:el.hasAttribute('data-list')?el.value.split(',').map(s=>s.trim()).filter(Boolean):el.value);
+    if(key&&key!=='directors')set(key,el.type==='date'&&el.value?el.value+el.dataset.time:el.type==='checkbox'?el.checked:el.type==='number'?(el.value?el.valueAsNumber:null):el.hasAttribute('data-list')?el.value.split(',').map(s=>s.trim()).filter(Boolean):el.value);
     if(el.dataset.set)set(el.dataset.set,Array.from(el.closest('fieldset').querySelectorAll('[data-set]:checked'),i=>i.value));
   };
   return {dirty,open:()=>run(()=>row?undefined:browse()),destroy(){

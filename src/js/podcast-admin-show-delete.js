@@ -1,8 +1,7 @@
+import { canAdministerPodcastShow } from "./podcast-admin-show-create.js";
+
 export function canDeletePodcastShow(identity, show) {
-  const superAdmin = (identity?.roles || []).some(({ role }) =>
-    role === "super_admin"
-  );
-  return Boolean(superAdmin && show?.deletionCandidate);
+  return Boolean(show?.deletionCandidate && canAdministerPodcastShow(identity, show.id));
 }
 
 export function showDeletionConfirmation(slug) {

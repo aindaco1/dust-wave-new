@@ -94,7 +94,7 @@ The newsletter signup and its subscription emails are separate.
 | Site build `CONTACT_FORMS=true` | Renders a named native embed on the two Contact pages. Without this switch both pages use Formspree. The browser sends to exactly one provider. |
 | Site build `BRANDED_CONTENT_FORMS=true` | Switches only the bilingual business inquiry. |
 | Site build `SURVEY_FORMS=true` | Switches only the bilingual survey. |
-| Worker `FORMS_ENABLED=true` | Enables Forms routes, the super admin tab, the mail dispatcher gate and scheduled cleanup. Requires `0005_forms.sql`. Use **Pause** to stop intake while keeping the inbox and cleanup running. |
+| Worker `FORMS_ENABLED=true` | Enables Forms routes, the Forms tab for both admin roles, the mail dispatcher gate and scheduled cleanup. Requires `0005_forms.sql`. Use **Pause** to stop intake while keeping the inbox and cleanup running. |
 | Worker `FORM_EMAILS_ENABLED=true` | Allows dispatch of queued notices when the Resend key is configured. Switching this off holds jobs, including new ones. Review the backlog before resuming. Deselect all recipients and publish for inbox-only collection. |
 | Worker configuration | Set the exact `SITE_BASE`, approved `TURNSTILE_SITE_KEY` and secret `TURNSTILE_SECRET_KEY`. Set verified `FORM_FROM` for notices, optional `FORM_REPLY_TO` and the existing `RESEND_API_KEY` secret. Keep local bypass flags out of hosted environments. |
 

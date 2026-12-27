@@ -81,3 +81,15 @@ test('film publishing rejects incomplete, conflicting and untrusted values in ei
   const job=film();job.values.img=upload;
   assert.deepEqual([...prepare(job).uploads.keys()],[upload]);
 });
+
+test('new preview media respects its format and share links must match the provider',()=>{
+  const job=film();
+  const mp4='/img/project-videos/accessory.mp4';
+  const webm='/img/project-videos/accessory.webm';
+  Object.assign(job.values,{hoverVideoWebm:webm,hoverVideoMp4:mp4,og_video:mp4});
+  assert.ok(prepare(job).source.includes(webm));
+  for(const change of [{hoverVideoWebm:mp4},{hoverVideoMp4:webm},{og_video:'/img/movie.mov'},
+    {projectVideos:[{heading:'Trailer',type:'youtube',id:'https://unrelated.example/'}]}]){
+    assert.throws(()=>prepare({...job,values:{...job.values,...change}}));
+  }
+});

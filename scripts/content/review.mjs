@@ -1,4 +1,6 @@
 import { contentSlug } from '../../workers/community/src/content-name.js';
+import { videoMatches } from '../../workers/community/src/content-media.js';
+import { resolveVideoLink } from '../../shared/dust-wave-platform/packages/admin-shell/src/video-field.js';
 import { filmPages } from '../../workers/community/src/film.js';
 import { checkBlock, checkProse } from '../../workers/community/src/blocks.js';
 import { digestId } from '../../workers/community/src/import-digest.js';
@@ -73,6 +75,9 @@ function validate(field,value,old,staged) {
   }
   if (type==='object') {
     check(value && typeof value==='object' && !Array.isArray(value),message);
+    if (name==='projectVideos' && (value.type!==old?.type || value.id!==old?.id)) {
+      check(typeof value.id==='string' && resolveVideoLink(value.type,value.id)?.id===value.id,'Check the video provider and ID.');
+    }
     for (const child of field.fields.filter(c=>c.required)) check(String(value[child.name]??'').trim(),child.label+' is required.');
     for (const [key,v] of Object.entries(value)) {
       if (same(v,old?.[key])) continue;
@@ -83,7 +88,7 @@ function validate(field,value,old,staged) {
     return;
   }
   if (type==='boolean') return check(typeof value==='boolean',message);
-  if (type==='number') return check(Number.isSafeInteger(value) && value>=1 && value<=100000,message);
+  if (type==='number') return check((!field.required && value===null) || Number.isSafeInteger(value) && value>=1 && value<=100000,message);
   check(typeof value==='string' && value.length<=5000 && !/[<>"\x00]|\{[%{#]/.test(value),message);
   if (!value && !field.required) return;
   if (type==='select') check(options.values.some(v=>(v.value??v)===value),message);
@@ -95,8 +100,8 @@ function validate(field,value,old,staged) {
       new Date(day).toISOString().startsWith(day),message);
   }
   if (type==='image' || type==='file') {
-    const ext=type==='image'?/\.(?:png|jpe?g|webp|gif|avif)$/i:/\.(mp4|webm|mov)$/i;
-    check(/^\/img\/[\w./ -]+$/.test(value) && !value.includes('..') && ext.test(value) && (existsSync('src'+value) || staged.has(value)),message);
+    const valid=type==='image'?/\.(?:png|jpe?g|webp|gif|avif)$/i.test(value):videoMatches(name,value);
+    check(/^\/img\/[\w./ -]+$/.test(value) && !value.includes('..') && valid && (existsSync('src'+value) || staged.has(value)),message);
   }
 }
 
@@ -114,6 +119,9 @@ export function revise(row,values,staged=new Set(),partial=false) {
   }
   for (const f of fields[kind].filter(f=>f.required)) {
     if (!partial && (!row.sha || f.name in changes)) check(String(values[f.name]??'').trim(),f.label+' is required.');
+  }
+  if (changes.tags && kind==='posts') {
+    check(!changes.tags.includes('released')||!changes.tags.includes('coming-soon'),'Choose either Released or Coming soon.');
   }
   let body=doc.body;
   const assets=new Set();

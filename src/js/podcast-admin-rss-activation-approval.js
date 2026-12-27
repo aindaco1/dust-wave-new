@@ -1,7 +1,7 @@
 export function createRssImportActivationApprovalController({
   client,
   text,
-  isSuperAdmin,
+  canAdministerSelectedShow,
   friendlyError,
   setStatus,
   statusRoot,
@@ -20,7 +20,7 @@ export function createRssImportActivationApprovalController({
     if (
       checklist.readyForActivationApproval
       && packet?.fresh
-      && isSuperAdmin()
+      && canAdministerSelectedShow()
     ) {
       fragment.append(renderForm(
         plan,

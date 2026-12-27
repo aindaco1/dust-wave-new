@@ -18,11 +18,15 @@ const candidate = {
   deletionCandidate: true
 };
 
-test("limits deletion to Super-admins and API-approved candidates", () => {
+test("limits deletion to assigned administrators and API-approved candidates", () => {
   assert.equal(canDeletePodcastShow(superAdmin, candidate), true);
   assert.equal(canDeletePodcastShow({
     roles: [{ role: "admin", showId: null }]
+  }, candidate), true);
+  assert.equal(canDeletePodcastShow({
+    roles: [{ role: "admin", showId: "other" }]
   }, candidate), false);
+  assert.equal(canDeletePodcastShow({ roles: [{ role: "admin", showId: candidate.id }] }, candidate), true);
   assert.equal(canDeletePodcastShow(superAdmin, {
     ...candidate,
     deletionCandidate: false

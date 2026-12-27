@@ -6,7 +6,7 @@ export function createRssImportCutoverController({
   client,
   text,
   formatInteger,
-  isSuperAdmin,
+  canAdministerSelectedShow,
   friendlyError,
   setStatus,
   statusRoot,
@@ -20,7 +20,7 @@ export function createRssImportCutoverController({
     createRssImportActivationApprovalController({
       client,
       text,
-      isSuperAdmin,
+      canAdministerSelectedShow,
       friendlyError,
       setStatus,
       statusRoot,
@@ -106,7 +106,7 @@ export function createRssImportCutoverController({
       activationApproval.render(plan, boundary, state, onPayload)
     );
     appendBlockers(root, cutover.blockers);
-    if (cutover.readyForPacket && isSuperAdmin()) {
+    if (cutover.readyForPacket && canAdministerSelectedShow()) {
       root.append(renderForm(plan, boundary, state, onPayload));
     }
     root.append(callout("rssImportCutoverNoActivation"));

@@ -53,8 +53,8 @@ function copyJs() {
 }
 async function buildContentName() {
   await require('esbuild').build({
-    entryPoints: ['workers/community/src/content-name.js'],
-    outfile: `${DIR.dev}/js/community/content-name.js`,
+    entryPoints: ['workers/community/src/content-name.js','workers/community/src/content-media.js'],
+    outdir: `${DIR.dev}/js/community`,
     bundle: true,
     format: 'esm',
     minify: true
@@ -209,7 +209,7 @@ gulp.task('copy-assets', function vendorAssets(done) {
 gulp.task('watch-assets', function watchAssetsTask(done) {
   watch(`${DIR.src}/scss/**/*.scss`, series('sass', 'minify-css'));
   watch(`${DIR.src}/js/**/*.*`, copyJs);
-  watch('workers/community/src/content-name.js', buildContentName);
+  watch('workers/community/src/content-{name,media}.js', buildContentName);
   watch(
     'shared/dust-wave-platform/packages/admin-shell/src/**/*.js',
     copySharedAdminShell

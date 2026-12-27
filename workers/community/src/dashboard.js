@@ -2,7 +2,7 @@ import {randomToken, sha256Hex} from '@dustwave/worker-core/crypto';
 import {fail} from './domain.js';
 
 export function pilotOwner(env,session){
-  return session.role==='super_admin' && session.email===env.DASHBOARD_PRIMARY?.trim().toLowerCase();
+  return session.email===env.DASHBOARD_PRIMARY?.trim().toLowerCase();
 }
 
 export async function issue(env,session,{challenge,purpose}){

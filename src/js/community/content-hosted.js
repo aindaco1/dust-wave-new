@@ -1,3 +1,4 @@
+import { fieldLabel } from './content-labels.js';
 import { escapeEditorAttribute as esc, renderEditorInlineMarkdown } from '../dust-wave-admin-shell/editor-codec.js';
 
 // Public catalog contains only the immutable Git checkout. Overlay the authorized
@@ -64,8 +65,10 @@ export function hostedContent(request) {
     const {html}=await request('render',{source:[...at('start'),source,...at('end')].join('\n\n')});
     const cover=values.img?`<img style="width:100%" src="${esc(values.img)}" alt="">`:'';
     const title=esc(values.title||values.name||'');
+    const lang=document.documentElement.lang==='es';
+    const label=key=>fieldLabel(catalog.fields[id.split('/')[0]].find(f=>f.name===key)||{label:key},lang);
     const changes=Object.entries(values).filter(([k,v])=>!['issue','blocks','body','assets'].includes(k)&&
-      JSON.stringify(v)!==JSON.stringify(row?.values[k])).map(([key,v])=>`<p><strong>${esc(key)}</strong> · ${esc(String(typeof v==='object'?JSON.stringify(v):v))}</p>`).join('');
+      JSON.stringify(v)!==JSON.stringify(row?.values[k])).map(([key,v])=>`<p><strong>${esc(label(key))}</strong> · ${esc(String(typeof v==='object'?JSON.stringify(v):v))}</p>`).join('');
     return {url:url||row?.url||id,feed:[],html:`<!doctype html><html><head><link rel="stylesheet" href="/css/theme.min.css"><style>main{max-width:52rem;margin:auto;padding:5%}img,iframe{max-width:100%}article{overflow-wrap:anywhere}</style></head><body><main><article><h1>${title}</h1>${cover}${changes}${html}</article></main></body></html>`};
   }
   return async (path,input)=>{

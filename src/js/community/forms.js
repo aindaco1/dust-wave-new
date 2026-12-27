@@ -254,7 +254,7 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
           field.required=checked;title();changed();
         }));
         if (typed || field.type==='select') section.append(pair(field,'placeholder',160));
-        section.append(pair(field,'help',400));
+        section.append(pair(field,'help',400,true));
         if (typed) section.append(labelled(ui.autocomplete,auto));
         if (field.options) {
           field.options.forEach((option,i)=>{
@@ -263,8 +263,9 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
               if (!await confirm(ui.remove,option.label[language]||ui.choice)) return;
               field.options.splice(i,1);update(field.id);
             },danger);
+            removeChoice.setAttribute('aria-label',ui.remove+' · '+ui.choice+' '+(i+1)+' · '+(field.label[language]||ui.newField));
             row.append(el('legend',ui.choice+' '+(i+1)),pair(option,'label',160));
-            if(field.type==='multi')row.append(pair(option,'help',400));
+            if(field.type==='multi')row.append(pair(option,'help',400,true));
             row.append(removeChoice);
             section.append(row);
           });
@@ -272,11 +273,15 @@ export function mountForms(root,{confirmation,onUnauthorized,confirmDiscard}) {
           addChoice.disabled=field.options.length>=40;
           section.append(addChoice);
         }
+        for(const [control,label] of [[up,ui.moveUp],[down,ui.moveDown],[duplicate,ui.copy],[remove,ui.remove]]){
+          control.setAttribute('aria-label',label+' · '+(index+1)+' · '+(field.label[language]||ui.newField));
+        }
         section.append(checkbox(ui.include,draft.include.includes(field.id),yes=>setIncluded('include',field.id,yes)),
           actions(up,down,duplicate,remove));
         section.addEventListener('input',title);
       });
       if(focus)left.querySelector(`[data-id="${focus}"] summary`)?.focus();
+      else if(!draft.fields.length)add.focus();
     }
     function settings() {
       left.replaceChildren(input(draft,'name',ui.formName,80),pair(draft,'title',140),pair(draft,'intro',1000,true),

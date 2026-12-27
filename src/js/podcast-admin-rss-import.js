@@ -30,7 +30,7 @@ export function mountRssImportWorkbench({
   text,
   formatInteger,
   formatDate,
-  isSuperAdmin,
+  canAdministerSelectedShow,
   selectedShowId,
   selectedShowLanguage,
   friendlyError,
@@ -52,7 +52,7 @@ export function mountRssImportWorkbench({
     client,
     text,
     formatInteger,
-    isSuperAdmin,
+    canAdministerSelectedShow,
     friendlyError,
     setStatus,
     statusRoot: status
@@ -74,7 +74,7 @@ export function mountRssImportWorkbench({
       if (resetForm) form?.reset();
     },
     setShow(available) {
-      if (form) form.hidden = !available || !isSuperAdmin();
+      if (form) form.hidden = !available || !canAdministerSelectedShow();
       if (planSection) planSection.hidden = !available;
       if (available) loadPlans();
     }
@@ -101,7 +101,7 @@ export function mountRssImportWorkbench({
   async function previewImport(event) {
     event.preventDefault();
     const showId = selectedShowId();
-    if (!showId || !isSuperAdmin() || !form) return;
+    if (!showId || !canAdministerSelectedShow() || !form) return;
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     latestPreviewPayload = null;
@@ -248,7 +248,7 @@ export function mountRssImportWorkbench({
 
   function renderPodcastGuidAssignment(payload, assessment) {
     if (
-      !isSuperAdmin()
+      !canAdministerSelectedShow()
       || assessment.state !== "unassigned"
       || payload?.preview?.podcastGuidStatus !== "valid"
       || !payload.preview.podcastGuid
@@ -297,7 +297,7 @@ export function mountRssImportWorkbench({
     );
     if (
       !showId
-      || !isSuperAdmin()
+      || !canAdministerSelectedShow()
       || !preview?.feedSha256
       || !preview?.podcastGuid
       || !confirmation?.checked
@@ -401,7 +401,7 @@ export function mountRssImportWorkbench({
 
   function renderSelectionControls(episodeRows, identityReady) {
     if (
-      !isSuperAdmin()
+      !canAdministerSelectedShow()
       || !identityReady
       || !episodeRows.some(({ migrationReady }) => migrationReady)
     ) {
@@ -449,7 +449,7 @@ export function mountRssImportWorkbench({
     );
     if (
       !showId
-      || !isSuperAdmin()
+      || !canAdministerSelectedShow()
       || !form
       || !latestPreviewPayload?.preview?.feedSha256
       || selected.length < 1
@@ -558,7 +558,7 @@ export function mountRssImportWorkbench({
     }
     details.append(detailsSummary, itemList);
     card.append(heading, summary, evidence, details);
-    if (isSuperAdmin() && plan.status !== "canceled") {
+    if (canAdministerSelectedShow() && plan.status !== "canceled") {
       card.append(renderPlanActions(plan));
     }
     if (plan.status === "reviewed") {
@@ -662,7 +662,7 @@ export function mountRssImportWorkbench({
       boundary.append(reconciliation.render(plan));
       return boundary;
     }
-    if (isSuperAdmin()) {
+    if (canAdministerSelectedShow()) {
       boundary.append(renderExecutionForm(plan));
     } else {
       const empty = document.createElement("p");
